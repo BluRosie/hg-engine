@@ -1818,3 +1818,6 @@ The opposing {STRVAR_1 1, 0, 0} got covered\nin sticky candy syrup!
 {STRVAR_1 1, 0, 0} can no longer escape\nbecause of Octolock!
 The wild {STRVAR_1 1, 0, 0} can no longer\nescape because of Octolock!
 The opposing {STRVAR_1 1, 0, 0} can no\nlonger escape because of Octolock!
+{STRVAR_1 1, 0, 0} switched Speed\nwith its target!
+The wild {STRVAR_1 1, 0, 0} switched\nSpeed with its target!
+The opposing {STRVAR_1 1, 0, 0} switched\nSpeed with its target!

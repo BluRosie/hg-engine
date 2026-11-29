@@ -2946,7 +2946,10 @@ BOOL btl_scr_cmd_FD_trymegaorultraburstduringpursuit(void *bw, struct BattleStru
 
         int form = sp->battlemon[sp->attack_client].form_no;
         sp->battlemon[sp->attack_client].form_no = GrabMegaTargetForm(sp->battlemon[sp->attack_client].species, sp->battlemon[sp->attack_client].item, form);
+        // TODO: check if bug in champions
+        u16 swappedSpeed = sp->moveConditionsFlags[sp->attack_client].swappedSpeed;
         BattleFormChange(sp->attack_client, sp->battlemon[sp->attack_client].form_no, bw, sp, TRUE);
+        sp->moveConditionsFlags[sp->attack_client].swappedSpeed = swappedSpeed;
 
         newBS.needMega[sp->attack_client] = MEGA_NO_NEED;
         sp->battlerIdTemp = sp->attack_client;
@@ -3900,9 +3903,8 @@ BOOL BtlCmd_CheckSubstitute(void *bsys, struct BattleStruct *ctx)
     int battlerId = GrabClientFromBattleScriptParam(bsys, ctx, side);
 
     // handle infiltrator
-    if ((ctx->addeffect_type == 4 || ctx->addeffect_type == 1) // SIDE_EFFECT_TYPE_MOVE_EFFECT || SIDE_EFFECT_TYPE_DIRECT
-                                                               // if the current check is being done from a move or move effect
-        && GetBattlerAbility(ctx, ctx->attack_client) == ABILITY_INFILTRATOR // and the attacker's ability is infiltrator
+    if ((ctx->addeffect_type == SIDE_EFFECT_TYPE_MOVE_EFFECT || ctx->addeffect_type == SIDE_EFFECT_TYPE_DIRECT) // if the current check is being done from a move or move effect
+        && (GetBattlerAbility(ctx, ctx->attack_client) == ABILITY_INFILTRATOR || GetBattlerAbility(ctx, ctx->attack_client) == ABILITY_STALWART) // and the attacker's ability is infiltrator or stalwart
         && ctx->current_move_index != MOVE_TRANSFORM // and the move is not transform
         && ctx->current_move_index != MOVE_SKY_DROP) // and the move is not sky drop
     {
@@ -5119,6 +5121,12 @@ BOOL btl_scr_cmd_115_setMoveConditionFlag(void *bsys, struct BattleStruct *ctx)
         ctx->moveConditionsFlags[client_no].octolockFlags.isActive = TRUE;
         ctx->moveConditionsFlags[client_no].octolockFlags.sourceBattler = ctx->attack_client;
         break;
+    case MOVE_SPEED_SWAP: {
+        u16 attackerSpeed = GetBattlerSpeedStat(ctx, ctx->attack_client);
+        ctx->moveConditionsFlags[ctx->attack_client].swappedSpeed = GetBattlerSpeedStat(ctx, client_no);
+        ctx->moveConditionsFlags[client_no].swappedSpeed = attackerSpeed;
+        break;
+    }
     default:
         break;
     }
