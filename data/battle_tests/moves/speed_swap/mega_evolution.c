@@ -1,4 +1,4 @@
-// Test: Speed Swap - doesn't get overwritten upon Mega Evolution (Champions)
+// Test: Speed Swap - Mega Evolution resets the swapped Speed
 #include "../../battle_tests.h"
 BEGIN_TEST {
     .battleType = BATTLE_TYPE_TRAINER,
@@ -102,7 +102,7 @@ BEGIN_TEST {
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Pheromosa used Speed Swap!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Pheromosa switched Speed with its target!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Camerupt has Mega Evolved into Mega Camerupt!" },
-        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Camerupt used Tackle!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Pheromosa used Tackle!" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Camerupt used Tackle!" },
     },
 } END_TEST

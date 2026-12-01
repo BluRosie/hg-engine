@@ -168,6 +168,7 @@ void LONG_CALL BattleController_MoveEndInternal(struct BattleSystem *bsys, struc
     ctx->pickpocketBattler = 0;
     ctx->moveConditionsFlags[ctx->attack_client].mindBlownOrSteelBeam = FALSE;
     ctx->moveConditionsFlags[ctx->attack_client].fickleBeamBoosted = FALSE;
+    ctx->battlemon[ctx->attack_client].moveeffect.meFirstFlag = 0;
     ctx->recoilDamage = 0;
 
     ctx->moveContext.hitFoesCount = 0;

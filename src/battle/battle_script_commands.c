@@ -2946,10 +2946,7 @@ BOOL btl_scr_cmd_FD_trymegaorultraburstduringpursuit(void *bw, struct BattleStru
 
         int form = sp->battlemon[sp->attack_client].form_no;
         sp->battlemon[sp->attack_client].form_no = GrabMegaTargetForm(sp->battlemon[sp->attack_client].species, sp->battlemon[sp->attack_client].item, form);
-        // TODO: check if bug in champions
-        u16 swappedSpeed = sp->moveConditionsFlags[sp->attack_client].swappedSpeed;
         BattleFormChange(sp->attack_client, sp->battlemon[sp->attack_client].form_no, bw, sp, TRUE);
-        sp->moveConditionsFlags[sp->attack_client].swappedSpeed = swappedSpeed;
 
         newBS.needMega[sp->attack_client] = MEGA_NO_NEED;
         sp->battlerIdTemp = sp->attack_client;

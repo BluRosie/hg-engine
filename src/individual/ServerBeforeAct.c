@@ -412,10 +412,7 @@ static BOOL MegaEvolutionOrUltraBurst(struct BattleSystem *bsys, struct BattleSt
             // https://www.smogon.com/forums/threads/scarlet-violet-battle-mechanics-research.3709545/post-9458017
             ctx->battlemon[client_no].condition2 &= ~STATUS2_DESTINY_BOND;
 
-            // TODO: check if bug in champions
-            u16 swappedSpeed = ctx->moveConditionsFlags[client_no].swappedSpeed;
             BattleFormChange(client_no, ctx->battlemon[client_no].form_no, bsys, ctx, TRUE);
-            ctx->moveConditionsFlags[client_no].swappedSpeed = swappedSpeed;
 
             newBS.needMega[client_no] = MEGA_CHECK_APPER;
             ctx->battlerIdTemp = client_no;
