@@ -186,6 +186,11 @@ static u32 GetHeldItemUseCategory(int itemHeldEffect)
     }
 }
 
+static BOOL IsBerryRipened(struct BattleStruct *ctx, int battlerId, u16 item)
+{
+    return IS_ITEM_BERRY(item) && GetBattlerAbility(ctx, battlerId) == ABILITY_RIPEN;
+}
+
 BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int battlerId, int *seq_no, u32 filter)
 {
     BOOL ret = FALSE;
@@ -230,6 +235,9 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
                 }
             }
             if (index != CLIENT_MAX) {
+                if (IsBerryRipened(ctx, battlerId, GetBattleMonItem(ctx, battlerId))) {
+                    boost *= 2;
+                }
                 BattleMon_AddVar(&ctx->battlemon[battlerId], MON_DATA_MOVE1PP + index, boost);
                 CopyBattleMonToPartyMon(bw, ctx, battlerId);
                 ctx->waza_work = ctx->battlemon[battlerId].move[index];
@@ -413,6 +421,11 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
         default:
             break;
         }
+
+        if ((script == BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE || script == BATTLE_SUBSCRIPT_HELD_ITEM_DISLIKE_FLAVOR)
+            && IsBerryRipened(ctx, battlerId, GetBattleMonItem(ctx, battlerId))) {
+            ctx->hp_calc_work *= 2;
+        }
     }
     *seq_no = script;
     return ret;
@@ -452,8 +465,10 @@ int LONG_CALL GetNaturalGiftType(struct BattleStruct *ctx, int battlerId)
     return BattleItemDataGet(ctx, GetBattleMonItemIgnoringUnnerve(ctx, battlerId), ITEM_PARAM_NATURAL_GIFT_TYPE);
 }
 
-void GetFlingOrPluckItemEffect(struct BattleSystem *bsys, struct BattleStruct *sp, int target, int effect, int mod)
+void GetFlingOrPluckItemEffect(struct BattleSystem *bsys, struct BattleStruct *sp, int target, int effect, int mod, u16 item)
 {
+    BOOL ripened = IsBerryRipened(sp, target, item);
+
     sp->flingScript = 0;
     sp->flingData = 0;
 
@@ -521,6 +536,9 @@ void GetFlingOrPluckItemEffect(struct BattleSystem *bsys, struct BattleStruct *s
             }
         }
         if (index < 4) {
+            if (ripened) {
+                mod *= 2;
+            }
             if (mod > missingPP) {
                 mod = missingPP;
             }
@@ -710,8 +728,12 @@ void GetFlingOrPluckItemEffect(struct BattleSystem *bsys, struct BattleStruct *s
     default:
         break;
     }
+
+    if (ripened && (sp->flingScript == BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE || sp->flingScript == BATTLE_SUBSCRIPT_HELD_ITEM_DISLIKE_FLAVOR)) {
+        sp->flingData *= 2;
+    }
 }
-// TODO: ripen
+
 BOOL LONG_CALL TryFling(struct BattleSystem *bsys, struct BattleStruct *sp, int battlerId)
 {
     int item = GetHeldItemFlingEffect(sp, battlerId);
@@ -725,7 +747,7 @@ BOOL LONG_CALL TryFling(struct BattleSystem *bsys, struct BattleStruct *sp, int 
         return FALSE;
     }
 
-    GetFlingOrPluckItemEffect(bsys, sp, sp->defence_client, item, mod);
+    GetFlingOrPluckItemEffect(bsys, sp, sp->defence_client, item, mod, sp->battlemon[battlerId].item);
 
     if (sp->battlemon[sp->defence_client].effect_of_moves & MOVE_EFFECT_FLAG_EMBARGO) {
         sp->flingScript = 0;
@@ -740,13 +762,12 @@ BOOL LONG_CALL TryFling(struct BattleSystem *bsys, struct BattleStruct *sp, int 
     return TRUE;
 }
 
-// TODO: ripen
 // since Pluck and Fling are basically identical we can use the fling variables here as helpers
 BOOL LONG_CALL TryPluckBerry(struct BattleSystem *bsys, struct BattleStruct *sp, int battlerId)
 {
     u16 item = sp->battlemon[battlerId].item;
 
-    GetFlingOrPluckItemEffect(bsys, sp, sp->attack_client, GetItemData(item, ITEM_PARAM_PLUCK_EFFECT, 5), GetHeldItemModifier(sp, battlerId, 1));
+    GetFlingOrPluckItemEffect(bsys, sp, sp->attack_client, GetItemData(item, ITEM_PARAM_PLUCK_EFFECT, 5), GetHeldItemModifier(sp, battlerId, 1), item);
 
     sp->hp_calc_work = sp->flingData;
     sp->temp_work = sp->flingScript;
