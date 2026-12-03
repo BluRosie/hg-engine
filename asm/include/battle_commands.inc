@@ -328,13 +328,14 @@
     .long \val
     .endm
 
-    .macro ChangeStatStage arg_0, arg_1, arg_2, arg_3, arg_4
+    .macro ChangeStatStage arg_0, arg_1, arg_2, arg_3, arg_4, arg_5
     .long 51
-    .long (((\arg_0 - .) / 4) - 5)
-    .long (((\arg_1 - .) / 4) - 4)
-    .long (((\arg_2 - .) / 4) - 3)
-    .long (((\arg_3 - .) / 4) - 2)
-    .long (((\arg_4 - .) / 4) - 1)
+    .long (((\arg_0 - .) / 4) - 6)
+    .long (((\arg_1 - .) / 4) - 5)
+    .long (((\arg_2 - .) / 4) - 4)
+    .long (((\arg_3 - .) / 4) - 3)
+    .long (((\arg_4 - .) / 4) - 2)
+    .long (((\arg_5 - .) / 4) - 1)
     .endm
 
     .macro UpdateMonData op, battler, param, val
@@ -1366,9 +1367,10 @@
     .long (((\arg_4 - .) / 4) - 1)
     .endm
 
-    .macro SetAbilityActivatedFlag arg_0
+    .macro SetAbilityActivatedFlag arg_0, arg_1
     .long 250
     .long \arg_0
+    .long \arg_1
     .endm
 
     .macro SwitchInAbilityCheck arg_0
@@ -1661,7 +1663,12 @@
     .long 303
     .endm
 
-    .equ BASE_ENGINE_BTL_SCR_CMDS_MAX, 303
+    .macro TrySetSyrupBomb arg_0
+    .long 304
+    .long (((\arg_0 - .) / 4) - 1)
+    .endm
+
+    .equ BASE_ENGINE_BTL_SCR_CMDS_MAX, 304
 
     // .macro YourCustomCommand
     // .long (BASE_ENGINE_BTL_SCR_CMDS_MAX + 1)
