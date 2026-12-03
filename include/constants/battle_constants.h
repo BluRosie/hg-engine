@@ -666,6 +666,7 @@ typedef enum BattleBg {
 #define STATUS_NOT_SLEEP            0xFFFFFFF8
 #define STATUS_CAN_SYNCHRONIZE      0x58
 #define STATUS_FACADE_BOOST         0xD8
+#define STATUS_FREEZE_COUNT         (STATUS_UNUSED_12 | STATUS_UNUSED_13 | STATUS_UNUSED_14)
 
 #define CONDITION_NONE      0
 #define CONDITION_SLEEP     1
@@ -677,6 +678,7 @@ typedef enum BattleBg {
 #define STATUS_ANY_PERSISTENT (STATUS_SLEEP | STATUS_POISON_ALL | STATUS_BURN | STATUS_FREEZE | STATUS_PARALYSIS)
 
 #define STATUS_POISON_COUNT_SHIFT 8
+#define STATUS_FREEZE_COUNT_SHIFT 12
 
 #define TYPE_NORMAL   0
 #define TYPE_FIGHTING 1
@@ -862,6 +864,7 @@ typedef enum BattleBg {
 // new
 #define SIDE_EFFECT_TYPE_PRINT_WORK_ABILITY 0x8
 #define SIDE_EFFECT_TYPE_STICKY_WEB         0x9
+#define SIDE_EFFECT_TYPE_CONTACT_PROTECTED  0xA
 
 #ifndef __ASSEMBLER__
 typedef enum Terrain {
@@ -1124,5 +1127,14 @@ enum ForceExecutionOrder {
 #define HAZARD_IDX_STEALTH_ROCK 3
 #define HAZARD_IDX_STICKY_WEB   4
 #define HAZARD_IDX_SHARP_STEEL  5
+
+// berries timing
+#define HELD_ITEM_USE_ANY                  0 // all
+#define HELD_ITEM_USE_CHANGE_HP            (1 << 0) // HP restoring berries
+#define HELD_ITEM_USE_CHANGE_PP            (1 << 1) // Leppa Berry
+#define HELD_ITEM_USE_REMOVE_CONDITION     (1 << 2) // status curing berries, Mental Herb
+#define HELD_ITEM_USE_RESTORE_STAT_CHANGES (1 << 3) // White Herb
+#define HELD_ITEM_USE_COPY_STAT_CHANGES    (1 << 4) // Mirror Herb
+#define HELD_ITEM_USE_PINCH_BERRY          (1 << 5) // pinch
 
 #endif // GUARD_BATTLE_CONSTANTS

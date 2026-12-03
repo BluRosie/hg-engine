@@ -36,6 +36,8 @@ ifneq ($(MAC), 0)
 MSYS2 = $(shell grep -i -q 'msys' /proc/version; echo $$?)
 else
 MSYS2 = 1
+# Homebrew's zlib is keg-only, so point pkg-config at its zlib.pc (tools/source/btx links against zlib)
+export PKG_CONFIG_PATH := $(shell brew --prefix zlib 2>/dev/null)/lib/pkgconfig:$(PKG_CONFIG_PATH)
 endif
 
 # environment setting
@@ -69,14 +71,19 @@ PYTHON = $(PYTHON_NO_VENV)
 VENV_ACTIVATE =
 endif
 
-.PHONY: clean all dumprom move_narc
+.PHONY: clean all default dumprom move_narc
+
+# remove a target whose recipe failed, so a half-written file (or a venv whose pip install failed) is rebuilt next time
+.DELETE_ON_ERROR:
 
 move_narc clean restore: NOSCAN = 1
 
 NOSCAN ?= 0
 
 
-default: all
+# create the venv before anything else starts, so --jobs can't run a python rule before it exists
+default: $(VENV_ACTIVATE)
+	$(MAKE) all
 
 ifneq ($(PYTHON_VENV_VERSION), 0)
 # only set up venv if we need to
@@ -86,9 +93,9 @@ venv: $(VENV_ACTIVATE)
 $(VENV_ACTIVATE):
 	$(PYTHON_NO_VENV) -m venv $(VENV)
 ifeq ($(MSYS2), 0)
-	$(PYTHON) -m pip install ndspy==4.1.0 PyYAML
+	$(PYTHON) -m pip install --require-hashes --constraint $(REQUIREMENTS) ndspy PyYAML
 else
-	$(PYTHON) -m pip install -r $(REQUIREMENTS)
+	$(PYTHON) -m pip install --require-hashes --requirement $(REQUIREMENTS)
 endif
 
 endif
@@ -159,6 +166,7 @@ config_enabled = $(shell grep -E -c '^[[:space:]]*\#define[[:space:]]+$(1)[[:spa
 
 BUILD_DUMPED_EVENTDATA := $(call config_enabled,BUILD_DUMPED_EVENTDATA)
 BUILD_DUMPED_SCR_SEQ := $(call config_enabled,BUILD_DUMPED_SCR_SEQ)
+IMPLEMENT_TRANSPARENT_TEXTBOXES := $(call config_enabled,IMPLEMENT_TRANSPARENT_TEXTBOXES)
 
 ## includes
 include data/graphics/pokegra.mk
@@ -214,7 +222,9 @@ endif
 $(ARMIPS):
 ifeq (,$(wildcard $(ARMIPS)))
 	rm -r -f tools/source/armips
-	cd tools/source ; git clone --recursive https://github.com/BluRosie/armips.git
+	cd tools/source ; git clone https://github.com/BluRosie/armips.git
+	cd tools/source/armips ; git checkout 6cc2955197630cba605500b6c375620eb8a91826
+	cd tools/source/armips ; git submodule update --init --recursive
 	mkdir -p tools/source/armips/build
 	cd tools/source/armips/build; cmake .. -DCMAKE_BUILD_TYPE=Release ..
 	cd tools/source/armips/build; $(MAKE)
@@ -228,6 +238,7 @@ $(ADPCMXQ):
 ifeq (,$(wildcard $(ADPCMXQ)))
 	rm -r -f tools/source/adpcm-xq
 	cd tools/source ; git clone https://github.com/dbry/adpcm-xq.git
+	cd tools/source/adpcm-xq ; git checkout 2000733c6d92d73c10ddae3ae80232e173d565c8
 	cd tools/source/adpcm-xq ; gcc -O2 *.c -o adpcm-xq -lm
 	mv tools/source/adpcm-xq/adpcm-xq $(ADPCMXQ)
 	rm -r -f tools/source/adpcm-xq
@@ -239,6 +250,7 @@ tools/ntrWavTool.py:
 ifeq (,$(wildcard tools/ntrWavTool.py))
 	rm -r -f tools/source/ntrWavTool
 	cd tools/source ; git clone https://github.com/turtleisaac/ntrWavTool.git
+	cd tools/source/ntrWavTool ; git checkout 0fda2edbaa346b9142117e05400811370acb3157
 	mv tools/source/ntrWavTool/ntrWavTool.py tools/ntrWavTool.py
 	rm -r -f tools/source/ntrWavTool
 endif
@@ -257,7 +269,7 @@ $(MOVEDATAGEN): $(wildcard tools/source/movedatagen/*.c) data/Moves.c include/mo
 
 TOOLS += $(MOVEDATAGEN)
 
-$(POKEDEXDATAGEN): $(wildcard tools/source/pokedexdatagen/*.c) data/PokedexSort.c data/PokedexArea.c include/pokedex_archive_data.h include/constants/pokedex.h
+$(POKEDEXDATAGEN): $(wildcard tools/source/pokedexdatagen/*.c) data/PokedexSort.c data/PokedexArea.c data/RegionalDex.c include/pokedex_archive_data.h include/constants/pokedex.h include/constants/species.h
 	cd tools/source/pokedexdatagen ; $(MAKE) clean; $(MAKE)
 
 TOOLS += $(POKEDEXDATAGEN)
@@ -337,7 +349,7 @@ $(OUTPUT):$(LINK)
 
 # only reextract from the rom if the romname is newer than the extracted arm9.bin
 ifeq ($(ROM_TOOL),$(DSROM))
-$(BASE)/arm9.bin: $(ROMNAME) $(DSROM) $(VENV_ACTIVATE)
+$(BASE)/arm9.bin: $(ROMNAME) $(DSROM) $(VENV_ACTIVATE) scripts/dsrom_bridge.py
 	rm -rf $(BASE) $(BASE)_dsrom
 	@mkdir -p $(REQUIRED_DIRECTORIES)
 	$(DSROM_BRIDGE) extract --rom $(ROMNAME)
@@ -394,7 +406,7 @@ clean_code:
 	rm -f $(ALL_CODE_OBJS) $(LINKED_OUTPUTS) $(OUTPUT) $(OVERLAY_OUTPUTS) $(BUILD)/rom_gen.ld $(BUILD)/rom_gen_battle.ld
 
 ####################### Final ROM Build #######################
-CODE_ADDON_ARTIFACTS := $(wildcard $(BUILD)/a028/9_*) $(wildcard $(BUILD)/a028/8_1*) $(wildcard build/$(BUILD)/8_2*) $(BUILD)/a028/8_07 $(BUILD)/a028/8_08 $(BUILD)/a028/8_09
+CODE_ADDON_ARTIFACTS := $(wildcard $(BUILD)/a028/9_*) $(wildcard $(BUILD)/a028/8_1*) $(wildcard $(BUILD)/a028/8_2*) $(BUILD)/a028/8_07 $(BUILD)/a028/8_08 $(BUILD)/a028/8_09
 CODE_ADDON_ARTIFACTS := $(filter-out $(BUILD)/a028/8_1 $(BUILD)/a028/8_2 $(BUILD)/a028/8_3 $(BUILD)/a028/8_4 $(BUILD)/a028/8_5 $(BUILD)/a028/8_6, $(CODE_ADDON_ARTIFACTS))
 
 move_narc: $(NARC_FILES)
@@ -514,11 +526,13 @@ endif
 	@echo "pokewalker icons:"
 	cp $(PW_POKEICON_NARC) $(PW_POKEICON_TARGET)
 
+ifneq ($(IMPLEMENT_TRANSPARENT_TEXTBOXES),0)
 	@echo "font:"
-	if [ $$(grep -i -c "//#define IMPLEMENT_TRANSPARENT_TEXTBOXES" $(INCLUDE_SUBDIR)/config.h) -eq 0 ]; then cp $(FONT_NARC) $(FONT_TARGET); fi
+	cp $(FONT_NARC) $(FONT_TARGET)
 
 	@echo "textbox:"
-	if [ $$(grep -i -c "//#define IMPLEMENT_TRANSPARENT_TEXTBOXES" $(INCLUDE_SUBDIR)/config.h) -eq 0 ]; then cp $(TEXTBOX_NARC) $(TEXTBOX_TARGET); fi
+	cp $(TEXTBOX_NARC) $(TEXTBOX_TARGET)
+endif
 
 ifneq ($(strip $(SCR_SEQ_OBJS)),)
 	@echo "scripts:"
@@ -591,6 +605,9 @@ endif
 
 	@echo "ability flag params:"
 	cp $(ABILITY_FLAG_PARAMS_BIN) $(ABILITY_FLAG_PARAMS_TARGET)
+
+	@echo "machine moves:"
+	cp $(MACHINE_MOVES_PARAMS_BIN) $(MACHINE_MOVES_PARAMS_TARGET)
 
 update_machine_moves: $(VENV_ACTIVATE)
 	$(PYTHON) scripts/update_machine_moves.py --descriptions --sprites
