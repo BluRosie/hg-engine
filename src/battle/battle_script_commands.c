@@ -5423,7 +5423,8 @@ BOOL BtlCmd_TryPursuit(struct BattleSystem *bsys, struct BattleStruct *ctx)
     return FALSE;
 }
 
-u16 TotemStatBoosts[][STAT_MAX] = { // Species, stat stage increases (all stats except HP)
+u16 TotemStatBoosts[][STAT_MAX] = {
+    // Species, stat stage increases (all stats except HP)
     { SPECIES_RATICATE_ALOLAN_LARGE, 0, 1, 0, 0, 0, 0, 0 }, // +1 Defense
     { SPECIES_MAROWAK_ALOLAN_LARGE, 0, 0, 2, 0, 0, 0, 0 }, // +2 Speed
     { SPECIES_GUMSHOOS_LARGE, 0, 1, 0, 0, 0, 0, 0 }, // +1 Defense
@@ -5441,7 +5442,8 @@ u16 TotemStatBoosts[][STAT_MAX] = { // Species, stat stage increases (all stats 
 };
 
 // In lieu of making a custom form, add your Totem species here to modify its weight at the start of battle.
-u16 CustomTotemWeight[][2] = { // Species, weight to set (in kilograms, moved to the left 1 decimal point)
+u16 CustomTotemWeight[][2] = {
+    // Species, weight to set (in kilograms, moved to the left 1 decimal point)
     // { SPECIES_GYARADOS, 10362 }, // Example Gyarados with doubled weight
 };
 
@@ -5452,7 +5454,7 @@ BOOL btl_scr_cmd_123_MakeTotem(void *bsys UNUSED, struct BattleStruct *ctx)
     s32 failAddr = read_battle_script_param(ctx);
 
     u32 adjustedSpecies = PokeOtherFormMonsNoGet(ctx->battlemon[battlerID].species, ctx->battlemon[battlerID].form_no);
-    
+
     // Uncomment this to perform weight overrides.
     /*for (u32 i = 0; i < NELEMS(CustomTotemWeight); i++) {
         if (adjustedSpecies == CustomTotemWeight[i][0]) {
@@ -5460,7 +5462,7 @@ BOOL btl_scr_cmd_123_MakeTotem(void *bsys UNUSED, struct BattleStruct *ctx)
             break;
         }
     }*/
-    
+
     // Grab totem ID.
     u32 totemID;
     for (totemID = 0; totemID < NELEMS(TotemStatBoosts); totemID++) {
