@@ -2,6 +2,7 @@
 #include "types.h"
 
 #include "constants/ability.h"
+#include "constants/battle_constants.h"
 #include "constants/battle_message_constants.h"
 #include "constants/battle_script_constants.h"
 #include "constants/file.h"
@@ -57,6 +58,16 @@ enum {
     CHECK_STATUS_DISRUPT_MOVE, // wholly disrupt the move; attacker does not get a turn
     CHECK_STATUS_GO_TO_SCRIPT, // execute a given script, then proceed with the chosen move
     CHECK_STATUS_DONE,
+};
+
+static const u16 sMovesCallingOtherMoves[] = {
+    MOVE_ASSIST,
+    MOVE_COPYCAT,
+    MOVE_INSTRUCT,
+    MOVE_ME_FIRST,
+    MOVE_METRONOME,
+    MOVE_NATURE_POWER,
+    MOVE_SLEEP_TALK,
 };
 
 const u16 sProtectSuccessChance[] = {
@@ -203,7 +214,6 @@ void __attribute__((section(".init"))) BattleController_BeforeMove(struct Battle
         debug_printf("WAZA_STATUS_FLAG_NO_OUT set, check Metronome\n");
 #endif
         ctx->server_seq_no = CONTROLLER_COMMAND_26;
-        ST_ServerMetronomeBeforeCheck(bsys, ctx); // 801ED20h
         return;
     }
 
@@ -223,7 +233,13 @@ void __attribute__((section(".init"))) BattleController_BeforeMove(struct Battle
         if (IsAttackerOnField(ctx)) {
             ctx->battlemon[ctx->attack_client].condition2 &= ~STATUS2_DESTINY_BOND;
             ctx->battlemon[ctx->attack_client].effect_of_moves &= ~MOVE_EFFECT_FLAG_GRUDGE;
+            ctx->battlemon[ctx->attack_client].sheer_force_flag = 0;
         }
+        for (int battler = 0; battler < CLIENT_MAX; battler++) {
+            // To clear flag set during switch-in due to banned item
+            ctx->abilityProcessingFlags[battler].pendingSymbiosis = 0;
+        }
+        ctx->moveInProgress = TRUE;
         // reset new stuff here, because subscript is modified
         // ctx->battlemon[ctx->attack_client].moveeffect.custapBerryFlag = 0;
         // ctx->battlemon[ctx->attack_client].moveeffect.quickClawFlag = 0;
@@ -1192,7 +1208,6 @@ void __attribute__((section(".init"))) BattleController_BeforeMove(struct Battle
         // ctx->next_server_seq_no = CONTROLLER_COMMAND_24;  // after that
         ST_ServerTotteokiCountCalc(bsys, ctx); // 801B570h
     }
-    ST_ServerMetronomeBeforeCheck(bsys, ctx); // 801ED20h
 
     return;
 }
@@ -1258,7 +1273,14 @@ void BattleController_CheckSleepOrFrozen(struct BattleSystem *bsys, struct Battl
     }
 
     if (ctx->battlemon[ctx->attack_client].condition & STATUS_FREEZE) {
-        if (BattleRand(bsys) % 5 != 0) {
+        ctx->battlemon[ctx->attack_client].condition += 1 << STATUS_FREEZE_COUNT_SHIFT;
+        u32 totalFreezeTurns = (ctx->battlemon[ctx->attack_client].condition & STATUS_FREEZE_COUNT) >> STATUS_FREEZE_COUNT_SHIFT;
+        if (totalFreezeTurns < 3
+#ifdef DEBUG_BATTLE_SCENARIOS
+            || FALSE) {
+#else
+            || BattleRand(bsys) % 4 != 0) {
+#endif
             if (effect != MOVE_EFFECT_THAW_AND_BURN_HIT && effect != MOVE_EFFECT_RECOIL_BURN_HIT && effect != MOVE_EFFECT_RECOVER_HALF_DAMAGE_DEALT_BURN_HIT) {
                 LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_FROZEN);
                 ctx->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
@@ -1270,6 +1292,7 @@ void BattleController_CheckSleepOrFrozen(struct BattleSystem *bsys, struct Battl
                 return;
             }
         } else {
+            ctx->battlemon[ctx->attack_client].condition &= ~STATUS_FREEZE_COUNT;
             ctx->battlerIdTemp = ctx->attack_client;
             LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_THAW_OUT);
             ctx->next_server_seq_no = ctx->server_seq_no;
@@ -1420,7 +1443,8 @@ BOOL BattleController_CheckChoiceItemMoveUsage(struct BattleStruct *ctx)
         int itemEffect = HeldItemHoldEffectGet(ctx, ctx->attack_client);
         if (itemEffect == HOLD_EFFECT_CHOICE_ATK || itemEffect == HOLD_EFFECT_CHOICE_SPEED || itemEffect == HOLD_EFFECT_CHOICE_SPATK) {
             if (ctx->battlemon[ctx->attack_client].moveeffect.moveNoChoice
-                && ctx->battlemon[ctx->attack_client].moveeffect.moveNoChoice != ctx->current_move_index) {
+                && ctx->battlemon[ctx->attack_client].moveeffect.moveNoChoice != ctx->current_move_index
+                && ctx->current_move_index != MOVE_STRUGGLE) {
                 BattleController_ResetGeneralMoveFailureFlags(ctx, ctx->attack_client, TRUE);
                 ctx->battlerIdTemp = ctx->attack_client;
                 ctx->moveStatusFlagForSpreadMoves[ctx->attack_client] = MOVE_STATUS_FAILED;
@@ -1817,6 +1841,7 @@ void BattleController_CheckThawOut(struct BattleSystem *bsys UNUSED, struct Batt
 
     if (ctx->battlemon[ctx->attack_client].condition & STATUS_FREEZE) {
         if (effect == MOVE_EFFECT_THAW_AND_BURN_HIT || effect == MOVE_EFFECT_RECOIL_BURN_HIT || effect == MOVE_EFFECT_RECOVER_HALF_DAMAGE_DEALT_BURN_HIT) {
+            ctx->battlemon[ctx->attack_client].condition &= ~STATUS_FREEZE_COUNT;
             ctx->battlerIdTemp = ctx->attack_client;
             LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_THAW_OUT);
             ctx->next_server_seq_no = ctx->server_seq_no;
@@ -2255,7 +2280,7 @@ BOOL BattleController_CheckAbilityFailures1(struct BattleSystem *bsys, struct Ba
     if ((defenderHasPriorityBlock || defenderAllyHasPriorityBlock)
         && CLIENT_DOES_NOT_HAVE_MOLD_BREAKER_VARIATIONS(ctx, attacker)
         && (IsClientEnemy(bsys, defender) != IsClientEnemy(bsys, attacker))) {
-        if (IsAttackerOnField(ctx) && ctx->clientPriority[ctx->attack_client] && CurrentMoveShouldNotBeExemptedFromPriorityBlocking(ctx, attacker, defender)) {
+        if (IsAttackerOnField(ctx) && ctx->clientPriority[ctx->attack_client] > 0 && CurrentMoveShouldNotBeExemptedFromPriorityBlocking(ctx, attacker, defender)) {
             if (defenderHasPriorityBlock) {
                 ctx->battlerIdTemp = defender;
             } else {
@@ -2549,7 +2574,7 @@ BOOL BattleController_CheckSemiInvulnerability(struct BattleSystem *bsys UNUSED,
     return FALSE;
 }
 
-BOOL CanHitThroughProtect(struct BattleStruct *ctx, int attacker, int defender)
+BOOL CanHitThroughProtect(struct BattleStruct *ctx, int attacker, int defender UNUSED)
 {
     u32 moveHasProtectFlag = (ctx->moveTbl[ctx->current_move_index].flag & FLAG_PROTECT) != 0;
     u32 ability = GetBattlerAbility(ctx, attacker);
@@ -2557,7 +2582,7 @@ BOOL CanHitThroughProtect(struct BattleStruct *ctx, int attacker, int defender)
         || (ctx->current_move_index == MOVE_CURSE && HasType(ctx, attacker, TYPE_GHOST))
         || ((ability == ABILITY_UNSEEN_FIST
                 || ability == ABILITY_PIERCING_DRILL)
-            && IsContactBeingMade(ability, HeldItemHoldEffectGet(ctx, attacker), HeldItemHoldEffectGet(ctx, defender), ctx->current_move_index, ctx->moveTbl[ctx->current_move_index].flag))) {
+            && IsMoveMakingContact(ability, HeldItemHoldEffectGet(ctx, attacker), ctx->current_move_index, ctx->moveTbl[ctx->current_move_index].flag))) {
         return TRUE;
     }
     return FALSE;
@@ -2706,7 +2731,7 @@ BOOL BattleController_CheckPsychicTerrain(struct BattleSystem *bsys UNUSED, stru
         && !ctx->futureSightHitTurn
         && ctx->terrainOverlay.numberOfTurnsLeft > 0
         && MoldBreakerIsClientGrounded(ctx, ctx->attack_client, defender)
-        && ctx->clientPriority[ctx->attack_client]
+        && ctx->clientPriority[ctx->attack_client] > 0
         && CurrentMoveShouldNotBeExemptedFromPriorityBlocking(ctx, ctx->attack_client, defender)) {
         BattleController_ResetGeneralMoveFailureFlags(ctx, ctx->attack_client, TRUE);
         ctx->battlerIdTemp = defender;
@@ -4314,7 +4339,19 @@ BOOL BattleController_CheckMoveFailures4_SingleTarget(struct BattleSystem *bsys 
         break;
     }
     case MOVE_ENCORE: {
-        // TODO
+        // dirty hack: waza_no_sketch holds the last clicked move
+        struct BattlePokemon *target = &ctx->battlemon[ctx->defence_client];
+        u16 lastMove = ctx->waza_no_sketch[ctx->defence_client];
+        int movePos = BattleMon_GetMoveIndex(target, lastMove);
+
+        if (lastMove == MOVE_NONE
+            || IsElementInArray(sMovesCallingOtherMoves, &lastMove, NELEMS(sMovesCallingOtherMoves), sizeof(sMovesCallingOtherMoves[0]))
+            || !IsMoveEncored(ctx, lastMove)
+            || movePos == MAX_MON_MOVES
+            || target->pp[movePos] == 0
+            || target->moveeffect.encoredMove != MOVE_NONE) {
+            butItFailedFlag = TRUE;
+        }
         break;
     }
     case MOVE_SKETCH: {
@@ -5055,7 +5092,7 @@ BOOL BattleController_CheckStrongWindsWeaken(struct BattleSystem *bw, struct Bat
             if (HasType(sp, defender, TypeEffectivenessTable[i][1])) {
                 if ((GetWeather(bw, sp, sp->attack_client) & FIELD_CONDITION_STRONG_WINDS)
                     && (TypeEffectivenessTable[i][2] == 20)
-                    && (HasType(sp, defender, TYPE_FLYING))) {
+                    && (TypeEffectivenessTable[i][1] == TYPE_FLYING)) {
                     LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_WEAKEN_MOVES_STRONG_WINDS);
                     sp->next_server_seq_no = sp->server_seq_no;
                     sp->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
@@ -5148,6 +5185,7 @@ void BattleController_ResetGeneralMoveFailureFlags(struct BattleStruct *ctx, int
         ctx->battlemon[attack_client].effect_of_moves &= ~(MOVE_EFFECT_FLAG_SEMI_INVULNERABLE);
         ctx->battlemon[attack_client].moveeffect.rolloutCount = 0;
         ctx->battlemon[attack_client].moveeffect.furyCutterCount = 0;
+        ctx->protectSuccessTurns[attack_client] = 0;
 
         if (setsMoveConditionalFailureFlag) {
             ctx->moveConditionsFlags[attack_client].moveFailureThisTurn = TRUE;
@@ -5210,5 +5248,6 @@ void RemoveItemOnFlingFailure(struct BattleStruct *ctx)
         ctx->recycle_item[ctx->attack_client] = ctx->battlemon[ctx->attack_client].item;
         ctx->battlemon[ctx->attack_client].item = ITEM_NONE;
         ctx->battlemon[ctx->attack_client].moveeffect.knockOffFlag = TRUE;
+        ctx->abilityProcessingFlags[ctx->attack_client].pendingSymbiosis = 1;
     }
 }
