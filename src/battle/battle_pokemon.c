@@ -287,9 +287,11 @@ void ClientPokemonEncount(void *bw, struct CLIENT_PARAM *cp)
     struct Party *party = BattleWorkPokePartyGet(bw, side);
     u32 count = party->count;
 
-    gIllusionStruct.isSideInIllusion &= ~No2Bit(SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client));
-    gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client)] = CLIENT_MAX;
-    gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client)] = 6;
+    if (gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, side)] == side) {
+        gIllusionStruct.isSideInIllusion &= ~No2Bit(SanitizeClientForTeamAccess(bw, side));
+        gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, side)] = CLIENT_MAX;
+        gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, side)] = 6;
+    }
 
     if (
         // mon's ability is illusion
@@ -340,9 +342,11 @@ void ClientPokemonEncountAppear(void *bw, struct CLIENT_PARAM *cp)
     struct Party *party = BattleWorkPokePartyGet(bw, side);
     u32 count = party->count;
 
-    gIllusionStruct.isSideInIllusion &= ~No2Bit(SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client));
-    gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client)] = CLIENT_MAX;
-    gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client)] = 6;
+    if (gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, side)] == side) {
+        gIllusionStruct.isSideInIllusion &= ~No2Bit(SanitizeClientForTeamAccess(bw, side));
+        gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, side)] = CLIENT_MAX;
+        gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, side)] = 6;
+    }
 
     if (
         // mon's ability is illusion
@@ -393,9 +397,11 @@ void ClientPokemonAppear(void *bw, struct CLIENT_PARAM *cp)
     struct Party *party = BattleWorkPokePartyGet(bw, side);
     u32 count = party->count;
 
-    gIllusionStruct.isSideInIllusion &= ~No2Bit(SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client));
-    gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client)] = CLIENT_MAX;
-    gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client)] = 6;
+    if (gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, side)] == side) {
+        gIllusionStruct.isSideInIllusion &= ~No2Bit(SanitizeClientForTeamAccess(bw, side));
+        gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, side)] = CLIENT_MAX;
+        gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, side)] = 6;
+    }
 
     if (
         // mon's ability is illusion
@@ -1369,13 +1375,22 @@ BOOL LONG_CALL IsMoveSoundBased(u32 move)
     return IsElementInArray(SoundBasedMoveList, (u16 *)(&move), NELEMS(SoundBasedMoveList), sizeof(SoundBasedMoveList[0]));
 }
 
-struct PartyPokemon *TargetSelectGrabIllusionPartyPokemon(void *bw, u32 client, u32 pos)
+struct PartyPokemon *TargetSelectGrabIllusionPartyPokemon(struct BattleSystem *bw, void *msgLoader, String *strGenderMarker, u32 client, u32 pos)
 {
     struct PartyPokemon *pp;
 
-    if (gIllusionStruct.isSideInIllusion & No2Bit(SanitizeClientForTeamAccess(bw, client))
-        && gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, client)] == client) {
-        pp = BattleWorkPokemonParamGet(bw, client, BattleWorkPokePartyGet(bw, client)->count - 1);
+    if (IS_CLIENT_IN_ILLUSION_NO_ABILITY(bw, client)) {
+        u32 strno, gender;
+        pp = BattleWorkPokemonParamGet(bw, client, Party_GetIllusionImitatedIndex(BattleWorkPokePartyGet(bw, client), pos));
+        gender = GetMonData(pp, MON_DATA_GENDER, NULL);
+        if (gender == POKEMON_GENDER_MALE) {
+            strno = BATTLE_MSG_TARGET_BOX_MALE;
+        } else if (gender == POKEMON_GENDER_FEMALE) {
+            strno = BATTLE_MSG_TARGET_BOX_FEMALE;
+        } else {
+            strno = BATTLE_MSG_TARGET_BOX_GENDERLESS;
+        }
+        ReadMsgDataIntoString(msgLoader, strno, strGenderMarker);
     } else {
         pp = BattleWorkPokemonParamGet(bw, client, pos);
     }
