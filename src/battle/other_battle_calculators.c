@@ -2133,7 +2133,7 @@ BOOL LONG_CALL CantEscape(struct BattleSystem *bsys, struct BattleStruct *ctx, i
         return TRUE;
     }
 
-    if ((sp->battlemon[battlerID].condition2 & STATUS2_MEAN_LOOK) || (sp->battlemon[battlerID].effect_of_moves & MOVE_EFFECT_FLAG_INGRAIN) || sp->binding_turns[battlerID] != 0 || sp->moveConditionsFlags[battlerID].octolockFlags.isActive) {
+    if ((ctx->battlemon[battlerID].condition2 & STATUS2_MEAN_LOOK) || (ctx->battlemon[battlerID].effect_of_moves & MOVE_EFFECT_FLAG_INGRAIN) || ctx->binding_turns[battlerID] != 0 || ctx->moveConditionsFlags[battlerID].octolockFlags.isActive) {
         if (msg == NULL) {
             return TRUE;
         }
