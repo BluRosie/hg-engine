@@ -335,10 +335,13 @@ bx r0
 .global target_select_inject_illusion_icon
 target_select_inject_illusion_icon:
 // reset up original instructions, pass into C snippet
-ldrb r2, [r7, r2]
+ldrb r3, [r7, r2]
+str r3, [sp, #0]
 ldr r0, [r5]
-mov r1, r6
-bl TargetSelectGrabIllusionPartyPokemon // (bw, client, pos)
+mov r3, r6
+ldr r2, [sp, #0x24] // strGenderMarker grabbed from https://github.com/pret/pokeheartgold/blob/1bb969ba758933a0bc319bbf4017ea0a2ffda588/src/battle/battle_input.c#L2269
+ldr r1, [sp, #0x2C] // msgLoader
+bl TargetSelectGrabIllusionPartyPokemon // (bw, msgLoader, strGenderMarker, client, pos)
 ldr r1, =0x02267CE6 | 1
 bx r1
 
