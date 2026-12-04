@@ -1,14 +1,16 @@
 #include "debug.h"
 #include "types.h"
-#include "pokemon.h"
 
 #include "bug_contest.h"
 
 #include "constants/item.h"
 
+#include "pokemon.h"
+
 u16 BugContest_JudgePlayerMon(BugContest *bugContest, struct PartyPokemon *mon);
 
-void LONG_CALL BugContest_Judge(BugContest *bugContest) {
+void LONG_CALL BugContest_Judge(BugContest *bugContest)
+{
     int i, j, cur_max, score, compareScore;
     u8 temp, rand;
     BugContestant *player;
@@ -76,7 +78,8 @@ void LONG_CALL BugContest_Judge(BugContest *bugContest) {
 }
 
 // We don't need to hook this function since it is only called in BugContest_Judge.
-u16 BugContest_JudgePlayerMon(BugContest *bugContest, struct PartyPokemon *mon) {
+u16 BugContest_JudgePlayerMon(BugContest *bugContest, struct PartyPokemon *mon)
+{
     u16 score = 0;
     int i;
     u16 species;

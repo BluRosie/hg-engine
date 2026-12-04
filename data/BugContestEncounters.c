@@ -1,11 +1,12 @@
-#include "../include/constants/species.h"
 #include "../include/bug_contest.h"
+#include "../include/constants/species.h"
 
 u32 __size = sizeof(BugContestEncounter);
 
 const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_MAX] = {
-    [BUG_CONTEST_SET_0] = { // Pre-national-dex. If contests are modified to be held on Sunday/Monday, these would show up there, too.
-        { 
+    [BUG_CONTEST_SET_0] = {
+        // Pre-national-dex. If contests are modified to be held on Sunday/Monday, these would show up there, too.
+        {
             .species = SPECIES_CATERPIE,
             .lvlmin = 7,
             .lvlmax = 18,
@@ -13,7 +14,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_WEEDLE,
             .lvlmin = 7,
             .lvlmax = 18,
@@ -21,7 +22,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_METAPOD,
             .lvlmin = 9,
             .lvlmax = 18,
@@ -29,7 +30,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_KAKUNA,
             .lvlmin = 9,
             .lvlmax = 18,
@@ -37,7 +38,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_BUTTERFREE,
             .lvlmin = 12,
             .lvlmax = 15,
@@ -45,7 +46,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_BEEDRILL,
             .lvlmin = 12,
             .lvlmax = 15,
@@ -53,7 +54,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_VENONAT,
             .lvlmin = 10,
             .lvlmax = 16,
@@ -61,7 +62,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_PARAS,
             .lvlmin = 10,
             .lvlmax = 17,
@@ -69,7 +70,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_SCYTHER,
             .lvlmin = 13,
             .lvlmax = 14,
@@ -77,7 +78,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 100,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_PINSIR,
             .lvlmin = 13,
             .lvlmax = 14,
@@ -86,8 +87,9 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .padding = 0,
         },
     },
-    [BUG_CONTEST_SET_1] = { // Post-national-dex on Tuesdays.
-        { 
+    [BUG_CONTEST_SET_1] = {
+        // Post-national-dex on Tuesdays.
+        {
             .species = SPECIES_CATERPIE,
             .lvlmin = 24,
             .lvlmax = 36,
@@ -95,7 +97,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_WEEDLE,
             .lvlmin = 24,
             .lvlmax = 36,
@@ -103,7 +105,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_METAPOD,
             .lvlmin = 26,
             .lvlmax = 36,
@@ -111,7 +113,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_KAKUNA,
             .lvlmin = 26,
             .lvlmax = 36,
@@ -119,7 +121,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_BUTTERFREE,
             .lvlmin = 27,
             .lvlmax = 30,
@@ -127,7 +129,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_BEEDRILL,
             .lvlmin = 27,
             .lvlmax = 30,
@@ -135,7 +137,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_VENONAT,
             .lvlmin = 25,
             .lvlmax = 32,
@@ -143,7 +145,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_PARAS,
             .lvlmin = 27,
             .lvlmax = 34,
@@ -151,7 +153,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_SCYTHER,
             .lvlmin = 27,
             .lvlmax = 28,
@@ -159,7 +161,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 100,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_PINSIR,
             .lvlmin = 27,
             .lvlmax = 28,
@@ -168,8 +170,9 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .padding = 0,
         },
     },
-    [BUG_CONTEST_SET_2] = { // Post-national-dex on Thursdays.
-        { 
+    [BUG_CONTEST_SET_2] = {
+        // Post-national-dex on Thursdays.
+        {
             .species = SPECIES_WURMPLE,
             .lvlmin = 24,
             .lvlmax = 36,
@@ -177,7 +180,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_SILCOON,
             .lvlmin = 24,
             .lvlmax = 36,
@@ -185,7 +188,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_NINCADA,
             .lvlmin = 26,
             .lvlmax = 36,
@@ -193,7 +196,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_VOLBEAT,
             .lvlmin = 26,
             .lvlmax = 36,
@@ -201,7 +204,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_KRICKETOT,
             .lvlmin = 27,
             .lvlmax = 30,
@@ -209,7 +212,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_KRICKETUNE,
             .lvlmin = 27,
             .lvlmax = 30,
@@ -217,7 +220,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_DUSTOX,
             .lvlmin = 25,
             .lvlmax = 32,
@@ -225,7 +228,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_COMBEE,
             .lvlmin = 27,
             .lvlmax = 34,
@@ -233,7 +236,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_SCYTHER,
             .lvlmin = 27,
             .lvlmax = 28,
@@ -241,7 +244,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 100,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_PINSIR,
             .lvlmin = 27,
             .lvlmax = 28,
@@ -250,8 +253,9 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .padding = 0,
         },
     },
-    [BUG_CONTEST_SET_3] = { // Post-national-dex on Saturdays.
-        { 
+    [BUG_CONTEST_SET_3] = {
+        // Post-national-dex on Saturdays.
+        {
             .species = SPECIES_WURMPLE,
             .lvlmin = 24,
             .lvlmax = 36,
@@ -259,7 +263,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_CASCOON,
             .lvlmin = 24,
             .lvlmax = 36,
@@ -267,7 +271,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_NINCADA,
             .lvlmin = 26,
             .lvlmax = 36,
@@ -275,7 +279,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_ILLUMISE,
             .lvlmin = 26,
             .lvlmax = 36,
@@ -283,7 +287,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_KRICKETOT,
             .lvlmin = 27,
             .lvlmax = 30,
@@ -291,7 +295,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 60,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_KRICKETUNE,
             .lvlmin = 27,
             .lvlmax = 30,
@@ -299,7 +303,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_BEAUTIFLY,
             .lvlmin = 25,
             .lvlmax = 32,
@@ -307,7 +311,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_COMBEE,
             .lvlmin = 27,
             .lvlmax = 34,
@@ -315,7 +319,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 80,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_SCYTHER,
             .lvlmin = 27,
             .lvlmax = 28,
@@ -323,7 +327,7 @@ const BugContestEncounter __data[NUM_BUG_CONTEST_TABLES][BUG_CONTEST_ENCOUNTER_M
             .score = 100,
             .padding = 0,
         },
-        { 
+        {
             .species = SPECIES_PINSIR,
             .lvlmin = 27,
             .lvlmax = 28,
