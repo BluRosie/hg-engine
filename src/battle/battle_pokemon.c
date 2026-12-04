@@ -992,6 +992,7 @@ void LONG_CALL BattleFormChange(int client, int form_no, void *bw, struct Battle
     sp->battlemon[client].attack = GetMonData(pp2, MON_DATA_ATTACK, NULL);
     sp->battlemon[client].defense = GetMonData(pp2, MON_DATA_DEFENSE, NULL);
     sp->battlemon[client].speed = GetMonData(pp2, MON_DATA_SPEED, NULL);
+    sp->moveConditionsFlags[client].swappedSpeed = 0;
     sp->battlemon[client].spatk = GetMonData(pp2, MON_DATA_SPECIAL_ATTACK, NULL);
     sp->battlemon[client].spdef = GetMonData(pp2, MON_DATA_SPECIAL_DEFENSE, NULL);
 
@@ -1222,6 +1223,7 @@ void LONG_CALL ClearBattleMonFlags(struct BattleStruct *sp, int client)
     sp->binding_turns[client] = 0;
     sp->moveConditionsFlags[client].octolockFlags.isActive = 0;
     sp->moveConditionsFlags[client].syrupBombFlags.turns = 0;
+    sp->moveConditionsFlags[client].swappedSpeed = 0;
     sp->protectSuccessTurns[client] = 0;
     sp->paradoxBoostedStat[client] = 0;
     sp->boosterEnergyActivated[client] = FALSE;

@@ -814,6 +814,14 @@ u32 LONG_CALL GetBattlerWeather(struct BattleSystem *bsys, struct BattleStruct *
     return weather;
 }
 
+u32 LONG_CALL GetBattlerSpeedStat(struct BattleStruct *ctx, int battler)
+{
+    if (ctx->moveConditionsFlags[battler].swappedSpeed) {
+        return ctx->moveConditionsFlags[battler].swappedSpeed;
+    }
+    return ctx->battlemon[battler].speed;
+}
+
 // set sp->waza_status_flag |= MOVE_STATUS_MISSED if a miss
 BOOL LONG_CALL CalcAccuracy(void *bw, struct BattleStruct *sp, int attacker, int defender, int move_no)
 {
@@ -1159,8 +1167,8 @@ u8 LONG_CALL CalcSpeed(struct BattleSystem *bsys, struct BattleStruct *ctx, int 
     debug_printf("[CalcSpeed] %s's base speed: %d\n", client2Nickname, sp->battlemon[client2].speed);
 #endif
 
-    speed1 = (ctx->battlemon[client1].speed * StatBoostModifiers[stat_stage_spd1][0] / StatBoostModifiers[stat_stage_spd1][1]) % 65536;
-    speed2 = (ctx->battlemon[client2].speed * StatBoostModifiers[stat_stage_spd2][0] / StatBoostModifiers[stat_stage_spd2][1]) % 65536;
+    speed1 = (GetBattlerSpeedStat(ctx, client1) * StatBoostModifiers[stat_stage_spd1][0] / StatBoostModifiers[stat_stage_spd1][1]) % 65536;
+    speed2 = (GetBattlerSpeedStat(ctx, client2) * StatBoostModifiers[stat_stage_spd2][0] / StatBoostModifiers[stat_stage_spd2][1]) % 65536;
 
 #ifdef DEBUG_SPEED_CALC
     debug_printf("\n=================\n");
@@ -2225,8 +2233,8 @@ BOOL BattleTryRun(void *bw, struct BattleStruct *sp, int battlerId)
         sp->oneTurnFlag[battlerId].escape_flag = 2;
         ret = TRUE;
     } else {
-        if (sp->battlemon[battlerId].speed < sp->battlemon[battlerId ^ 1].speed) {
-            run = sp->battlemon[battlerId].speed * 128 / sp->battlemon[battlerId ^ 1].speed + sp->escape_count * 30;
+        if (GetBattlerSpeedStat(sp, battlerId) < GetBattlerSpeedStat(sp, battlerId ^ 1)) {
+            run = GetBattlerSpeedStat(sp, battlerId) * 128 / GetBattlerSpeedStat(sp, battlerId ^ 1) + sp->escape_count * 30;
             if (run > (BattleRand(bw) % 256)) {
                 ret = TRUE;
             }
@@ -4578,6 +4586,7 @@ void LONG_CALL HandleTransform(struct BattleStruct *sp)
     ClearBattleMonFlags(sp, sp->attack_client); // clear extra flags here too
     sp->battlemon[sp->attack_client].imposter_flag = 1;
     sp->moveConditionsFlags[sp->attack_client].laserFocusTimer = sp->moveConditionsFlags[sp->defence_client].laserFocusTimer;
+    sp->moveConditionsFlags[sp->attack_client].swappedSpeed = sp->moveConditionsFlags[sp->defence_client].swappedSpeed;
 
     for (int num = 0; num < 4; num++) {
         sp->battlemon[sp->attack_client].move[num] = sp->battlemon[sp->defence_client].move[num];

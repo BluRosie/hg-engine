@@ -3235,6 +3235,7 @@ int BattlerController_CheckSubstituteBlockingStatDropsOrDecorate(struct BattleSy
 {
     int moveEffect = ctx->moveTbl[ctx->current_move_index].effect;
     if (GetBattlerAbility(ctx, ctx->attack_client) != ABILITY_INFILTRATOR
+        && GetBattlerAbility(ctx, ctx->attack_client) != ABILITY_STALWART
         && ctx->battlemon[defender].condition2 & STATUS2_SUBSTITUTE
         && !IsMoveSoundBased(ctx->current_move_index)) {
         if (ctx->attack_client != defender) {
@@ -3917,7 +3918,7 @@ BOOL BattleController_CheckSubstituteBlockingOtherEffects(struct BattleSystem *b
             case MOVE_EFFECT_TRANSFER_STATUS:
             case MOVE_EFFECT_SET_ABILITY_TO_SIMPLE:
             case MOVE_EFFECT_HEAL_TARGET:
-                if (GetBattlerAbility(ctx, ctx->attack_client) != ABILITY_INFILTRATOR) {
+                if (GetBattlerAbility(ctx, ctx->attack_client) != ABILITY_INFILTRATOR && GetBattlerAbility(ctx, ctx->attack_client) != ABILITY_STALWART) {
                     BattleController_ResetGeneralMoveFailureFlags(ctx, ctx->attack_client, TRUE);
                     LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_BUT_IT_FAILED_SPREAD);
                     ctx->next_server_seq_no = CONTROLLER_COMMAND_25;

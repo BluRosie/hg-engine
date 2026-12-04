@@ -532,15 +532,7 @@ int UNUSED CalcBaseDamageInternal(struct BattleSystem *bw, struct BattleStruct *
 
     // handle Me First
     if (sp->battlemon[attacker].moveeffect.meFirstFlag) {
-        if (sp->me_first_total_turns == sp->battlemon[attacker].moveeffect.meFirstCount) {
-            sp->battlemon[attacker].moveeffect.meFirstCount--;
-        }
-
-        if ((sp->me_first_total_turns - sp->battlemon[attacker].moveeffect.meFirstCount) < 2) {
-            basePowerModifier = QMul_RoundUp(basePowerModifier, UQ412__1_5);
-        } else {
-            sp->battlemon[attacker].moveeffect.meFirstFlag = 0;
-        }
+        basePowerModifier = QMul_RoundUp(basePowerModifier, UQ412__1_5);
     }
 
     // Effects relative to a particular side of the field (Tailwind, Safeguard, Pledge combo effects, Wide Guard, etc.):
