@@ -1,15 +1,15 @@
 #include "../../include/battle.h"
 #include "../../include/config.h"
-#include "../../include/mega.h"
-#include "../../include/item.h"
-#include "../../include/pokemon.h"
-#include "../../include/trainer_ai.h"
-#include "../../include/types.h"
 #include "../../include/constants/ability.h"
+#include "../../include/constants/battle_script_constants.h"
 #include "../../include/constants/item.h"
 #include "../../include/constants/move_effects.h"
 #include "../../include/constants/species.h"
-#include "../../include/constants/battle_script_constants.h"
+#include "../../include/item.h"
+#include "../../include/mega.h"
+#include "../../include/pokemon.h"
+#include "../../include/trainer_ai.h"
+#include "../../include/types.h"
 
 static int MoveEffectEvaluator_Expert_None(UNUSED AIContext *ai_unused, UNUSED struct BattleSystem *battleSystem_unused);
 static int MoveEffectEvaluator_Expert_Status_Sleep(AIContext *ai, struct BattleSystem *battleSystem);
@@ -592,17 +592,20 @@ const u16 MirrorMoveList[] = {
     MOVE_EFFECT_SP_ATK_DOWN_2_OPPOSITE_GENDER
 };
 
-int MoveEffectEvaluator_EvaluateExpert(AIContext *ai, struct BattleSystem *battleSystem) {
+int MoveEffectEvaluator_EvaluateExpert(AIContext *ai, struct BattleSystem *battleSystem)
+{
     return sExpertMoveEffectEvaluators[ai->moveEffect](ai, battleSystem);
 }
 
-static int MoveEffectEvaluator_Expert_None(UNUSED AIContext *ai_unused, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_None(UNUSED AIContext *ai_unused, UNUSED struct BattleSystem *battleSystem_unused)
+{
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Status_Sleep(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Status_Sleep(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_STATUS_NIGHTMARE)
-    || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_RECOVER_DAMAGE_SLEEP)) {
+        || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_RECOVER_DAMAGE_SLEEP)) {
         if (BattleRand(battleSystem) % 2 < 1) {
             return 1;
         }
@@ -611,9 +614,10 @@ static int MoveEffectEvaluator_Expert_Status_Sleep(AIContext *ai, struct BattleS
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_DrainDamage(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_DrainDamage(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         if (BattleRand(battleSystem) % 10 < 8) {
             return -3;
         }
@@ -622,20 +626,21 @@ static int MoveEffectEvaluator_Expert_DrainDamage(AIContext *ai, struct BattleSy
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_SelfSacrifice_Hit(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_SelfSacrifice_Hit(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ctx->battlemon[ai->target.id].states[STAT_EVASION] >= 7) {
         moveScore -= 1;
     }
-    
+
     if (ctx->battlemon[ai->target.id].states[STAT_EVASION] >= 9) {
         if (BattleRand(battleSystem) % 10 < 8) {
             moveScore -= 1;
         }
     }
-    
+
     if (ai->attacker.percentHP >= 80 && (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST || ai->speedCalc == SPEEDCALC_TIE)) {
         if (BattleRand(battleSystem) % 10 < 8) {
             moveScore -= 3;
@@ -644,11 +649,11 @@ static int MoveEffectEvaluator_Expert_SelfSacrifice_Hit(AIContext *ai, struct Ba
         if (BattleRand(battleSystem) % 10 < 8) {
             moveScore -= 1;
         }
-    } else if (ai->attacker.percentHP > 50 ) {
+    } else if (ai->attacker.percentHP > 50) {
         if (BattleRand(battleSystem) % 10 < 8) {
             moveScore -= 1;
         }
-    } else if (ai->attacker.percentHP <= 50 && ai->attacker.percentHP > 30 ) {
+    } else if (ai->attacker.percentHP <= 50 && ai->attacker.percentHP > 30) {
         if (BattleRand(battleSystem) % 2 < 1) {
             moveScore -= 1;
         }
@@ -661,11 +666,12 @@ static int MoveEffectEvaluator_Expert_SelfSacrifice_Hit(AIContext *ai, struct Ba
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_DreamEater(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_DreamEater(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return -1;
     } else if (ctx->battlemon[ai->target.id].condition & STATUS_SLEEP) {
         if (BattleRand(battleSystem) % 10 < 8) {
@@ -676,7 +682,8 @@ static int MoveEffectEvaluator_Expert_DreamEater(AIContext *ai, struct BattleSys
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_MirrorMove(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_MirrorMove(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST) {
         if (IsInList(ai->moveEffect, MirrorMoveList, NELEMS(MirrorMoveList))) {
             if (BattleRand(battleSystem) % 2 < 1) {
@@ -686,16 +693,17 @@ static int MoveEffectEvaluator_Expert_MirrorMove(AIContext *ai, struct BattleSys
             if (BattleRand(battleSystem) % 3 < 1) {
                 return -1;
             }
-        }            
+        }
     }
 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_StatUp_Attack(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatUp_Attack(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ctx->battlemon[ai->attacker.id].states[STAT_ATTACK] >= 9) {
         if (BattleRand(battleSystem) % 10 < 6) {
             moveScore -= 1;
@@ -721,10 +729,11 @@ static int MoveEffectEvaluator_Expert_StatUp_Attack(AIContext *ai, struct Battle
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StatUp_Defense(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatUp_Defense(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ctx->battlemon[ai->attacker.id].states[STAT_DEFENSE] >= 9) {
         if (BattleRand(battleSystem) % 10 < 6) {
             moveScore -= 1;
@@ -736,7 +745,7 @@ static int MoveEffectEvaluator_Expert_StatUp_Defense(AIContext *ai, struct Battl
             moveScore += 2;
         }
     }
-    
+
     if (ai->attacker.percentHP <= 70 || BattleRand(battleSystem) % 10 < 2) {
         if (ai->attacker.percentHP < 40) {
             moveScore -= 2;
@@ -758,13 +767,14 @@ static int MoveEffectEvaluator_Expert_StatUp_Defense(AIContext *ai, struct Battl
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StatUp_Speed(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatUp_Speed(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST) {
         moveScore -= 3;
     }
-    
+
     if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST && !ai->trickRoomActive) {
         if (BattleRand(battleSystem) % 10 < 7) {
             moveScore += 3;
@@ -774,10 +784,11 @@ static int MoveEffectEvaluator_Expert_StatUp_Speed(AIContext *ai, struct BattleS
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StatUp_SpecialAttack(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatUp_SpecialAttack(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ctx->battlemon[ai->attacker.id].states[STAT_SPECIAL_ATTACK] >= 9) {
         if (BattleRand(battleSystem) % 10 < 6) {
             moveScore -= 1;
@@ -803,10 +814,11 @@ static int MoveEffectEvaluator_Expert_StatUp_SpecialAttack(AIContext *ai, struct
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StatUp_SpecialDefense(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatUp_SpecialDefense(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ctx->battlemon[ai->attacker.id].states[STAT_SPECIAL_DEFENSE] >= 9) {
         if (BattleRand(battleSystem) % 10 < 6) {
             moveScore -= 1;
@@ -818,7 +830,7 @@ static int MoveEffectEvaluator_Expert_StatUp_SpecialDefense(AIContext *ai, struc
             moveScore += 2;
         }
     }
-    
+
     if (ai->attacker.percentHP <= 70 || BattleRand(battleSystem) % 10 < 2) {
         if (ai->attacker.percentHP < 40) {
             moveScore -= 2;
@@ -840,16 +852,17 @@ static int MoveEffectEvaluator_Expert_StatUp_SpecialDefense(AIContext *ai, struc
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StatUp_Accuracy(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatUp_Accuracy(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ctx->battlemon[ai->attacker.id].states[STAT_ACCURACY] >= 9) {
         if (BattleRand(battleSystem) % 10 < 8) {
             moveScore -= 2;
         }
     }
-    
+
     if (ai->attacker.percentHP < 70) {
         moveScore -= 2;
     }
@@ -857,7 +870,8 @@ static int MoveEffectEvaluator_Expert_StatUp_Accuracy(AIContext *ai, struct Batt
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StatUp_Evasion_StatDown_Accuracy(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatUp_Evasion_StatDown_Accuracy(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
 
@@ -884,7 +898,7 @@ static int MoveEffectEvaluator_Expert_StatUp_Evasion_StatDown_Accuracy(AIContext
             }
         }
     }
-        
+
     if (ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_LEECH_SEED) {
         if (BattleRand(battleSystem) % 10 < 7) {
             moveScore += 3;
@@ -892,7 +906,7 @@ static int MoveEffectEvaluator_Expert_StatUp_Evasion_StatDown_Accuracy(AIContext
     }
 
     if (ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_INGRAIN
-    || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_AQUA_RING) {
+        || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_AQUA_RING) {
         if (BattleRand(battleSystem) % 2 < 1) {
             moveScore += 2;
         }
@@ -917,33 +931,35 @@ static int MoveEffectEvaluator_Expert_StatUp_Evasion_StatDown_Accuracy(AIContext
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_BypassAccuracy(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_BypassAccuracy(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ctx->battlemon[ai->target.id].states[STAT_EVASION] >= 11
-    || ctx->battlemon[ai->attacker.id].states[STAT_ACCURACY] <= 1) {
+        || ctx->battlemon[ai->attacker.id].states[STAT_ACCURACY] <= 1) {
         if (BattleRand(battleSystem) % 10 < 6) {
             moveScore += 2;
         }
-        
+
         if (BattleRand(battleSystem) % 10 < 4) {
             moveScore += 1;
-        } 
+        }
     }
-    
+
     if (ctx->battlemon[ai->target.id].states[STAT_EVASION] >= 9
-    || ctx->battlemon[ai->attacker.id].states[STAT_ACCURACY] <= 3) {
+        || ctx->battlemon[ai->attacker.id].states[STAT_ACCURACY] <= 3) {
         moveScore += 1;
     }
 
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StatDown_Attack(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatDown_Attack(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ctx->battlemon[ai->target.id].states[STAT_ATTACK] != 6) {
         moveScore -= 1;
     }
@@ -951,7 +967,7 @@ static int MoveEffectEvaluator_Expert_StatDown_Attack(AIContext *ai, struct Batt
     if (ai->attacker.percentHP <= 90) {
         moveScore -= 1;
     }
-    
+
     if (ctx->battlemon[ai->target.id].states[STAT_ATTACK] <= 3) {
         if (BattleRand(battleSystem) % 10 < 8) {
             moveScore -= 2;
@@ -961,7 +977,7 @@ static int MoveEffectEvaluator_Expert_StatDown_Attack(AIContext *ai, struct Batt
     if (ai->target.percentHP <= 70) {
         moveScore -= 2;
     }
-    
+
     if (ctx->moveTbl[ai->targetLastUsedMove].split != SPLIT_PHYSICAL) {
         if (BattleRand(battleSystem) % 2 < 1) {
             moveScore -= 2;
@@ -971,22 +987,23 @@ static int MoveEffectEvaluator_Expert_StatDown_Attack(AIContext *ai, struct Batt
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StatDown_Defense(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatDown_Defense(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ai->attacker.percentHP <= 70) {
         if (BattleRand(battleSystem) % 10 < 8) {
             moveScore -= 2;
         }
     }
-    
+
     if (ctx->battlemon[ai->target.id].states[STAT_DEFENSE] <= 3) {
         if (BattleRand(battleSystem) % 10 < 8) {
             moveScore -= 2;
         }
     }
-    
+
     if (ai->target.percentHP < 70) {
         moveScore -= 2;
     }
@@ -994,11 +1011,12 @@ static int MoveEffectEvaluator_Expert_StatDown_Defense(AIContext *ai, struct Bat
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StatDown_Speed(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatDown_Speed(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
 
     if ((ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST || ai->speedCalc == SPEEDCALC_TIE)
-    && !ai->trickRoomActive) {
+        && !ai->trickRoomActive) {
         if (BattleRand(battleSystem) % 10 < 7) {
             moveScore += 2;
         }
@@ -1011,10 +1029,11 @@ static int MoveEffectEvaluator_Expert_StatDown_Speed(AIContext *ai, struct Battl
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StatDown_SpecialAttack(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatDown_SpecialAttack(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ctx->battlemon[ai->target.id].states[STAT_SPECIAL_ATTACK] != 6) {
         moveScore -= 1;
     }
@@ -1022,7 +1041,7 @@ static int MoveEffectEvaluator_Expert_StatDown_SpecialAttack(AIContext *ai, stru
     if (ai->attacker.percentHP <= 90) {
         moveScore -= 1;
     }
-    
+
     if (ctx->battlemon[ai->target.id].states[STAT_SPECIAL_ATTACK] <= 3) {
         if (BattleRand(battleSystem) % 10 < 8) {
             moveScore -= 2;
@@ -1032,7 +1051,7 @@ static int MoveEffectEvaluator_Expert_StatDown_SpecialAttack(AIContext *ai, stru
     if (ai->target.percentHP <= 70) {
         moveScore -= 2;
     }
-    
+
     if (ctx->moveTbl[ai->targetLastUsedMove].split != SPLIT_SPECIAL) {
         if (BattleRand(battleSystem) % 2 < 1) {
             moveScore -= 2;
@@ -1042,7 +1061,8 @@ static int MoveEffectEvaluator_Expert_StatDown_SpecialAttack(AIContext *ai, stru
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StatDown_SpecialDefense(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatDown_SpecialDefense(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
 
@@ -1051,13 +1071,13 @@ static int MoveEffectEvaluator_Expert_StatDown_SpecialDefense(AIContext *ai, str
             moveScore -= 2;
         }
     }
-    
+
     if (ctx->battlemon[ai->target.id].states[STAT_SPECIAL_DEFENSE] <= 3) {
         if (BattleRand(battleSystem) % 10 < 8) {
             moveScore -= 2;
         }
     }
-    
+
     if (ai->target.percentHP < 70) {
         moveScore -= 2;
     }
@@ -1065,7 +1085,8 @@ static int MoveEffectEvaluator_Expert_StatDown_SpecialDefense(AIContext *ai, str
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StatDown_Evasion(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatDown_Evasion(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
 
@@ -1078,7 +1099,7 @@ static int MoveEffectEvaluator_Expert_StatDown_Evasion(AIContext *ai, struct Bat
             moveScore -= 2;
         }
     }
-        
+
     if (ai->target.percentHP < 70) {
         moveScore -= 2;
     }
@@ -1086,14 +1107,15 @@ static int MoveEffectEvaluator_Expert_StatDown_Evasion(AIContext *ai, struct Bat
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_ResetStatChanges(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_ResetStatChanges(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (BattlerHasStatStageOrGreater(battleSystem, ai->attacker.id, 9)
-    || BattlerHasStatStageOrLess(battleSystem, ai->target.id, 3)) {
+        || BattlerHasStatStageOrLess(battleSystem, ai->target.id, 3)) {
         if (BattleRand(battleSystem) % 10 < 8) {
             return -3;
         }
     } else if (BattlerHasStatStageOrLess(battleSystem, ai->attacker.id, 3)
-    || BattlerHasStatStageOrGreater(battleSystem, ai->target.id, 9)) {
+        || BattlerHasStatStageOrGreater(battleSystem, ai->target.id, 9)) {
         if (BattleRand(battleSystem) % 10 < 8) {
             return 3;
         }
@@ -1104,7 +1126,8 @@ static int MoveEffectEvaluator_Expert_ResetStatChanges(AIContext *ai, struct Bat
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Bide(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_Bide(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     if (ai->attacker.percentHP <= 90) {
         return -2;
     }
@@ -1112,7 +1135,8 @@ static int MoveEffectEvaluator_Expert_Bide(AIContext *ai, UNUSED struct BattleSy
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_ForceSwitch(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_ForceSwitch(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->target.turnsOnField > 3) {
         if (BattleRand(battleSystem) % 4 < 3) {
             return 2;
@@ -1132,14 +1156,15 @@ static int MoveEffectEvaluator_Expert_ForceSwitch(AIContext *ai, struct BattleSy
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Conversion(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Conversion(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
 
     if (ai->attacker.percentHP <= 90) {
         moveScore -= 2;
     }
-    
+
     if (ctx->total_turn > 0) { // If the battle is no longer on its first turn...
         if (BattleRand(battleSystem) % 4 < 3) {
             moveScore -= 2;
@@ -1149,7 +1174,8 @@ static int MoveEffectEvaluator_Expert_Conversion(AIContext *ai, struct BattleSys
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_HealTarget(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_HealTarget(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
 
     if (ai->target.percentHP == 100) {
@@ -1175,11 +1201,13 @@ static int MoveEffectEvaluator_Expert_HealTarget(AIContext *ai, struct BattleSys
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Status_Toxic(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Status_Toxic(AIContext *ai, struct BattleSystem *battleSystem)
+{
     return MoveEffectEvaluator_Expert_Status_Poison(ai, battleSystem) + MoveEffectEvaluator_Expert_PassiveDrain(ai, battleSystem);
 }
 
-static int MoveEffectEvaluator_Expert_LightScreen(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_LightScreen(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
 
@@ -1193,7 +1221,7 @@ static int MoveEffectEvaluator_Expert_LightScreen(AIContext *ai, struct BattleSy
             moveScore += 1;
         }
     }
-    
+
     if (ctx->moveTbl[ai->targetLastUsedMove].split == SPLIT_SPECIAL) {
         if (BattleRand(battleSystem) % 4 < 3) {
             moveScore += 1;
@@ -1203,9 +1231,10 @@ static int MoveEffectEvaluator_Expert_LightScreen(AIContext *ai, struct BattleSy
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Rest(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Rest(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST) {
         if (ai->attacker.percentHP == 100) {
             if (BattleRand(battleSystem) % 10 < 6) {
@@ -1241,7 +1270,8 @@ static int MoveEffectEvaluator_Expert_Rest(AIContext *ai, struct BattleSystem *b
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_OHKO(UNUSED AIContext *ai_unused, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_OHKO(UNUSED AIContext *ai_unused, struct BattleSystem *battleSystem)
+{
     if (BattleRand(battleSystem) % 4 < 1) {
         return 1;
     }
@@ -1249,16 +1279,17 @@ static int MoveEffectEvaluator_Expert_OHKO(UNUSED AIContext *ai_unused, struct B
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_ChargeMove(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_ChargeMove(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
 
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         moveScore -= 2;
     } else if (ai->attacker.item == ITEM_POWER_HERB) {
         moveScore += 2;
     }
-    
+
     if (BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_PROTECT)) {
         moveScore -= 2;
     }
@@ -1270,7 +1301,8 @@ static int MoveEffectEvaluator_Expert_ChargeMove(AIContext *ai, struct BattleSys
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_HalveHP(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_HalveHP(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     if (ai->target.percentHP <= 50) {
         return -1;
     }
@@ -1278,13 +1310,14 @@ static int MoveEffectEvaluator_Expert_HalveHP(AIContext *ai, UNUSED struct Battl
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Trap(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Trap(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ctx->battlemon[ai->target.id].condition & STATUS_BAD_POISON
-    || ctx->battlemon[ai->target.id].condition2 == STATUS2_CURSE
-    || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_PERISH_SONG
-    || ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT) {
+        || ctx->battlemon[ai->target.id].condition2 == STATUS2_CURSE
+        || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_PERISH_SONG
+        || ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT) {
         if (BattleRand(battleSystem) % 2 < 1) {
             return 1;
         }
@@ -1293,13 +1326,14 @@ static int MoveEffectEvaluator_Expert_Trap(AIContext *ai, struct BattleSystem *b
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_HighCrit(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_HighCrit(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->moveEffectiveness == MOVE_STATUS_SUPER_EFFECTIVE) {
         if (BattleRand(battleSystem) % 2 < 1) {
             return 1;
         }
     } else if (ai->moveEffectiveness != MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness != MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness != MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         if (BattleRand(battleSystem) % 4 < 1) {
             return 1;
         }
@@ -1308,11 +1342,12 @@ static int MoveEffectEvaluator_Expert_HighCrit(AIContext *ai, struct BattleSyste
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Recoil(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_Recoil(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     if (ai->moveEffectiveness != MOVE_STATUS_NO_EFFECT
-    && ai->moveEffectiveness != MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        && ai->moveEffectiveness != MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         if (ai->attacker.ability == ABILITY_ROCK_HEAD
-        || ai->attacker.ability == ABILITY_MAGIC_GUARD) {
+            || ai->attacker.ability == ABILITY_MAGIC_GUARD) {
             return 1;
         }
     }
@@ -1320,19 +1355,20 @@ static int MoveEffectEvaluator_Expert_Recoil(AIContext *ai, UNUSED struct Battle
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Status_Confuse(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Status_Confuse(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (ai->attacker.percentHP <= 70) {
         if (BattleRand(battleSystem) % 2 < 1) {
             moveScore -= 1;
         }
     }
-    
+
     if (ai->target.percentHP <= 50) {
         moveScore -= 1;
     }
-    
+
     if (ai->target.percentHP <= 30) {
         moveScore -= 1;
     }
@@ -1340,20 +1376,21 @@ static int MoveEffectEvaluator_Expert_Status_Confuse(AIContext *ai, struct Battl
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Reflect(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Reflect(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
 
     if (ai->attacker.percentHP < 50) {
         moveScore -= 2;
     }
-    
+
     if (ai->attacker.percentHP >= 90) {
         if (BattleRand(battleSystem) % 2 < 1) {
             moveScore += 1;
         }
     }
-    
+
     if (ctx->moveTbl[ai->targetLastUsedMove].split == SPLIT_PHYSICAL) {
         if (BattleRand(battleSystem) % 4 < 3) {
             moveScore += 1;
@@ -1363,7 +1400,8 @@ static int MoveEffectEvaluator_Expert_Reflect(AIContext *ai, struct BattleSystem
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Status_Poison(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_Status_Poison(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     if (ai->target.percentHP < 50 || ai->attacker.percentHP < 50) {
         return -1;
     }
@@ -1371,13 +1409,14 @@ static int MoveEffectEvaluator_Expert_Status_Poison(AIContext *ai, UNUSED struct
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Status_Paralyze(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_Status_Paralyze(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     int moveScore = 0;
-    
+
     if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST && !ai->trickRoomActive) {
         moveScore += 3;
     }
-    
+
     if (ai->attacker.percentHP <= 70) {
         moveScore -= 1;
     }
@@ -1385,21 +1424,23 @@ static int MoveEffectEvaluator_Expert_Status_Paralyze(AIContext *ai, UNUSED stru
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StatDown_Speed_Hit(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatDown_Speed_Hit(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->moveEffectiveness != MOVE_STATUS_NO_EFFECT
-    && ai->moveEffectiveness != MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        && ai->moveEffectiveness != MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return MoveEffectEvaluator_Expert_StatDown_Speed(ai, battleSystem);
     }
 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_VitalThrow(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_VitalThrow(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->attacker.percentHP <= 60) {
         if (ai->attacker.percentHP < 40) {
             if (BattleRand(battleSystem) % 10 < 8) {
                 return -1;
-            } 
+            }
         } else {
             if (BattleRand(battleSystem) % 10 < 2) {
                 return -1;
@@ -1409,14 +1450,15 @@ static int MoveEffectEvaluator_Expert_VitalThrow(AIContext *ai, struct BattleSys
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Substitute(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Substitute(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_HIT_LAST_WHIFF_IF_HIT)) {
         if (BattleRand(battleSystem) % 10 < 6) {
             moveScore += 1;
-        }   
+        }
     }
 
     // This logic seems to create a discrete distribution of probability depending on the user's HP.
@@ -1425,42 +1467,42 @@ static int MoveEffectEvaluator_Expert_Substitute(AIContext *ai, struct BattleSys
             for (int i = 0; i < 3; i++) {
                 if (BattleRand(battleSystem) % 10 < 6) {
                     moveScore -= 1;
-                } 
+                }
             }
         } else if (ai->attacker.percentHP > 50) {
             if (BattleRand(battleSystem) % 10 < 6) {
                 moveScore -= 1;
-            } 
-            
+            }
+
             if (ai->attacker.percentHP > 70) {
                 if (BattleRand(battleSystem) % 10 < 6) {
                     moveScore -= 1;
-                } 
+                }
             }
         }
     }
-    
+
     // TODO: This logic that gamefreak wrote sucks, so I (sauceyaTTa) am modifying it. Check it in game later.
     if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST) {
         if (ctx->moveTbl[ai->targetLastUsedMove].split == SPLIT_STATUS) {
             if (ai->targetLastUsedMoveEffect == MOVE_EFFECT_STATUS_PARALYZE
-            || ai->targetLastUsedMoveEffect == MOVE_EFFECT_STATUS_POISON
-            || ai->targetLastUsedMoveEffect == MOVE_EFFECT_STATUS_BADLY_POISON
-            || ai->targetLastUsedMoveEffect == MOVE_EFFECT_STATUS_SLEEP
-            || ai->targetLastUsedMoveEffect == MOVE_EFFECT_STATUS_BURN) {
+                || ai->targetLastUsedMoveEffect == MOVE_EFFECT_STATUS_POISON
+                || ai->targetLastUsedMoveEffect == MOVE_EFFECT_STATUS_BADLY_POISON
+                || ai->targetLastUsedMoveEffect == MOVE_EFFECT_STATUS_SLEEP
+                || ai->targetLastUsedMoveEffect == MOVE_EFFECT_STATUS_BURN) {
                 if (BattleRand(battleSystem) % 10 < 6) {
                     moveScore += 1;
-                } 
+                }
             } else if (ai->targetLastUsedMoveEffect == MOVE_EFFECT_STATUS_CONFUSE
-            || ai->targetLastUsedMoveEffect == MOVE_EFFECT_ATK_UP_2_STATUS_CONFUSION
-            || ai->targetLastUsedMoveEffect == MOVE_EFFECT_SP_ATK_UP_CAUSE_CONFUSION ) {
+                || ai->targetLastUsedMoveEffect == MOVE_EFFECT_ATK_UP_2_STATUS_CONFUSION
+                || ai->targetLastUsedMoveEffect == MOVE_EFFECT_SP_ATK_UP_CAUSE_CONFUSION) {
                 if (BattleRand(battleSystem) % 10 < 6) {
                     moveScore += 1;
-                } 
+                }
             } else if (ai->targetLastUsedMoveEffect == MOVE_EFFECT_STATUS_LEECH_SEED) {
                 if (BattleRand(battleSystem) % 10 < 6) {
                     moveScore += 1;
-                } 
+                }
             }
         }
     }
@@ -1468,11 +1510,12 @@ static int MoveEffectEvaluator_Expert_Substitute(AIContext *ai, struct BattleSys
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Recharge(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Recharge(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
 
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         moveScore -= 1;
     }
 
@@ -1493,33 +1536,34 @@ static int MoveEffectEvaluator_Expert_Recharge(AIContext *ai, struct BattleSyste
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_PassiveDrain(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_PassiveDrain(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (ai->attackerHasDamagingMove) {
         if (ai->attacker.percentHP <= 50) {
             if (BattleRand(battleSystem) % 10 < 8) {
                 moveScore -= 3;
             }
         }
-        
+
         if (ai->target.percentHP <= 50) {
             if (BattleRand(battleSystem) % 10 < 8) {
                 moveScore -= 3;
             }
         }
     }
-    
+
     if (BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_SP_DEF_UP)
-    || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_SP_DEF_UP_2)
-    || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_SP_DEF_UP_3)
-    || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_DEF_UP)
-    || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_DEF_UP_2)
-    || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_DEF_UP_3)
-    || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_DEF_SP_DEF_UP)
-    || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_ATK_DEF_UP)
-    || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_SP_ATK_SP_DEF_SPEED_UP)
-    || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_PROTECT)) {
+        || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_SP_DEF_UP_2)
+        || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_SP_DEF_UP_3)
+        || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_DEF_UP)
+        || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_DEF_UP_2)
+        || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_DEF_UP_3)
+        || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_DEF_SP_DEF_UP)
+        || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_ATK_DEF_UP)
+        || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_SP_ATK_SP_DEF_SPEED_UP)
+        || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_PROTECT)) {
         if (BattleRand(battleSystem) % 4 < 3) {
             moveScore += 2;
         }
@@ -1527,7 +1571,8 @@ static int MoveEffectEvaluator_Expert_PassiveDrain(AIContext *ai, struct BattleS
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Disable(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Disable(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
 
@@ -1542,18 +1587,19 @@ static int MoveEffectEvaluator_Expert_Disable(AIContext *ai, struct BattleSystem
     }
 
     /*TODO: there's more unknown logic in the ai doc*/
-    
+
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Counter(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Counter(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
 
     if (ctx->battlemon[ai->target.id].condition & STATUS_SLEEP
-    || ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT
-    || ctx->battlemon[ai->target.id].condition2 & STATUS2_CONFUSION) {
-            moveScore -= 1;
+        || ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT
+        || ctx->battlemon[ai->target.id].condition2 & STATUS2_CONFUSION) {
+        moveScore -= 1;
     } else {
         if (ai->attacker.percentHP <= 30) {
             if (BattleRand(battleSystem) % 20 < 19) {
@@ -1568,7 +1614,7 @@ static int MoveEffectEvaluator_Expert_Counter(AIContext *ai, struct BattleSystem
         }
 
         if (BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_MIRROR_COAT)
-        && BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_COUNTER)) {
+            && BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_COUNTER)) {
             moveScore += 4; // TODO: decide if this is actually good to have...
         }
 
@@ -1601,11 +1647,12 @@ static int MoveEffectEvaluator_Expert_Counter(AIContext *ai, struct BattleSystem
             }
         }
     }
-    
+
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Encore(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Encore(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
 
     if (!ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST) {
@@ -1617,11 +1664,12 @@ static int MoveEffectEvaluator_Expert_Encore(AIContext *ai, struct BattleSystem 
             return 1;
         }
     }
-    
+
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_PainSplit(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_PainSplit(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     if (ai->target.percentHP < 80) {
         return -1;
     } else if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST) {
@@ -1637,9 +1685,10 @@ static int MoveEffectEvaluator_Expert_PainSplit(AIContext *ai, UNUSED struct Bat
     return -1;
 }
 
-static int MoveEffectEvaluator_Expert_LockOn(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_LockOn(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ctx->battlemon[ai->attacker.id].condition & STATUS_SLEEP) {
         return 10;
     }
@@ -1647,7 +1696,8 @@ static int MoveEffectEvaluator_Expert_LockOn(AIContext *ai, struct BattleSystem 
     return -5;
 }
 
-static int MoveEffectEvaluator_Expert_SleepTalk(UNUSED AIContext *ai_unused, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_SleepTalk(UNUSED AIContext *ai_unused, struct BattleSystem *battleSystem)
+{
     if (BattleRand(battleSystem) % 2 < 1) {
         return 2;
     }
@@ -1655,7 +1705,8 @@ static int MoveEffectEvaluator_Expert_SleepTalk(UNUSED AIContext *ai_unused, str
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_PowerFromLessHP(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_PowerFromLessHP(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST) {
         if (ai->attacker.percentHP > 60) {
             return -1;
@@ -1685,7 +1736,8 @@ static int MoveEffectEvaluator_Expert_PowerFromLessHP(AIContext *ai, struct Batt
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_CurePartyStatus(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_CurePartyStatus(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     if (ai->attackerStatusedMons == 0) {
         return -5;
     }
@@ -1693,33 +1745,36 @@ static int MoveEffectEvaluator_Expert_CurePartyStatus(AIContext *ai, UNUSED stru
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_StealItem(UNUSED AIContext *ai_unused, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_StealItem(UNUSED AIContext *ai_unused, UNUSED struct BattleSystem *battleSystem_unused)
+{
     // TODO: Need list of encouraged effects.
 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Status_Nightmare(UNUSED AIContext *ai_unused, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_Status_Nightmare(UNUSED AIContext *ai_unused, UNUSED struct BattleSystem *battleSystem_unused)
+{
     return 2;
 }
 
-static int MoveEffectEvaluator_Expert_Curse(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Curse(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (HasType(ctx, ai->attacker.id, TYPE_GHOST)) {
         if (ai->attacker.percentHP <= 80) {
-            moveScore -= 1; 
+            moveScore -= 1;
         }
     } else {
         if (ctx->battlemon[ai->attacker.id].states[STAT_DEFENSE] < 9) {
             if (BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_POWER_BASED_ON_LOW_SPEED)
-            || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_TRICK_ROOM)) {
+                || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_TRICK_ROOM)) {
                 if (BattleRand(battleSystem) % 10 < 9) {
                     moveScore += 1;
                 }
             }
-            
+
             if (BattleRand(battleSystem) % 2 < 1) {
                 moveScore += 1;
             }
@@ -1741,12 +1796,13 @@ static int MoveEffectEvaluator_Expert_Curse(AIContext *ai, struct BattleSystem *
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Protect(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Protect(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_SHADOW_FORCE)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_REMOVE_PROTECT)) {
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_REMOVE_PROTECT)) {
         if (BattleRand(battleSystem) % 2 < 1) {
             moveScore -= 2;
         }
@@ -1756,25 +1812,25 @@ static int MoveEffectEvaluator_Expert_Protect(AIContext *ai, struct BattleSystem
         moveScore -= 2;
     } else {
         if (ctx->battlemon[ai->attacker.id].condition & STATUS_BAD_POISON
-        || ctx->battlemon[ai->attacker.id].condition2 == STATUS2_CURSE
-        || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_LEECH_SEED
-        || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_PERISH_SONG
-        || ctx->battlemon[ai->attacker.id].condition2 & STATUS2_ATTRACT
-        || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_YAWN) {
+            || ctx->battlemon[ai->attacker.id].condition2 == STATUS2_CURSE
+            || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_LEECH_SEED
+            || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_PERISH_SONG
+            || ctx->battlemon[ai->attacker.id].condition2 & STATUS2_ATTRACT
+            || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_YAWN) {
             if (!(ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_LOCK_ON)) {
                 moveScore -= 2;
             }
         } else if (ctx->battlemon[ai->target.id].condition & STATUS_BAD_POISON
-        || ctx->battlemon[ai->target.id].condition2 == STATUS2_CURSE
-        || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_LEECH_SEED
-        || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_PERISH_SONG
-        || ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT
-        || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_YAWN) {
-                moveScore += 2;
+            || ctx->battlemon[ai->target.id].condition2 == STATUS2_CURSE
+            || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_LEECH_SEED
+            || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_PERISH_SONG
+            || ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT
+            || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_YAWN) {
+            moveScore += 2;
         } else if (BattleTypeGet(battleSystem) & (BATTLE_TYPE_DOUBLES | BATTLE_TYPE_MULTI | BATTLE_TYPE_TAG)) {
             moveScore += 2;
         } else if (ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_LOCK_ON) {
-            moveScore += 2; 
+            moveScore += 2;
         } else {
             if (BattleRand(battleSystem) % 3 < 1) {
                 moveScore += 2;
@@ -1792,9 +1848,10 @@ static int MoveEffectEvaluator_Expert_Protect(AIContext *ai, struct BattleSystem
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Spikes(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Spikes(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (BattleRand(battleSystem) % 2 < 1) {
         moveScore += 1;
     }
@@ -1808,9 +1865,10 @@ static int MoveEffectEvaluator_Expert_Spikes(AIContext *ai, struct BattleSystem 
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Foresight(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Foresight(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (HasType(ctx, ai->target.id, TYPE_GHOST)) {
         if (BattleRand(battleSystem) % 2 < 1) {
             return 2;
@@ -1826,28 +1884,30 @@ static int MoveEffectEvaluator_Expert_Foresight(AIContext *ai, struct BattleSyst
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Endure(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Endure(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->attacker.percentHP < 4) {
         return -1;
     } else if (ai->attacker.percentHP < 35) {
         if (BattleRand(battleSystem) % 10 < 7) {
             return 1;
-        }   
+        }
     }
 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_BatonPass(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_BatonPass(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (BattlerHasStatStageOrGreater(battleSystem, ai->attacker.id, 9)) {
         if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST && ai->attacker.percentHP <= 70) {
             if (BattleRand(battleSystem) % 10 < 7) {
                 return 2;
-            } 
+            }
         } else if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST && ai->attacker.percentHP <= 60) {
             if (BattleRand(battleSystem) % 10 < 7) {
                 return 2;
-            } 
+            }
         }
     } else if (BattlerHasStatStageOrLess(battleSystem, ai->attacker.id, 8)) {
         if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST && ai->attacker.percentHP <= 70) {
@@ -1862,10 +1922,11 @@ static int MoveEffectEvaluator_Expert_BatonPass(AIContext *ai, struct BattleSyst
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Swagger(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Swagger(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (!ai->attackerKnowsPsychUp) {
         if (BattleRand(battleSystem) % 2 < 1) {
             moveScore += 1;
@@ -1884,56 +1945,59 @@ static int MoveEffectEvaluator_Expert_Swagger(AIContext *ai, struct BattleSystem
 }
 
 // TODO: once again, really weird ai logic from gamefreak
-static int MoveEffectEvaluator_Expert_Pursuit(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Pursuit(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->attacker.turnsOnField == 0) {
         if (BattleRand(battleSystem) % 2 < 1) {
             return 1;
-        } 
+        }
     } else if (ai->moveEffectiveness == MOVE_STATUS_SUPER_EFFECTIVE) {
         if (BattleRand(battleSystem) % 2 < 1) {
             return 1;
-        } 
+        }
     }
 
     if (BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_SWITCH_HIT)) {
         if (BattleRand(battleSystem) % 2 < 1) {
             return 1;
-        } 
+        }
     }
 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_HealTarget_Weather(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_HealTarget_Weather(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ctx->field_condition & FIELD_CONDITION_SANDSTORM_ALL // TODO: Shore Up
-    || ctx->field_condition & FIELD_CONDITION_RAIN_ALL
-    || ctx->field_condition & FIELD_CONDITION_HAIL_ALL
-    || ctx->field_condition & FIELD_CONDITION_SNOW_ALL) {
+        || ctx->field_condition & FIELD_CONDITION_RAIN_ALL
+        || ctx->field_condition & FIELD_CONDITION_HAIL_ALL
+        || ctx->field_condition & FIELD_CONDITION_SNOW_ALL) {
         moveScore -= 2;
     }
 
     return moveScore + MoveEffectEvaluator_Expert_HealTarget(ai, battleSystem);
 }
 
-static int MoveEffectEvaluator_Expert_Rain(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Rain(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST && ai->attacker.ability == ABILITY_SWIFT_SWIM && !ai->trickRoomActive) {
         return 1;
     } else {
         if (ai->attacker.percentHP < 40) {
             return -1;
         } else if (ctx->field_condition & FIELD_CONDITION_HAIL_ALL
-        || ctx->field_condition & FIELD_CONDITION_SNOW_ALL
-        || ctx->field_condition & FIELD_CONDITION_SANDSTORM_ALL
-        || ctx->field_condition & FIELD_CONDITION_SUN_ALL) {
+            || ctx->field_condition & FIELD_CONDITION_SNOW_ALL
+            || ctx->field_condition & FIELD_CONDITION_SANDSTORM_ALL
+            || ctx->field_condition & FIELD_CONDITION_SUN_ALL) {
             return 1;
         } else if (ai->attacker.ability == ABILITY_RAIN_DISH
-        || ai->attacker.ability == ABILITY_DRY_SKIN
-        || (ai->attacker.ability == ABILITY_HYDRATION && !(ctx->battlemon[ai->attacker.id].condition & STATUS_NONE))) {
+            || ai->attacker.ability == ABILITY_DRY_SKIN
+            || (ai->attacker.ability == ABILITY_HYDRATION && !(ctx->battlemon[ai->attacker.id].condition & STATUS_NONE))) {
             return 1;
         }
     }
@@ -1941,21 +2005,22 @@ static int MoveEffectEvaluator_Expert_Rain(AIContext *ai, struct BattleSystem *b
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Sun(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Sun(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST && ai->attacker.ability == ABILITY_CHLOROPHYLL && !ai->trickRoomActive) {
         return 1;
     } else {
         if (ai->attacker.percentHP < 40) {
             return -1;
         } else if (ctx->field_condition & FIELD_CONDITION_HAIL_ALL
-        || ctx->field_condition & FIELD_CONDITION_SNOW_ALL
-        || ctx->field_condition & FIELD_CONDITION_SANDSTORM_ALL
-        || ctx->field_condition & FIELD_CONDITION_RAIN_ALL) {
+            || ctx->field_condition & FIELD_CONDITION_SNOW_ALL
+            || ctx->field_condition & FIELD_CONDITION_SANDSTORM_ALL
+            || ctx->field_condition & FIELD_CONDITION_RAIN_ALL) {
             return 1;
         } else if (ai->attacker.ability == ABILITY_FLOWER_GIFT
-        || (ai->attacker.ability == ABILITY_LEAF_GUARD && (ctx->battlemon[ai->attacker.id].condition & STATUS_NONE))) {
+            || (ai->attacker.ability == ABILITY_LEAF_GUARD && (ctx->battlemon[ai->attacker.id].condition & STATUS_NONE))) {
             return 1;
         }
     }
@@ -1963,7 +2028,8 @@ static int MoveEffectEvaluator_Expert_Sun(AIContext *ai, struct BattleSystem *ba
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_CutHP_50Percent(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_CutHP_50Percent(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     if (ai->attacker.percentHP < 90) {
         return -2;
     }
@@ -1971,17 +2037,18 @@ static int MoveEffectEvaluator_Expert_CutHP_50Percent(AIContext *ai, UNUSED stru
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_CopyStatStages(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_CopyStatStages(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (BattlerHasStatStageOrGreater(battleSystem, ai->target.id, 9)) {
         if (ctx->battlemon[ai->attacker.id].states[STAT_EVASION] <= 6) {
             return 2;
         } else if (ctx->battlemon[ai->attacker.id].states[STAT_ATTACK] <= 6
-        || ctx->battlemon[ai->attacker.id].states[STAT_DEFENSE] <= 6
-        || ctx->battlemon[ai->attacker.id].states[STAT_SPEED] <= 6
-        || ctx->battlemon[ai->attacker.id].states[STAT_SPECIAL_ATTACK] <= 6
-        || ctx->battlemon[ai->attacker.id].states[STAT_SPECIAL_DEFENSE] <= 6) {
+            || ctx->battlemon[ai->attacker.id].states[STAT_DEFENSE] <= 6
+            || ctx->battlemon[ai->attacker.id].states[STAT_SPEED] <= 6
+            || ctx->battlemon[ai->attacker.id].states[STAT_SPECIAL_ATTACK] <= 6
+            || ctx->battlemon[ai->attacker.id].states[STAT_SPECIAL_DEFENSE] <= 6) {
             return 1;
         } else {
             if (BattleRand(battleSystem) % 10 < 8) {
@@ -1995,14 +2062,15 @@ static int MoveEffectEvaluator_Expert_CopyStatStages(AIContext *ai, struct Battl
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_MirrorCoat(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_MirrorCoat(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
 
     if (ctx->battlemon[ai->target.id].condition & STATUS_SLEEP
-    || ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT
-    || ctx->battlemon[ai->target.id].condition2 & STATUS2_CONFUSION) {
-            moveScore -= 1;
+        || ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT
+        || ctx->battlemon[ai->target.id].condition2 & STATUS2_CONFUSION) {
+        moveScore -= 1;
     } else {
         if (ai->attacker.percentHP <= 30) {
             if (BattleRand(battleSystem) % 20 < 19) {
@@ -2017,7 +2085,7 @@ static int MoveEffectEvaluator_Expert_MirrorCoat(AIContext *ai, struct BattleSys
         }
 
         if (BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_MIRROR_COAT)
-        && BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_COUNTER)) {
+            && BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_COUNTER)) {
             moveScore += 4; // TODO: decide if this is actually good to have...
         }
 
@@ -2050,24 +2118,25 @@ static int MoveEffectEvaluator_Expert_MirrorCoat(AIContext *ai, struct BattleSys
             }
         }
     }
-    
+
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_ChargeMove_Sun(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_ChargeMove_Sun(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
 
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         moveScore -= 2;
     } else if (ai->moveEffect == MOVE_EFFECT_CHARGE_TURN_SUN_SKIPS
-    && (ctx->field_condition & FIELD_CONDITION_SUN_ALL)) {
+        && (ctx->field_condition & FIELD_CONDITION_SUN_ALL)) {
         moveScore += 2;
     } else if (ai->attacker.item == ITEM_POWER_HERB) {
         moveScore += 2;
     }
-    
+
     if (BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_PROTECT)) {
         moveScore -= 2;
     }
@@ -2079,9 +2148,10 @@ static int MoveEffectEvaluator_Expert_ChargeMove_Sun(AIContext *ai, struct Battl
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_ChargeMove_Invulnerable(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_ChargeMove_Invulnerable(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_PROTECT)) {
         moveScore -= 1;
     }
@@ -2089,7 +2159,8 @@ static int MoveEffectEvaluator_Expert_ChargeMove_Invulnerable(AIContext *ai, str
     return moveScore + MoveEffectEvaluator_Expert_ChargeMove_Invulnerable_NoProtect(ai, battleSystem);
 }
 
-static int MoveEffectEvaluator_Expert_FirstTurnOnly(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_FirstTurnOnly(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
 
     if (ctx->battlemon[ai->attacker.id].moveeffect.fakeOutCount == 0) {
@@ -2099,7 +2170,8 @@ static int MoveEffectEvaluator_Expert_FirstTurnOnly(AIContext *ai, struct Battle
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_SpitUp(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_SpitUp(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
 
     if (ctx->battlemon[ai->attacker.id].moveeffect.stockpileCount >= 2) {
@@ -2111,7 +2183,8 @@ static int MoveEffectEvaluator_Expert_SpitUp(AIContext *ai, struct BattleSystem 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Hail(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Hail(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
 
     if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST && ai->attacker.ability == ABILITY_SLUSH_RUSH && !ai->trickRoomActive) {
@@ -2121,9 +2194,7 @@ static int MoveEffectEvaluator_Expert_Hail(AIContext *ai, struct BattleSystem *b
             return -1;
         } else if (BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_BLIZZARD)) {
             return 2;
-        } else if (ctx->field_condition & FIELD_CONDITION_RAIN_ALL ||
-            ctx->field_condition & FIELD_CONDITION_SANDSTORM_ALL ||
-            ctx->field_condition & FIELD_CONDITION_SUN_ALL) {
+        } else if (ctx->field_condition & FIELD_CONDITION_RAIN_ALL || ctx->field_condition & FIELD_CONDITION_SANDSTORM_ALL || ctx->field_condition & FIELD_CONDITION_SUN_ALL) {
             return 1;
         } else if (ai->attacker.ability == ABILITY_ICE_BODY) {
             return 2;
@@ -2133,9 +2204,10 @@ static int MoveEffectEvaluator_Expert_Hail(AIContext *ai, struct BattleSystem *b
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Flatter(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Flatter(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (BattleRand(battleSystem) % 2 < 1) {
         moveScore -= 1;
     }
@@ -2143,30 +2215,32 @@ static int MoveEffectEvaluator_Expert_Flatter(AIContext *ai, struct BattleSystem
     return moveScore + MoveEffectEvaluator_Expert_Status_Confuse(ai, battleSystem);
 }
 
-static int MoveEffectEvaluator_Expert_Facade(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Facade(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ctx->battlemon[ai->attacker.id].condition & STATUS_PARALYSIS
-    || ctx->battlemon[ai->attacker.id].condition & STATUS_BURN
-    || ctx->battlemon[ai->attacker.id].condition & STATUS_POISON_ALL) {
+        || ctx->battlemon[ai->attacker.id].condition & STATUS_BURN
+        || ctx->battlemon[ai->attacker.id].condition & STATUS_POISON_ALL) {
         return 1;
     }
 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_FocusPunch(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_FocusPunch(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return -1;
     } else if (ctx->battlemon[ai->attacker.id].condition2 & STATUS2_SUBSTITUTE) {
         return 5;
     } else if (ctx->battlemon[ai->target.id].condition & STATUS_SLEEP) {
         return 1;
     } else if (ctx->battlemon[ai->target.id].condition2 & STATUS2_CONFUSION
-    || ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT) {
+        || ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT) {
         if (BattleRand(battleSystem) % 10 < 6) {
             return 1;
         }
@@ -2179,9 +2253,10 @@ static int MoveEffectEvaluator_Expert_FocusPunch(AIContext *ai, struct BattleSys
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_SmellingSalts(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_SmellingSalts(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ctx->battlemon[ai->target.id].condition & STATUS_PARALYSIS) {
         return 2;
     }
@@ -2189,9 +2264,10 @@ static int MoveEffectEvaluator_Expert_SmellingSalts(AIContext *ai, struct Battle
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_SwitchItems(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_SwitchItems(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ItemIsDisruptive(ai->attacker.item, ai)) {
         if (ItemIsBadToTrade(ai->target.item, ai)) {
             return -3;
@@ -2203,9 +2279,9 @@ static int MoveEffectEvaluator_Expert_SwitchItems(AIContext *ai, struct BattleSy
             return -3;
         } else {
             if (!(ctx->battlemon[ai->target.id].condition & STATUS_NONE)
-            || ctx->side_condition[ai->target.side] & SIDE_STATUS_SAFEGUARD
-            || ai->targetImmuneToPoison
-            || ai->target.ability == ABILITY_KLUTZ) {
+                || ctx->side_condition[ai->target.side] & SIDE_STATUS_SAFEGUARD
+                || ai->targetImmuneToPoison
+                || ai->target.ability == ABILITY_KLUTZ) {
                 return -3;
             } else {
                 return 5;
@@ -2216,9 +2292,9 @@ static int MoveEffectEvaluator_Expert_SwitchItems(AIContext *ai, struct BattleSy
             return -3;
         } else {
             if (!(ctx->battlemon[ai->target.id].condition & STATUS_NONE)
-            || ctx->side_condition[ai->target.side] & SIDE_STATUS_SAFEGUARD
-            || ai->targetImmuneToBurn
-            || ai->target.ability == ABILITY_KLUTZ) {
+                || ctx->side_condition[ai->target.side] & SIDE_STATUS_SAFEGUARD
+                || ai->targetImmuneToBurn
+                || ai->target.ability == ABILITY_KLUTZ) {
                 return -3;
             } else {
                 return 5;
@@ -2229,8 +2305,8 @@ static int MoveEffectEvaluator_Expert_SwitchItems(AIContext *ai, struct BattleSy
             return -3;
         } else {
             if (HasType(ctx, ai->target.id, TYPE_POISON)
-            || ai->target.ability == ABILITY_MAGIC_GUARD
-            || ai->target.ability == ABILITY_KLUTZ) {
+                || ai->target.ability == ABILITY_MAGIC_GUARD
+                || ai->target.ability == ABILITY_KLUTZ) {
                 return -3;
             } else {
                 return 5;
@@ -2238,12 +2314,13 @@ static int MoveEffectEvaluator_Expert_SwitchItems(AIContext *ai, struct BattleSy
         }
     }
 
-    //TODO: add a check for flavor berries?
+    // TODO: add a check for flavor berries?
 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_CopyAbility(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_CopyAbility(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (IsDesirableAbility(ai->attacker.id)) {
         return -1;
     } else if (IsDesirableAbility(ai->target.id)) {
@@ -2255,11 +2332,12 @@ static int MoveEffectEvaluator_Expert_CopyAbility(AIContext *ai, struct BattleSy
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_UserStatDown_AttackDefense(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_UserStatDown_AttackDefense(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
 
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return -1;
     } else if (ctx->battlemon[ai->attacker.id].states[STAT_ATTACK] <= 5) {
         return -1;
@@ -2272,9 +2350,10 @@ static int MoveEffectEvaluator_Expert_UserStatDown_AttackDefense(AIContext *ai, 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_MagicCoat(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_MagicCoat(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (ai->target.percentHP <= 30) {
         if (BattleRand(battleSystem) % 10 < 6) {
             moveScore -= 1;
@@ -2294,12 +2373,13 @@ static int MoveEffectEvaluator_Expert_MagicCoat(AIContext *ai, struct BattleSyst
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Recycle(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Recycle(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
 
     if (ctx->recycle_item[ai->attacker.id] != ITEM_CHESTO_BERRY
-    && ctx->recycle_item[ai->attacker.id] != ITEM_CHESTO_BERRY
-    && ctx->recycle_item[ai->attacker.id] != ITEM_STARF_BERRY) {
+        && ctx->recycle_item[ai->attacker.id] != ITEM_CHESTO_BERRY
+        && ctx->recycle_item[ai->attacker.id] != ITEM_STARF_BERRY) {
         return -2;
     } else {
         if (BattleRand(battleSystem) % 10 < 8) {
@@ -2310,11 +2390,12 @@ static int MoveEffectEvaluator_Expert_Recycle(AIContext *ai, struct BattleSystem
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_BoostDamage_UserHit_LowPriority(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_BoostDamage_UserHit_LowPriority(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
 
     if (ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT
-    || ctx->battlemon[ai->target.id].condition & STATUS_SLEEP) {
+        || ctx->battlemon[ai->target.id].condition & STATUS_SLEEP) {
         return -2;
     } else {
         if (BattleRand(battleSystem) % 10 < 7) {
@@ -2325,19 +2406,21 @@ static int MoveEffectEvaluator_Expert_BoostDamage_UserHit_LowPriority(AIContext 
     return 2;
 }
 
-static int MoveEffectEvaluator_Expert_RemoveScreens(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_RemoveScreens(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
 
     if (ctx->side_condition[ai->target.side] & SIDE_STATUS_REFLECT
-    || ctx->side_condition[ai->target.side] & SIDE_STATUS_LIGHT_SCREEN
-    || ctx->side_condition[ai->target.side] & SIDE_STATUS_AURORA_VEIL) {
+        || ctx->side_condition[ai->target.side] & SIDE_STATUS_LIGHT_SCREEN
+        || ctx->side_condition[ai->target.side] & SIDE_STATUS_AURORA_VEIL) {
         return 1;
     }
 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_RemoveItem(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_RemoveItem(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->target.percentHP >= 30 && ai->attacker.turnsOnField > 0) {
         if (BattleRand(battleSystem) % 10 < 3) {
             return 3;
@@ -2347,7 +2430,8 @@ static int MoveEffectEvaluator_Expert_RemoveItem(AIContext *ai, struct BattleSys
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Endeavor(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_Endeavor(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     if (ai->target.percentHP < 70) {
         return -1;
     } else {
@@ -2369,9 +2453,10 @@ static int MoveEffectEvaluator_Expert_Endeavor(AIContext *ai, UNUSED struct Batt
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_PowerFromMoreHP(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_PowerFromMoreHP(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return -1;
     } else if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST && ai->attacker.percentHP <= 70) {
         return -1;
@@ -2383,7 +2468,8 @@ static int MoveEffectEvaluator_Expert_PowerFromMoreHP(AIContext *ai, UNUSED stru
 }
 
 // TODO: Improve this vanilla logic to just check if the target shares a move with us.
-static int MoveEffectEvaluator_Expert_Imprison(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Imprison(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->attacker.turnsOnField > 0) {
         if (BattleRand(battleSystem) % 10 < 6) {
             return 2;
@@ -2393,7 +2479,8 @@ static int MoveEffectEvaluator_Expert_Imprison(AIContext *ai, struct BattleSyste
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_HealStatus(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_HealStatus(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     if (ai->target.percentHP < 50) {
         return -1;
     }
@@ -2401,9 +2488,10 @@ static int MoveEffectEvaluator_Expert_HealStatus(AIContext *ai, UNUSED struct Ba
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Snatch(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Snatch(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (ai->attacker.turnsOnField == 0) {
         if (BattleRand(battleSystem) % 10 < 4) {
             moveScore += 2;
@@ -2415,29 +2503,29 @@ static int MoveEffectEvaluator_Expert_Snatch(AIContext *ai, struct BattleSystem 
             if (ai->target.percentHP > 25) {
                 if (BattleRand(battleSystem) % 10 < 9) {
                     moveScore -= 2;
-                } 
+                }
             } else if (BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_RESTORE_HALF_HP)) { // TODO: Variants
                 if (BattleRand(battleSystem) % 10 < 4) {
                     moveScore += 2;
-                }  
+                }
             } else {
                 if (BattleRand(battleSystem) % 10 < 1) {
                     moveScore += 1;
-                }    
+                }
             }
         } else if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST) {
             if (ai->attacker.percentHP < 100) {
                 if (BattleRand(battleSystem) % 10 < 9) {
                     moveScore -= 2;
-                } 
+                }
             } else if (ai->target.percentHP < 70) {
                 if (BattleRand(battleSystem) % 10 < 9) {
                     moveScore -= 2;
-                } 
+                }
             } else {
                 if (BattleRand(battleSystem) % 10 < 7) {
                     moveScore -= 2;
-                } 
+                }
             }
         }
     }
@@ -2445,9 +2533,10 @@ static int MoveEffectEvaluator_Expert_Snatch(AIContext *ai, struct BattleSystem 
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_HalveElectricDamage(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_HalveElectricDamage(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ai->attacker.percentHP < 50) {
         return -1;
     } else if (HasType(ctx, ai->target.id, TYPE_ELECTRIC)) {
@@ -2457,9 +2546,10 @@ static int MoveEffectEvaluator_Expert_HalveElectricDamage(AIContext *ai, struct 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_UserStatDown_Offense(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_UserStatDown_Offense(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return -1;
     } else if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST && ai->attacker.percentHP <= 60) {
         return -1;
@@ -2470,9 +2560,10 @@ static int MoveEffectEvaluator_Expert_UserStatDown_Offense(AIContext *ai, UNUSED
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_HalveFireDamage(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_HalveFireDamage(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ai->attacker.percentHP < 50) {
         return -1;
     } else if (HasType(ctx, ai->target.id, TYPE_FIRE)) {
@@ -2482,15 +2573,16 @@ static int MoveEffectEvaluator_Expert_HalveFireDamage(AIContext *ai, struct Batt
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_StatUp_OffenseSpeed(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatUp_OffenseSpeed(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST && !ai->trickRoomActive) {
         if (BattleRand(battleSystem) % 2 < 1) {
             moveScore += 1;
         }
     }
-    
+
     if (ai->attacker.percentHP <= 50) {
         if (BattleRand(battleSystem) % 10 < 7) {
             moveScore -= 1;
@@ -2500,12 +2592,13 @@ static int MoveEffectEvaluator_Expert_StatUp_OffenseSpeed(AIContext *ai, struct 
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Gravity(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Gravity(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ai->target.ability == ABILITY_LEVITATE
-    || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_MAGNET_RISE
-    || HasType(ctx, ai->target.id, TYPE_FLYING)) {
+        || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_MAGNET_RISE
+        || HasType(ctx, ai->target.id, TYPE_FLYING)) {
         if (BattleRand(battleSystem) % 4 < 3) {
             return 1;
         }
@@ -2518,9 +2611,10 @@ static int MoveEffectEvaluator_Expert_Gravity(AIContext *ai, struct BattleSystem
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_MiracleEye(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_MiracleEye(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (HasType(ctx, ai->target.id, TYPE_DARK)) {
         if (BattleRand(battleSystem) % 2 < 1) {
             return 2;
@@ -2536,11 +2630,12 @@ static int MoveEffectEvaluator_Expert_MiracleEye(AIContext *ai, struct BattleSys
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_WakeUpSlap(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_WakeUpSlap(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return -1;
     } else if (ctx->battlemon[ai->target.id].condition & STATUS_SLEEP) {
         return 2;
@@ -2550,9 +2645,10 @@ static int MoveEffectEvaluator_Expert_WakeUpSlap(AIContext *ai, struct BattleSys
 }
 
 // TODO: Incentivize in trick room.
-static int MoveEffectEvaluator_Expert_UserStatDown_Speed(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_UserStatDown_Speed(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return -1;
     } else if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST) {
         return 1;
@@ -2561,21 +2657,22 @@ static int MoveEffectEvaluator_Expert_UserStatDown_Speed(AIContext *ai, UNUSED s
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_SelfSacrifice_Heal(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_SelfSacrifice_Heal(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (ai->attacker.percentHP >= 80 && ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST) {
         if (BattleRand(battleSystem) % 4 < 1) {
             moveScore -= 5;
         }
     }
-    
+
     if (ai->attacker.percentHP >= 50) {
         if (BattleRand(battleSystem) % 10 < 8) {
             moveScore -= 1;
         }
     }
-    
+
     if (BattleRand(battleSystem) % 4 < 1) {
         moveScore = 1; // TODO: Investigate. Was this a typo?
         if (ai->attackerHasSupereffectiveMove != TRUE) {
@@ -2591,7 +2688,7 @@ static int MoveEffectEvaluator_Expert_SelfSacrifice_Heal(AIContext *ai, struct B
             }
         }
     }
-    
+
     if (ai->attacker.percentHP <= 30) {
         if (BattleRand(battleSystem) % 2 < 1) {
             moveScore += 1;
@@ -2601,11 +2698,12 @@ static int MoveEffectEvaluator_Expert_SelfSacrifice_Heal(AIContext *ai, struct B
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_BoostDamage_TargetBelowHalfHP(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_BoostDamage_TargetBelowHalfHP(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         moveScore -= 1;
     }
 
@@ -2620,24 +2718,25 @@ static int MoveEffectEvaluator_Expert_BoostDamage_TargetBelowHalfHP(AIContext *a
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_RemoveProtect(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_RemoveProtect(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_PROTECT)) {
         if (BattleRand(battleSystem) % 4 < 3) {
             return 0;
         }
     } else { // TODO: What even is the purpose of running any code explicitly if we know the target DOES NOT have Protect??
         if (ctx->battlemon[ai->attacker.id].condition & STATUS_BAD_POISON
-        || ctx->battlemon[ai->attacker.id].condition2 == STATUS2_CURSE
-        || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_LEECH_SEED
-        || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_PERISH_SONG
-        || ctx->battlemon[ai->attacker.id].condition2 & STATUS2_ATTRACT
-        || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_YAWN) {
+            || ctx->battlemon[ai->attacker.id].condition2 == STATUS2_CURSE
+            || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_LEECH_SEED
+            || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_PERISH_SONG
+            || ctx->battlemon[ai->attacker.id].condition2 & STATUS2_ATTRACT
+            || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_YAWN) {
             if (BattleRand(battleSystem) % 2 < 1) {
                 return 1;
             }
-        } else if (ai->target.percentHP < 100 && (ai->target.item == ITEM_LEFTOVERS ||ai->target.item == ITEM_BLACK_SLUDGE)) {
+        } else if (ai->target.percentHP < 100 && (ai->target.item == ITEM_LEFTOVERS || ai->target.item == ITEM_BLACK_SLUDGE)) {
             if (BattleRand(battleSystem) % 2 < 1) {
                 return 1;
             }
@@ -2657,9 +2756,10 @@ static int MoveEffectEvaluator_Expert_RemoveProtect(AIContext *ai, struct Battle
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_EatTargetBerry(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_EatTargetBerry(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return -1;
     } else if (ai->attacker.turnsOnField == 0) {
         if (BattleRand(battleSystem) % 4 < 3) {
@@ -2675,7 +2775,8 @@ static int MoveEffectEvaluator_Expert_EatTargetBerry(AIContext *ai, struct Battl
 }
 
 // TODO: This logic sucks.
-static int MoveEffectEvaluator_Expert_Tailwind(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Tailwind(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (BattleRand(battleSystem) % 4 < 3) {
         if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST) {
             return -1;
@@ -2693,7 +2794,8 @@ static int MoveEffectEvaluator_Expert_Tailwind(AIContext *ai, struct BattleSyste
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_StatUp_Random(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StatUp_Random(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->attacker.percentHP <= 50) {
         return -1;
     } else if (ai->attacker.percentHP > 90) {
@@ -2709,24 +2811,25 @@ static int MoveEffectEvaluator_Expert_StatUp_Random(AIContext *ai, struct Battle
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_MetalBurst(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_MetalBurst(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     // TODO: this logic can definitely be improved.
     if (ctx->battlemon[ai->target.id].condition & STATUS_SLEEP
-    || ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT
-    || ctx->battlemon[ai->target.id].condition2 & STATUS2_CONFUSION
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_PRIORITY_NEG_1_BYPASS_ACCURACY)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_HIT_LAST_WHIFF_IF_HIT)) {
-            moveScore -= 1;
+        || ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT
+        || ctx->battlemon[ai->target.id].condition2 & STATUS2_CONFUSION
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_PRIORITY_NEG_1_BYPASS_ACCURACY)
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_HIT_LAST_WHIFF_IF_HIT)) {
+        moveScore -= 1;
     } else {
         if (ai->attacker.percentHP <= 30) {
             if (BattleRand(battleSystem) % 20 < 19) {
                 moveScore -= 1;
             }
         }
-        
+
         if (ai->attacker.percentHP <= 50) {
             if (BattleRand(battleSystem) % 10 < 6) {
                 moveScore -= 1;
@@ -2756,11 +2859,12 @@ static int MoveEffectEvaluator_Expert_MetalBurst(AIContext *ai, struct BattleSys
 }
 
 // TODO: change this logic.
-static int MoveEffectEvaluator_Expert_SwitchOnHit(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_SwitchOnHit(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         moveScore -= 1;
     } else if (ai->attacker.livingPartySize == 1) {
         moveScore -= 2;
@@ -2768,7 +2872,7 @@ static int MoveEffectEvaluator_Expert_SwitchOnHit(AIContext *ai, struct BattleSy
         if (BattleRand(battleSystem) % 4 < 3) {
             moveScore -= 2;
         }
-    } else if (AttackerMonWithHighestDamage (battleSystem, ai) == ai->attacker.partyIndex) {
+    } else if (AttackerMonWithHighestDamage(battleSystem, ai) == ai->attacker.partyIndex) {
         if (BattleRand(battleSystem) % 4 < 3) {
             moveScore -= 2;
         }
@@ -2787,7 +2891,7 @@ static int MoveEffectEvaluator_Expert_SwitchOnHit(AIContext *ai, struct BattleSy
             moveScore += 1;
         }
     }
-    
+
     if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST) {
         moveScore += 1;
     } else {
@@ -2799,24 +2903,26 @@ static int MoveEffectEvaluator_Expert_SwitchOnHit(AIContext *ai, struct BattleSy
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_UserStatDown_Defense(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused) {
+static int MoveEffectEvaluator_Expert_UserStatDown_Defense(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return -1;
     } else if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST && ai->attacker.percentHP <= 80) {
         return -1;
-    } else if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST  && ai->attacker.percentHP <= 60) {
+    } else if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST && ai->attacker.percentHP <= 60) {
         return -1;
     }
 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_BoostDamage_UserHit(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_BoostDamage_UserHit(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         moveScore -= 1;
     }
 
@@ -2830,9 +2936,10 @@ static int MoveEffectEvaluator_Expert_BoostDamage_UserHit(AIContext *ai, struct 
 }
 
 // TODO: Check for doubles.
-static int MoveEffectEvaluator_Expert_BoostDamage_TargetHit(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_BoostDamage_TargetHit(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return -1;
     } else if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST) {
         if (ai->attacker.ability == ABILITY_ROUGH_SKIN) {
@@ -2853,7 +2960,8 @@ static int MoveEffectEvaluator_Expert_BoostDamage_TargetHit(AIContext *ai, struc
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Embargo(UNUSED AIContext *ai_unused, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Embargo(UNUSED AIContext *ai_unused, struct BattleSystem *battleSystem)
+{
     if (BattleRand(battleSystem) % 2 < 1) {
         return 1;
     }
@@ -2861,19 +2969,20 @@ static int MoveEffectEvaluator_Expert_Embargo(UNUSED AIContext *ai_unused, struc
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Fling(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Fling(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE
-    || BattleItemDataGet(ctx, ai->attacker.item, ITEM_PARAM_FLING_EFFECT) < 26) { // All fling effects above 25 are the detrimental ones. TODO: Make this a bit more robust.
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE
+        || BattleItemDataGet(ctx, ai->attacker.item, ITEM_PARAM_FLING_EFFECT) < 26) { // All fling effects above 25 are the detrimental ones. TODO: Make this a bit more robust.
         moveScore -= 1;
     }
-    
+
     if (ai->flingPower < 30) {
         moveScore -= 2;
-    } else if (ai->flingPower > 90) { 
+    } else if (ai->flingPower > 90) {
         if (BattleRand(battleSystem) % 4 < 3) {
             moveScore += 1;
         }
@@ -2898,7 +3007,8 @@ static int MoveEffectEvaluator_Expert_Fling(AIContext *ai, struct BattleSystem *
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_TransferStatus(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_TransferStatus(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->target.percentHP >= 30) {
         if (BattleRand(battleSystem) % 2 < 1) {
             return 1;
@@ -2908,11 +3018,12 @@ static int MoveEffectEvaluator_Expert_TransferStatus(AIContext *ai, struct Battl
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_BoostDamage_LowerPP(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_BoostDamage_LowerPP(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return -1;
     } else if (ai->movePP == 1) {
         return 3;
@@ -2924,21 +3035,21 @@ static int MoveEffectEvaluator_Expert_BoostDamage_LowerPP(AIContext *ai, struct 
         }
     } else if (ai->movePP == 3) {
         if (BattleRand(battleSystem) % 10 < 6) {
-           return 1;
+            return 1;
         }
     } else if (ai->target.ability == ABILITY_PRESSURE) {
         if (BattleRand(battleSystem) % 10 < 9) {
             return 1;
         }
     } else if (ctx->battlemon[ai->target.id].states[STAT_EVASION] >= 11
-    || ctx->battlemon[ai->attacker.id].states[STAT_ACCURACY] <= 1) {
+        || ctx->battlemon[ai->attacker.id].states[STAT_ACCURACY] <= 1) {
         if (BattleRand(battleSystem) % 10 < 6) {
             return 2;
         } else {
             return 1;
         }
     } else if (ctx->battlemon[ai->target.id].states[STAT_EVASION] >= 9
-    || ctx->battlemon[ai->attacker.id].states[STAT_ACCURACY] <= 3) {
+        || ctx->battlemon[ai->attacker.id].states[STAT_ACCURACY] <= 3) {
         if (BattleRand(battleSystem) % 10 < 6) {
             return 1;
         }
@@ -2947,27 +3058,28 @@ static int MoveEffectEvaluator_Expert_BoostDamage_LowerPP(AIContext *ai, struct 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_PreventHealing(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_PreventHealing(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_RECOVER_DAMAGE_SLEEP)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_RESTORE_HALF_HP)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_HEAL_HALF_REMOVE_FLYING_TYPE)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_HEAL_HALF_DIFFERENT_IN_WEATHER)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_RECOVER_HEALTH_AND_SLEEP)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_SWALLOW)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_RECOVER_HALF_DAMAGE_DEALT)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_GROUND_TRAP_USER_CONTINUOUS_HEAL)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_RESTORE_HP_EVERY_TURN)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_STATUS_LEECH_SEED)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_FAINT_FULL_RESTORE_NEXT_MON)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_RECOVER_THREE_QUARTERS_DAMAGE_DEALT)) {
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_RESTORE_HALF_HP)
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_HEAL_HALF_REMOVE_FLYING_TYPE)
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_HEAL_HALF_DIFFERENT_IN_WEATHER)
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_RECOVER_HEALTH_AND_SLEEP)
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_SWALLOW)
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_RECOVER_HALF_DAMAGE_DEALT)
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_GROUND_TRAP_USER_CONTINUOUS_HEAL)
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_RESTORE_HP_EVERY_TURN)
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_STATUS_LEECH_SEED)
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_FAINT_FULL_RESTORE_NEXT_MON)
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_RECOVER_THREE_QUARTERS_DAMAGE_DEALT)) {
         if (BattleRand(battleSystem) % 10 < 9) {
             return 1;
         }
     } else if (ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_LEECH_SEED
-    || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_INGRAIN
-    || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_AQUA_RING) {
+        || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_INGRAIN
+        || ctx->battlemon[ai->attacker.id].effect_of_moves & MOVE_EFFECT_FLAG_AQUA_RING) {
         if (BattleRand(battleSystem) % 10 < 9) {
             return 1;
         }
@@ -2980,11 +3092,12 @@ static int MoveEffectEvaluator_Expert_PreventHealing(AIContext *ai, struct Battl
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_BoostDamage_HigherTargetHP(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_BoostDamage_HigherTargetHP(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
 
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         moveScore -= 1;
     } else if (ai->target.percentHP < 50) {
         moveScore -= 1;
@@ -3009,7 +3122,8 @@ static int MoveEffectEvaluator_Expert_BoostDamage_HigherTargetHP(AIContext *ai, 
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_SwapAttackDefense(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_SwapAttackDefense(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->attacker.percentHP > 90) {
         if (BattleRand(battleSystem) % 10 < 6) {
             return 1;
@@ -3027,7 +3141,8 @@ static int MoveEffectEvaluator_Expert_SwapAttackDefense(AIContext *ai, struct Ba
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_SuppressAbility(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_SuppressAbility(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (BattleRand(battleSystem) % 4 < 3) {
         if (ai->target.percentHP > 70) {
             return 1;
@@ -3053,13 +3168,14 @@ static int MoveEffectEvaluator_Expert_SuppressAbility(AIContext *ai, struct Batt
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_LuckyChant(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_LuckyChant(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->attacker.percentHP < 70) {
         return -1;
     } else if (BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_HIGH_CRITICAL_POISON_HIT)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_HIGH_CRITICAL)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_SLEEP_POISON_PARALYZE_HIT)
-    || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_HIGH_CRITICAL_RAISE_SPEED_HIT)) {
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_HIGH_CRITICAL)
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_SLEEP_POISON_PARALYZE_HIT)
+        || BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_HIGH_CRITICAL_RAISE_SPEED_HIT)) {
         return 1;
     } else {
         if (BattleRand(battleSystem) % 4 < 1) {
@@ -3070,13 +3186,14 @@ static int MoveEffectEvaluator_Expert_LuckyChant(AIContext *ai, struct BattleSys
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_MeFirst(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_MeFirst(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ai->speedCalc == SPEEDCALC_TARGET_MOVES_FIRST) {
         return -2;
     }
-    //TODO: if attacker deals more damage, kinda vague in ai doc.
+    // TODO: if attacker deals more damage, kinda vague in ai doc.
     else if (ctx->moveTbl[ai->targetLastUsedMove].split != SPLIT_STATUS) {
         if (BattleRand(battleSystem) % 2 < 1) {
             return 1;
@@ -3090,7 +3207,8 @@ static int MoveEffectEvaluator_Expert_MeFirst(AIContext *ai, struct BattleSystem
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Copycat(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Copycat(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST) {
         if (IsInList(ai->moveEffect, MirrorMoveList, NELEMS(MirrorMoveList))) {
             if (BattleRand(battleSystem) % 2 < 1) {
@@ -3102,13 +3220,14 @@ static int MoveEffectEvaluator_Expert_Copycat(AIContext *ai, struct BattleSystem
                     return -1;
                 }
             }
-        }            
+        }
     }
 
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_PowerSwap(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_PowerSwap(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->differenceInAttackStages > 3 || ai->differenceInSpAtkStages > 3) {
         int roll = BattleRand(battleSystem) % 32;
         if (roll == 0) {
@@ -3159,7 +3278,8 @@ static int MoveEffectEvaluator_Expert_PowerSwap(AIContext *ai, struct BattleSyst
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_GuardSwap(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_GuardSwap(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->differenceInDefenseStages > 3 || ai->differenceInSpDefStages > 3) {
         int roll = BattleRand(battleSystem) % 32;
         if (roll == 0) {
@@ -3210,9 +3330,10 @@ static int MoveEffectEvaluator_Expert_GuardSwap(AIContext *ai, struct BattleSyst
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_BoostDamage_HigherTargetStatStages(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_BoostDamage_HigherTargetStatStages(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->moveEffectiveness != MOVE_STATUS_NO_EFFECT
-    && ai->moveEffectiveness != MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        && ai->moveEffectiveness != MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         int chance_roll = BattleRand(battleSystem) % 32;
         if (BattlerStatStageChangeSum(battleSystem, ai->target.id) > 6) {
             if (chance_roll < 2) {
@@ -3252,24 +3373,26 @@ static int MoveEffectEvaluator_Expert_BoostDamage_HigherTargetStatStages(AIConte
             }
         }
     }
-    
+
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_LastResort(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_LastResort(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
 
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return -1;
     } else if (ctx->battlemon[ai->attacker.id].moveeffect.lastResortCount == ai->attackerMovesKnown - 1) {
         return 1;
     }
-    
+
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_WorrySeed(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_WorrySeed(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_RECOVER_HEALTH_AND_SLEEP)) {
         return 1;
     } else if (ai->attacker.percentHP >= 50) {
@@ -3285,9 +3408,10 @@ static int MoveEffectEvaluator_Expert_WorrySeed(AIContext *ai, struct BattleSyst
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_SuckerPunch(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_SuckerPunch(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         return -1;
     } else if (BattleRand(battleSystem) % 4 < 3) {
         return 1;
@@ -3296,9 +3420,10 @@ static int MoveEffectEvaluator_Expert_SuckerPunch(AIContext *ai, struct BattleSy
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_ToxicSpikes(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_ToxicSpikes(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
-    
+
     if (BattleRand(battleSystem) % 2 < 1) {
         moveScore += 1;
         if (BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_FORCE_SWITCH)) { // TODO: Dragon Tail, etc.
@@ -3311,14 +3436,15 @@ static int MoveEffectEvaluator_Expert_ToxicSpikes(AIContext *ai, struct BattleSy
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_SwapStatChanges(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_SwapStatChanges(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
 
     if (!BattlerHasStatStageOrGreater(battleSystem, ai->target.id, 8)
-    && !(ctx->battlemon[ai->target.id].condition2 & STATUS2_FOCUS_ENERGY)) {
+        && !(ctx->battlemon[ai->target.id].condition2 & STATUS2_FOCUS_ENERGY)) {
         return -2;
     } else if (BattlerHasStatStageOrLess(battleSystem, ai->attacker.id, 6)
-    && !(ctx->battlemon[ai->attacker.id].condition2 & STATUS2_FOCUS_ENERGY)) {
+        && !(ctx->battlemon[ai->attacker.id].condition2 & STATUS2_FOCUS_ENERGY)) {
         return 1;
     } else if (ctx->battlemon[ai->attacker.id].states[STAT_EVASION] <= 6) {
         return 2;
@@ -3332,7 +3458,8 @@ static int MoveEffectEvaluator_Expert_SwapStatChanges(AIContext *ai, struct Batt
 }
 
 // TODO: This vanilla logic isn't great.
-static int MoveEffectEvaluator_Expert_AquaRing(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_AquaRing(AIContext *ai, struct BattleSystem *battleSystem)
+{
     if (ai->attacker.percentHP >= 30) {
         if (BattleRand(battleSystem) % 2 < 1) {
             return 1;
@@ -3342,7 +3469,8 @@ static int MoveEffectEvaluator_Expert_AquaRing(AIContext *ai, struct BattleSyste
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_MagnetRise(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_MagnetRise(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
 
     if (ai->attacker.percentHP >= 50) {
@@ -3360,13 +3488,14 @@ static int MoveEffectEvaluator_Expert_MagnetRise(AIContext *ai, struct BattleSys
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Defog(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Defog(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ctx->side_condition[ai->target.side] & SIDE_STATUS_REFLECT
-    || ctx->side_condition[ai->target.side] & SIDE_STATUS_LIGHT_SCREEN
-    || ctx->side_condition[ai->target.side] & SIDE_STATUS_AURORA_VEIL) {
+        || ctx->side_condition[ai->target.side] & SIDE_STATUS_LIGHT_SCREEN
+        || ctx->side_condition[ai->target.side] & SIDE_STATUS_AURORA_VEIL) {
         if (ai->attacker.percentHP < 30 && ai->attacker.livingPartySize == 1) {
             if (BattleRand(battleSystem) % 10 < 8) {
                 moveScore -= 2;
@@ -3397,7 +3526,8 @@ static int MoveEffectEvaluator_Expert_Defog(AIContext *ai, struct BattleSystem *
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_TrickRoom(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_TrickRoom(AIContext *ai, struct BattleSystem *battleSystem)
+{
     // Trick Room for doubles is handled in TagStrategy.
     if (!(BattleTypeGet(battleSystem) & (BATTLE_TYPE_MULTI | BATTLE_TYPE_DOUBLES | BATTLE_TYPE_TAG))) {
         if (ai->attacker.percentHP > 30 || ai->attacker.livingPartySize > 1) {
@@ -3414,15 +3544,16 @@ static int MoveEffectEvaluator_Expert_TrickRoom(AIContext *ai, struct BattleSyst
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Blizzard(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Blizzard(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
 
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         if (BattleRand(battleSystem) % 10 < 8) {
             return -3;
         } else if (ctx->field_condition & FIELD_CONDITION_HAIL_ALL
-        || ctx->field_condition & FIELD_CONDITION_SNOW_ALL) {
+            || ctx->field_condition & FIELD_CONDITION_SNOW_ALL) {
             return 1;
         }
     }
@@ -3430,10 +3561,11 @@ static int MoveEffectEvaluator_Expert_Blizzard(AIContext *ai, struct BattleSyste
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_Captivate(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Captivate(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ctx->battlemon[ai->target.id].states[STAT_SPECIAL_ATTACK] != 6) {
         moveScore -= 1;
 
@@ -3457,12 +3589,13 @@ static int MoveEffectEvaluator_Expert_Captivate(AIContext *ai, struct BattleSyst
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_StealthRock(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_StealthRock(AIContext *ai, struct BattleSystem *battleSystem)
+{
     int moveScore = 0;
 
     if (BattleRand(battleSystem) % 2 < 1) {
         moveScore += 1;
-        
+
         if (BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_FORCE_SWITCH)) {
             if (BattleRand(battleSystem) % 4 < 3) {
                 moveScore += 1;
@@ -3473,37 +3606,38 @@ static int MoveEffectEvaluator_Expert_StealthRock(AIContext *ai, struct BattleSy
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_ChargeMove_Invulnerable_NoProtect(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_ChargeMove_Invulnerable_NoProtect(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
-    
+
     if (ai->attacker.item == ITEM_POWER_HERB) {
         moveScore += 2;
     }
-    
+
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         moveScore -= 1;
     }
-    
+
     if (ctx->battlemon[ai->target.id].condition & STATUS_BAD_POISON
-    || ctx->battlemon[ai->target.id].condition2 == STATUS2_CURSE
-    || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_LEECH_SEED) {
+        || ctx->battlemon[ai->target.id].condition2 == STATUS2_CURSE
+        || ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_LEECH_SEED) {
         moveScore += 1;
     }
 
     // TODO: What...?
     if (((ctx->field_condition & FIELD_CONDITION_HAIL_ALL)
-    && (ai->attacker.ability == ABILITY_SNOW_CLOAK || ai->attacker.ability == ABILITY_OVERCOAT || ai->attacker.ability == ABILITY_MAGIC_GUARD || HasType(ctx, ai->attacker.id, TYPE_ICE)))
-    || ((ctx->field_condition & FIELD_CONDITION_SANDSTORM_ALL)
-    && (ai->attacker.ability == ABILITY_SAND_VEIL || ai->attacker.ability == ABILITY_SAND_RUSH || ai->target.ability == ABILITY_SAND_FORCE || ai->target.ability == ABILITY_OVERCOAT || ai->target.ability == ABILITY_MAGIC_GUARD || HasType(ctx, ai->attacker.id, TYPE_GROUND) || HasType(ctx, ai->attacker.id, TYPE_ROCK) || HasType(ctx, ai->attacker.id, TYPE_STEEL)))) {
+            && (ai->attacker.ability == ABILITY_SNOW_CLOAK || ai->attacker.ability == ABILITY_OVERCOAT || ai->attacker.ability == ABILITY_MAGIC_GUARD || HasType(ctx, ai->attacker.id, TYPE_ICE)))
+        || ((ctx->field_condition & FIELD_CONDITION_SANDSTORM_ALL)
+            && (ai->attacker.ability == ABILITY_SAND_VEIL || ai->attacker.ability == ABILITY_SAND_RUSH || ai->target.ability == ABILITY_SAND_FORCE || ai->target.ability == ABILITY_OVERCOAT || ai->target.ability == ABILITY_MAGIC_GUARD || HasType(ctx, ai->attacker.id, TYPE_GROUND) || HasType(ctx, ai->attacker.id, TYPE_ROCK) || HasType(ctx, ai->attacker.id, TYPE_STEEL)))) {
         if (BattleRand(battleSystem) % 10 < 7) {
             moveScore += 1;
         }
     }
 
-    if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST 
-    && ai->targetLastUsedMoveEffect != MOVE_EFFECT_BYPASS_ACCURACY) {
+    if (ai->speedCalc == SPEEDCALC_ATTACKER_MOVES_FIRST
+        && ai->targetLastUsedMoveEffect != MOVE_EFFECT_BYPASS_ACCURACY) {
         if (BattleRand(battleSystem) % 10 < 7) {
             moveScore += 1;
         }
@@ -3512,9 +3646,10 @@ static int MoveEffectEvaluator_Expert_ChargeMove_Invulnerable_NoProtect(AIContex
     return moveScore;
 }
 
-static int MoveEffectEvaluator_Expert_Venoshock(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_Venoshock(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
-    
+
     if (ctx->battlemon[ai->target.id].condition & STATUS_POISON_ALL) {
         return 2;
     }
@@ -3522,20 +3657,21 @@ static int MoveEffectEvaluator_Expert_Venoshock(AIContext *ai, struct BattleSyst
     return 0;
 }
 
-static int MoveEffectEvaluator_Expert_ChargeMove_Rain(AIContext *ai, struct BattleSystem *battleSystem) {
+static int MoveEffectEvaluator_Expert_ChargeMove_Rain(AIContext *ai, struct BattleSystem *battleSystem)
+{
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
 
     if (ai->moveEffectiveness == MOVE_STATUS_NO_EFFECT
-    || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
+        || ai->moveEffectiveness == MOVE_STATUS_NOT_VERY_EFFECTIVE) {
         moveScore -= 2;
     } else if (ai->moveEffect == MOVE_EFFECT_CHARGE_TURN_SP_ATK_UP_RAIN_SKIPS
-    && (ctx->field_condition & FIELD_CONDITION_RAIN_ALL)) {
+        && (ctx->field_condition & FIELD_CONDITION_RAIN_ALL)) {
         moveScore += 2;
     } else if (ai->attacker.item == ITEM_POWER_HERB) {
         moveScore += 2;
     }
-    
+
     if (BattlerHasMoveEffect(battleSystem, ai->target.id, MOVE_EFFECT_PROTECT)) {
         moveScore -= 2;
     }

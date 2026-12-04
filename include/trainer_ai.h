@@ -21,7 +21,7 @@ typedef struct {
     int partySize;
     int livingPartySize;
 
-    int turnsOnField; 
+    int turnsOnField;
 } AIContextBattler;
 
 // TODO: Sort this nonsense properly.
@@ -58,17 +58,17 @@ typedef struct {
     int targetLastUsedMove;
     int targetLastUsedMoveEffect;
     int targetDamagedMons;
-    
+
     // Field states
     BOOL trickRoomActive;
-    
+
     BOOL hasStatChange;
 
     int differenceInAttackStages;
     int differenceInSpAtkStages;
     int differenceInDefenseStages;
     int differenceInSpDefStages;
-    
+
     u8 speedCalc;
 
     int chosenTarget;
@@ -114,7 +114,7 @@ enum AIActionChoice {
 
 enum AIFlag {
     AI_FLAG_NONE,
-    AI_FLAG_BASIC =  1 << 0,
+    AI_FLAG_BASIC = 1 << 0,
     AI_FLAG_EVAL_ATTACK = 1 << 1,
     AI_FLAG_EXPERT = 1 << 2,
     AI_FLAG_SETUP_FIRST_TURN = 1 << 3,

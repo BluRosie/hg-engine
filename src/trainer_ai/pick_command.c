@@ -1,13 +1,13 @@
-#include "../../include/types.h"
-#include "../../include/config.h"
 #include "../../include/battle.h"
+#include "../../include/config.h"
+#include "../../include/constants/ability.h"
+#include "../../include/constants/battle_message_constants.h"
+#include "../../include/constants/battle_script_constants.h"
+#include "../../include/constants/species.h"
 #include "../../include/mega.h"
 #include "../../include/pokemon.h"
 #include "../../include/trainer_ai.h"
-#include "../../include/constants/ability.h"
-#include "../../include/constants/species.h"
-#include "../../include/constants/battle_script_constants.h"
-#include "../../include/constants/battle_message_constants.h"
+#include "../../include/types.h"
 
 BOOL TrainerAI_ShouldSwitch(struct BattleSystem *bsys, struct BattleStruct *ctx, int attacker);
 int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int battler);
@@ -17,14 +17,15 @@ BOOL AI_PerishSongKO(struct BattleStruct *ctx, int battler);
 BOOL AI_CannotDamageWonderGuard(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler);
 BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler);
 BOOL AI_HasAbsorbAbilityInParty(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler);
-BOOL AI_IsAsleepWithNaturalCure(struct BattleSystem *battleSystem,struct BattleStruct *ctx, int battler);
+BOOL AI_IsAsleepWithNaturalCure(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler);
 BOOL AI_HasSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler, BOOL memorizedTypeChart);
 BOOL AI_IsHeavilyStatBoosted(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler);
 BOOL AI_HasPartyMemberWithSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler, u32 checkEffectiveness, u8 rand);
 
 int TypeMatchupMultiplier(u8 attackingType, u8 defendingType1, u8 defendingType2, u8 defendingType3);
 
-int TrainerAI_PickCommand(struct BattleSystem *bsys, int attacker) {
+int TrainerAI_PickCommand(struct BattleSystem *bsys, int attacker)
+{
     int i;
     u8 battler1, battler2;
     struct BattleStruct *ctx = bsys->sp;
@@ -46,9 +47,7 @@ int TrainerAI_PickCommand(struct BattleSystem *bsys, int attacker) {
                     for (i = 0; i < Battle_GetClientPartySize(bsys, attacker); i++) {
                         struct PartyPokemon *mon = Battle_GetClientPartyMon(bsys, attacker, i);
 
-                        if (GetMonData(mon, MON_DATA_HP, 0) != 0 &&
-                            GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_NONE &&
-                            GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG 
+                        if (GetMonData(mon, MON_DATA_HP, 0) != 0 && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_NONE && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG
                             && i != ctx->sel_mons_no[battler1]
                             && i != ctx->sel_mons_no[battler2]
                             && i != ctx->aiSwitchedPartySlot[battler1]
@@ -75,17 +74,18 @@ int TrainerAI_PickCommand(struct BattleSystem *bsys, int attacker) {
     return PLAYER_INPUT_FIGHT;
 }
 
-BOOL TrainerAI_ShouldSwitch(struct BattleSystem *bsys, struct BattleStruct *ctx, int attacker) {
+BOOL TrainerAI_ShouldSwitch(struct BattleSystem *bsys, struct BattleStruct *ctx, int attacker)
+{
     u32 battler1, battler2;
     u32 battleType = BattleTypeGet(bsys);
 
     if ((battleType & BATTLE_TYPE_TRAINER) || IsClientEnemy(bsys, attacker) == 0) {
         // Don't try to make illegal switches.
         // This includes binding conditions, ingrain, shadow tag, arena trap, and magnet pull.
-        BattleMessage message = {0};
+        BattleMessage message = { 0 };
         BattleMessage *msg = &message;
-        
-        if (CantEscape(bsys, ctx, attacker, msg)) { 
+
+        if (CantEscape(bsys, ctx, attacker, msg)) {
             return FALSE;
         }
 
@@ -97,17 +97,15 @@ BOOL TrainerAI_ShouldSwitch(struct BattleSystem *bsys, struct BattleStruct *ctx,
             battler2 = BATTLER_ALLY(battler1);
         }
 
-        for (int partySlot = 0; partySlot < Battle_GetClientPartySize(bsys, attacker); partySlot++)
-        {
+        for (int partySlot = 0; partySlot < Battle_GetClientPartySize(bsys, attacker); partySlot++) {
             struct PartyPokemon *mon = Battle_GetClientPartyMon(bsys, attacker, partySlot);
             if (GetMonData(mon, MON_DATA_HP, 0) != 0
                 && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_NONE
-                && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG 
+                && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG
                 && partySlot != ctx->sel_mons_no[battler1]
                 && partySlot != ctx->sel_mons_no[battler2]
                 && partySlot != ctx->aiSwitchedPartySlot[battler1]
-                && partySlot != ctx->aiSwitchedPartySlot[battler2])
-            {
+                && partySlot != ctx->aiSwitchedPartySlot[battler2]) {
                 aliveMons++;
             }
         }
@@ -117,47 +115,46 @@ BOOL TrainerAI_ShouldSwitch(struct BattleSystem *bsys, struct BattleStruct *ctx,
             if (AI_PerishSongKO(ctx, attacker)) {
                 return TRUE;
             }
-    
+
             if (AI_CannotDamageWonderGuard(bsys, ctx, attacker)) {
                 return TRUE;
             }
-    
+
             if (AI_OnlyIneffectiveMoves(bsys, ctx, attacker)) {
                 return TRUE;
             }
-    
+
             if (AI_HasAbsorbAbilityInParty(bsys, ctx, attacker)) {
                 return TRUE;
             }
-    
+
             if (AI_IsAsleepWithNaturalCure(bsys, ctx, attacker)) {
                 return TRUE;
             }
-    
+
             // Do not switch if we have a super-effective move.
             // Note that this has a 10% chance of returning FALSE for each of our
             // moves that are super-effective against either opponent.
             if (AI_HasSuperEffectiveMove(bsys, ctx, attacker, FALSE)) {
                 return FALSE;
             }
-    
+
             // Never switch if the active battler has 4+ positive stat stages.
             if (AI_IsHeavilyStatBoosted(bsys, ctx, attacker)) {
                 return FALSE;
             }
-    
+
             // 33% of the time, switch to a party member with an immunity to the last move that hit
             // this battler which also has a super-effective move against an opposing Pokemon.
             if (AI_HasPartyMemberWithSuperEffectiveMove(bsys, ctx, attacker, MOVE_STATUS_NOT_VERY_EFFECTIVE, 2)) {
                 return TRUE;
             }
-    
+
             // 25% of the time, switch to a party member with an immunity to the last move that hit
             // this battler which also has a super-effective move against an opposing Pokemon.
             if (AI_HasPartyMemberWithSuperEffectiveMove(bsys, ctx, attacker, MOVE_STATUS_NO_EFFECT, 3)) {
                 return TRUE;
             }
-        
         }
 
         if (ctx->aiSwitchedPartySlot[attacker] != 6) {
@@ -167,7 +164,8 @@ BOOL TrainerAI_ShouldSwitch(struct BattleSystem *bsys, struct BattleStruct *ctx,
     return FALSE;
 }
 
-int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int battler) {
+int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int battler)
+{
     int i, j;
     u16 monSpecies;
     u16 move;
@@ -214,8 +212,8 @@ int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int battler) {
                 && i != ctx->aiSwitchedPartySlot[slot1]
                 && i != ctx->aiSwitchedPartySlot[slot2]) {
 
-                u8 defenderType1 = ctx->battlemon[defender].type1; 
-                u8 defenderType2 = ctx->battlemon[defender].type2; 
+                u8 defenderType1 = ctx->battlemon[defender].type1;
+                u8 defenderType2 = ctx->battlemon[defender].type2;
                 u8 defenderType3 = TYPE_TYPELESS; // TODO
 
                 score = TypeMatchupMultiplier(GetMonData(mon, MON_DATA_TYPE_1, 0), defenderType1, defenderType2, defenderType3);
@@ -236,19 +234,19 @@ int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int battler) {
             mon = Battle_GetClientPartyMon(battleSystem, battler, i);
 
             for (j = 0; j < CLIENT_MAX; j++) {
-                move = GetMonData(mon, MON_DATA_MOVE1 + j, NULL); 
+                move = GetMonData(mon, MON_DATA_MOVE1 + j, NULL);
                 moveType = ctx->moveTbl[move].effect;
                 if (move) {
                     moveStatusFlags = 0;
 
-                    AITypeCalc(ctx, 
-                        move, 
-                        moveType, 
-                        GetMonData(mon, MON_DATA_ABILITY, 0), 
-                        ctx->battlemon[defender].ability, 
-                        BattleItemDataGet(ctx,GetMonData(mon, MON_DATA_HELD_ITEM, 0), 1),
+                    AITypeCalc(ctx,
+                        move,
+                        moveType,
+                        GetMonData(mon, MON_DATA_ABILITY, 0),
+                        ctx->battlemon[defender].ability,
+                        BattleItemDataGet(ctx, GetMonData(mon, MON_DATA_HELD_ITEM, 0), 1),
                         GetMonData(mon, MON_DATA_TYPE_1, 0),
-                        GetMonData(mon, MON_DATA_TYPE_2, 0), 
+                        GetMonData(mon, MON_DATA_TYPE_2, 0),
                         &moveStatusFlags);
 
                     if (moveStatusFlags & MOVE_STATUS_SUPER_EFFECTIVE) {
@@ -291,12 +289,11 @@ int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int battler) {
             && i != ctx->aiSwitchedPartySlot[slot2]) {
             for (j = 0; j < CLIENT_MAX; j++) {
 
-                move = GetMonData(mon, MON_DATA_MOVE1 + j, NULL); 
+                move = GetMonData(mon, MON_DATA_MOVE1 + j, NULL);
                 moveType = ctx->moveTbl[move].effect;
                 if (move && ctx->moveTbl[move].power != 1) {
 
-                    score = CalcBaseDamage(battleSystem, ctx, move, ctx->side_condition[BATTLER_IS_ENEMY(defender)],
-                    ctx->field_condition, ctx->moveTbl[move].power, ctx->moveTbl[move].type, battler, defender, 0);
+                    score = CalcBaseDamage(battleSystem, ctx, move, ctx->side_condition[BATTLER_IS_ENEMY(defender)], ctx->field_condition, ctx->moveTbl[move].power, ctx->moveTbl[move].type, battler, defender, 0);
 
                     moveStatusFlags = 0;
 
@@ -333,7 +330,8 @@ int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int battler) {
  * @return          TRUE if an item should be used, FALSE if not.
  */
 
-BOOL TrainerAI_ShouldUseItem(struct BattleSystem *battleSystem, int battler) {
+BOOL TrainerAI_ShouldUseItem(struct BattleSystem *battleSystem, int battler)
+{
     int i;
     u8 aliveMons = 0;
     struct BattleStruct *ctx = battleSystem->sp;
@@ -344,36 +342,36 @@ BOOL TrainerAI_ShouldUseItem(struct BattleSystem *battleSystem, int battler) {
     if (battleType & (BATTLE_TYPE_DOUBLES | BATTLE_TYPE_MULTI | BATTLE_TYPE_TAG)) {
         return FALSE;
     }
- 
-    // Don't let the AI partners ever use items in battle against trainers. 
+
+    // Don't let the AI partners ever use items in battle against trainers.
     if (battleType & (BATTLE_TYPE_DOUBLES | BATTLE_TYPE_MULTI | BATTLE_TYPE_TAG)
         && battler == BATTLER_PLAYER2) {
         return result;
     }
- 
+
     // Don't try to use items if it's illegal to do so.
     if (ctx->battlemon[battler].effect_of_moves & MOVE_EFFECT_FLAG_EMBARGO) {
         return result;
     }
- 
+
     for (i = 0; i < Battle_GetClientPartySize(battleSystem, battler); i++) {
         struct PartyPokemon *mon = Battle_GetClientPartyMon(battleSystem, battler, i);
- 
+
         if (GetMonData(mon, MON_DATA_HP, NULL) != 0
             && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, NULL) != SPECIES_NONE
             && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, NULL) != SPECIES_EGG) {
             aliveMons++;
         }
     }
- 
+
     for (i = 0; i < 4; i++) { // MAX_TRAINER_ITEMS
         if (i == 0 || aliveMons <= ctx->trainerAIData.trainerItemCounts[battler >> 1] - i + 1) {
             u16 item = ctx->trainerAIData.trainerItems[battler >> 1][i];
- 
+
             if (item == ITEM_NONE) {
                 continue;
             }
- 
+
             if (item == ITEM_FULL_RESTORE) {
                 if (ctx->battlemon[battler].hp < (s32)(ctx->battlemon[battler].maxhp / 4)
                     && ctx->battlemon[battler].hp) {
@@ -382,13 +380,13 @@ BOOL TrainerAI_ShouldUseItem(struct BattleSystem *battleSystem, int battler) {
                 }
             } else if (GetItemVar(ctx, item, ITEM_PARAM_HP_RECOVERY)) {
                 u8 hpRestore = GetItemVar(ctx, item, ITEM_PARAM_HP_RECOVERY_POINT);
- 
+
                 // Use an HP restore item if the battler is at less than 1/4 HP or if the full HP restore
                 // value of the item would be used.
                 if (hpRestore) {
                     if (ctx->battlemon[battler].hp
                         && (ctx->battlemon[battler].hp < (s32)(ctx->battlemon[battler].maxhp / 4)
-                        || (ctx->battlemon[battler].maxhp - ctx->battlemon[battler].hp) > hpRestore)) {
+                            || (ctx->battlemon[battler].maxhp - ctx->battlemon[battler].hp) > hpRestore)) {
                         ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_RECOVER_HP;
                         result = TRUE;
                     }
@@ -465,7 +463,7 @@ BOOL TrainerAI_ShouldUseItem(struct BattleSystem *battleSystem, int battler) {
                 // Unrecognized item type
                 ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_MAX;
             }
- 
+
             if (result == TRUE) {
                 ctx->trainerAIData.usedItem[battler >> 1] = item;
                 ctx->trainerAIData.trainerItems[battler >> 1][i] = 0;
@@ -484,13 +482,14 @@ BOOL TrainerAI_ShouldUseItem(struct BattleSystem *battleSystem, int battler) {
  * @param battler   The AI's battler.
  * @return TRUE if the AI has a switch to make, FALSE otherwise.
  */
-BOOL AI_PerishSongKO(struct BattleStruct *ctx, int battler) {
+BOOL AI_PerishSongKO(struct BattleStruct *ctx, int battler)
+{
     if ((ctx->battlemon[battler].effect_of_moves & MOVE_EFFECT_FLAG_PERISH_SONG)
         && ctx->battlemon[battler].moveeffect.perishSongTurns == 1) { // Bugfix: checks the perish count on the correct turn.
         ctx->aiSwitchedPartySlot[battler] = 6;
         return TRUE;
     }
- 
+
     return FALSE;
 }
 
@@ -506,7 +505,8 @@ BOOL AI_PerishSongKO(struct BattleStruct *ctx, int battler) {
  * @param battler   The AI's battler.
  * @return TRUE if the AI has a switch to make, FALSE otherwise.
  */
-BOOL AI_CannotDamageWonderGuard(struct BattleSystem *bsys, struct BattleStruct *ctx, int battler) {
+BOOL AI_CannotDamageWonderGuard(struct BattleSystem *bsys, struct BattleStruct *ctx, int battler)
+{
     int i, j;
     u16 move;
     int moveType;
@@ -525,13 +525,13 @@ BOOL AI_CannotDamageWonderGuard(struct BattleSystem *bsys, struct BattleStruct *
             if (move) {
                 effectiveness = 0;
                 AITypeCalc(ctx, // BattleSystem_ApplyTypeChart
-                    move, 
+                    move,
                     moveType,
                     ctx->battlemon[battler].ability,
                     ctx->battlemon[BATTLER_OPPONENT(battler)].ability,
-                    BattleItemDataGet(ctx,ctx->battlemon[BATTLER_OPPONENT(battler)].item, 1),
+                    BattleItemDataGet(ctx, ctx->battlemon[BATTLER_OPPONENT(battler)].item, 1),
                     ctx->battlemon[BATTLER_OPPONENT(battler)].type1,
-                    ctx->battlemon[BATTLER_OPPONENT(battler)].type2, 
+                    ctx->battlemon[BATTLER_OPPONENT(battler)].type2,
                     &effectiveness);
 
                 if (effectiveness & MOVE_STATUS_SUPER_EFFECTIVE) {
@@ -544,25 +544,23 @@ BOOL AI_CannotDamageWonderGuard(struct BattleSystem *bsys, struct BattleStruct *
         for (i = 0; i < Battle_GetClientPartySize(bsys, battler); i++) {
             struct PartyPokemon *mon = Battle_GetClientPartyMon(bsys, battler, i);
 
-            if (GetMonData(mon, MON_DATA_HP, 0) != 0 &&
-            GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_NONE &&
-            GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG
+            if (GetMonData(mon, MON_DATA_HP, 0) != 0 && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_NONE && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG
                 && i != ctx->sel_mons_no[battler]) {
                 for (j = 0; j < CLIENT_MAX; j++) {
-                    move = GetMonData(mon, MON_DATA_MOVE1 + j, NULL); 
+                    move = GetMonData(mon, MON_DATA_MOVE1 + j, NULL);
                     moveType = ctx->moveTbl[move].type; // Move_CalcVariableDamageType?
 
                     if (move) {
                         effectiveness = 0;
 
                         AITypeCalc(ctx,
-                            move, 
+                            move,
                             moveType,
                             GetMonData(mon, MON_DATA_ABILITY, 0),
                             ctx->battlemon[BATTLER_OPPONENT(battler)].ability,
-                            BattleItemDataGet(ctx,ctx->battlemon[BATTLER_OPPONENT(battler)].item, 1),
+                            BattleItemDataGet(ctx, ctx->battlemon[BATTLER_OPPONENT(battler)].item, 1),
                             ctx->battlemon[BATTLER_OPPONENT(battler)].type1,
-                            ctx->battlemon[BATTLER_OPPONENT(battler)].type2, 
+                            ctx->battlemon[BATTLER_OPPONENT(battler)].type2,
                             &effectiveness);
 
                         // If this party member has a super-effective move, switch 2/3 of the time
@@ -588,7 +586,8 @@ BOOL AI_CannotDamageWonderGuard(struct BattleSystem *bsys, struct BattleStruct *
  * @param battler   The AI's battler.
  * @return TRUE if the AI has a switch to make, FALSE otherwise.
  */
-BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler) {
+BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler)
+{
     int i, j;
     u8 defender1, defender2;
     u8 aiSlot1, aiSlot2;
@@ -621,7 +620,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
 
             effectiveness = 0;
             if (ctx->battlemon[defender1].hp) {
-                AITypeCalc(ctx, move, type, ctx->battlemon[battler].ability, ctx->battlemon[defender1].ability, BattleItemDataGet(ctx,ctx->battlemon[defender1].item, 1), ctx->battlemon[defender1].type1, ctx->battlemon[defender1].type2, &effectiveness);
+                AITypeCalc(ctx, move, type, ctx->battlemon[battler].ability, ctx->battlemon[defender1].ability, BattleItemDataGet(ctx, ctx->battlemon[defender1].item, 1), ctx->battlemon[defender1].type1, ctx->battlemon[defender1].type2, &effectiveness);
             }
 
             if ((effectiveness & MOVE_STATUS_NO_EFFECT) == FALSE) {
@@ -630,8 +629,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
 
             effectiveness = 0;
             if (ctx->battlemon[defender2].hp) {
-                AITypeCalc(ctx, move, type, ctx->battlemon[battler].ability, ctx->battlemon[defender2].ability, BattleItemDataGet(ctx,ctx->battlemon[defender2].item, 1), ctx->battlemon[defender2].type1, ctx->battlemon[defender2].type2, &effectiveness);
-
+                AITypeCalc(ctx, move, type, ctx->battlemon[battler].ability, ctx->battlemon[defender2].ability, BattleItemDataGet(ctx, ctx->battlemon[defender2].item, 1), ctx->battlemon[defender2].type1, ctx->battlemon[defender2].type2, &effectiveness);
             }
 
             if ((effectiveness & MOVE_STATUS_NO_EFFECT) == FALSE) {
@@ -644,7 +642,6 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
     if (numMoves < 2) {
         return FALSE;
     }
-
 
     aiSlot1 = battler;
     if (battleType & (BATTLE_TYPE_MULTI | BATTLE_TYPE_TAG)) {
@@ -662,31 +659,28 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
     for (i = 0; i < partySize; i++) {
         mon = Battle_GetClientPartyMon(battleSystem, battler, i);
 
-        if (GetMonData(mon, MON_DATA_HP, 0) != 0 &&
-            GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_NONE &&
-            GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG 
+        if (GetMonData(mon, MON_DATA_HP, 0) != 0 && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_NONE && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG
             && i != ctx->sel_mons_no[aiSlot1]
             && i != ctx->sel_mons_no[aiSlot2]
             && i != ctx->aiSwitchedPartySlot[aiSlot1]
             && i != ctx->aiSwitchedPartySlot[aiSlot2]) {
             for (j = 0; j < CLIENT_MAX; j++) {
-                move = GetMonData(mon, MON_DATA_MOVE1 + j, NULL); 
+                move = GetMonData(mon, MON_DATA_MOVE1 + j, NULL);
                 type = ctx->moveTbl[move].type;
 
                 if (move && ctx->moveTbl[move].power) {
 
                     effectiveness = 0;
                     if (ctx->battlemon[defender1].hp) {
-                        AITypeCalc(ctx, 
-                            move, 
-                            type, 
+                        AITypeCalc(ctx,
+                            move,
+                            type,
                             GetMonData(mon, MON_DATA_ABILITY, NULL),
-                            ctx->battlemon[defender1].ability, 
-                            BattleItemDataGet(ctx,ctx->battlemon[defender1].item, 1),
-                            ctx->battlemon[defender1].type1, 
-                            ctx->battlemon[defender1].type2, 
+                            ctx->battlemon[defender1].ability,
+                            BattleItemDataGet(ctx, ctx->battlemon[defender1].item, 1),
+                            ctx->battlemon[defender1].type1,
+                            ctx->battlemon[defender1].type2,
                             &effectiveness);
-
                     }
                     if ((effectiveness & MOVE_STATUS_SUPER_EFFECTIVE) && BattleRand(battleSystem) % 3 < 2) {
                         ctx->aiSwitchedPartySlot[battler] = i;
@@ -695,14 +689,14 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
 
                     effectiveness = 0;
                     if (ctx->battlemon[defender2].hp) {
-                        AITypeCalc(ctx, 
-                            move, 
-                            type, 
-                            GetMonData(mon, MON_DATA_ABILITY, NULL), 
-                            ctx->battlemon[defender2].ability, 
-                            BattleItemDataGet(ctx,ctx->battlemon[defender2].item, 1),
-                            ctx->battlemon[defender2].type1, 
-                            ctx->battlemon[defender2].type2, 
+                        AITypeCalc(ctx,
+                            move,
+                            type,
+                            GetMonData(mon, MON_DATA_ABILITY, NULL),
+                            ctx->battlemon[defender2].ability,
+                            BattleItemDataGet(ctx, ctx->battlemon[defender2].item, 1),
+                            ctx->battlemon[defender2].type1,
+                            ctx->battlemon[defender2].type2,
                             &effectiveness);
                     }
                     if ((effectiveness & MOVE_STATUS_SUPER_EFFECTIVE) && BattleRand(battleSystem) % 3 < 2) {
@@ -721,31 +715,28 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
     for (i = 0; i < partySize; i++) {
         mon = Battle_GetClientPartyMon(battleSystem, battler, i);
 
-        if (GetMonData(mon, MON_DATA_HP, 0) != 0 &&
-            GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_NONE &&
-            GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG
+        if (GetMonData(mon, MON_DATA_HP, 0) != 0 && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_NONE && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG
             && i != ctx->sel_mons_no[aiSlot1]
             && i != ctx->sel_mons_no[aiSlot2]
             && i != ctx->aiSwitchedPartySlot[aiSlot1]
             && i != ctx->aiSwitchedPartySlot[aiSlot2]) {
             for (j = 0; j < CLIENT_MAX; j++) {
-                move = GetMonData(mon, MON_DATA_MOVE1 + j, NULL); 
+                move = GetMonData(mon, MON_DATA_MOVE1 + j, NULL);
                 type = ctx->moveTbl[move].type;
 
                 if (move && ctx->moveTbl[move].power) {
 
                     effectiveness = 0;
                     if (ctx->battlemon[defender1].hp) {
-                        AITypeCalc(ctx, 
-                            move, 
-                            type, 
-                            GetMonData(mon, MON_DATA_ABILITY, NULL), 
-                            ctx->battlemon[defender1].ability, 
-                            BattleItemDataGet(ctx,ctx->battlemon[defender1].item, 1),
-                            ctx->battlemon[defender1].type1, 
-                            ctx->battlemon[defender1].type2, 
+                        AITypeCalc(ctx,
+                            move,
+                            type,
+                            GetMonData(mon, MON_DATA_ABILITY, NULL),
+                            ctx->battlemon[defender1].ability,
+                            BattleItemDataGet(ctx, ctx->battlemon[defender1].item, 1),
+                            ctx->battlemon[defender1].type1,
+                            ctx->battlemon[defender1].type2,
                             &effectiveness);
-
                     }
                     if ((effectiveness == 0) && BattleRand(battleSystem) % 2 < 1) {
                         ctx->aiSwitchedPartySlot[battler] = i;
@@ -754,14 +745,14 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
 
                     effectiveness = 0;
                     if (ctx->battlemon[defender2].hp) {
-                        AITypeCalc(ctx, 
-                            move, 
-                            type, 
-                            GetMonData(mon, MON_DATA_ABILITY, NULL), 
-                            ctx->battlemon[defender2].ability, 
-                            BattleItemDataGet(ctx,ctx->battlemon[defender2].item, 1),
-                            ctx->battlemon[defender2].type1, 
-                            ctx->battlemon[defender2].type2, 
+                        AITypeCalc(ctx,
+                            move,
+                            type,
+                            GetMonData(mon, MON_DATA_ABILITY, NULL),
+                            ctx->battlemon[defender2].ability,
+                            BattleItemDataGet(ctx, ctx->battlemon[defender2].item, 1),
+                            ctx->battlemon[defender2].type1,
+                            ctx->battlemon[defender2].type2,
                             &effectiveness);
                     }
                     if ((effectiveness == 0) && BattleRand(battleSystem) % 2 < 1) {
@@ -776,44 +767,45 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
 }
 
 // Helper function to account for the increase in complexity below.
-static BOOL AbilityAbsorbsMove(int ability, int move, int adjustedType) {
+static BOOL AbilityAbsorbsMove(int ability, int move, int adjustedType)
+{
     switch (adjustedType) {
-        case TYPE_FIRE:
-            if (ability == ABILITY_FLASH_FIRE 
+    case TYPE_FIRE:
+        if (ability == ABILITY_FLASH_FIRE
             || ability == ABILITY_WELL_BAKED_BODY) {
-                return TRUE;
-            }
-            break;
-        case TYPE_WATER:
-            if (ability == ABILITY_WATER_ABSORB 
+            return TRUE;
+        }
+        break;
+    case TYPE_WATER:
+        if (ability == ABILITY_WATER_ABSORB
             || ability == ABILITY_STORM_DRAIN
             || ability == ABILITY_DRY_SKIN) {
-                return TRUE;
-            } 
-            break;
-        case TYPE_ELECTRIC:
-            if (ability == ABILITY_VOLT_ABSORB 
+            return TRUE;
+        }
+        break;
+    case TYPE_ELECTRIC:
+        if (ability == ABILITY_VOLT_ABSORB
             || ability == ABILITY_MOTOR_DRIVE
             || ability == ABILITY_LIGHTNING_ROD) {
-                return TRUE;
-            }
-            break;
-        case TYPE_GRASS:
-            if (ability == ABILITY_SAP_SIPPER) {
-                return TRUE;
-            }
-            break;
-        case TYPE_GROUND:
-            if (ability == ABILITY_EARTH_EATER) {
-                return TRUE;
-            }
-            break;
-        default:
-            if (IsMoveWindMove(move)
+            return TRUE;
+        }
+        break;
+    case TYPE_GRASS:
+        if (ability == ABILITY_SAP_SIPPER) {
+            return TRUE;
+        }
+        break;
+    case TYPE_GROUND:
+        if (ability == ABILITY_EARTH_EATER) {
+            return TRUE;
+        }
+        break;
+    default:
+        if (IsMoveWindMove(move)
             && ability == ABILITY_WIND_RIDER) {
-                return TRUE;
-            }
-            break;
+            return TRUE;
+        }
+        break;
     }
     return FALSE;
 }
@@ -831,19 +823,20 @@ static BOOL AbilityAbsorbsMove(int ability, int move, int adjustedType) {
  * @param battler   The AI's battler.
  * @return BOOL
  */
-BOOL AI_HasAbsorbAbilityInParty(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler) {
+BOOL AI_HasAbsorbAbilityInParty(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler)
+{
     u8 aiSlot1, aiSlot2;
 
     // If we have a super-effective move against either opponent, do not switch ~33% of the time.
     if (AI_HasSuperEffectiveMove(battleSystem, ctx, battler, TRUE) && BattleRand(battleSystem) % 3 != 0) {
         return FALSE;
     }
- 
+
     // If we have not been hit by a move by this battler, do not switch.
     if (ctx->waza_no_hit[battler] == MOVE_NONE) {
         return FALSE;
     }
- 
+
     // If the last move that hit us does not deal damage, do not switch.
     if (ctx->moveTbl[ctx->waza_no_hit[battler]].power == 0) {
         return FALSE;
@@ -851,10 +844,10 @@ BOOL AI_HasAbsorbAbilityInParty(struct BattleSystem *battleSystem, struct Battle
 
     // TODO: Pass adjusted move type to prevent issues with moves like Secret Power or abilities like Normalize.
     if (MoldBreakerAbilityCheckInternal(battler, BATTLER_OPPONENT(battler), ctx->battlemon[battler].ability, ctx->battlemon[BATTLER_OPPONENT(battler)].ability, ctx->waza_no_hit[battler], ctx->moveTbl[ctx->waza_no_hit[battler]].split, ctx->battlemon[battler].ability)
-    && AbilityAbsorbsMove(ctx->battlemon[battler].ability, ctx->waza_no_hit[battler], ctx->moveTbl[ctx->waza_no_hit[battler]].type)) {
+        && AbilityAbsorbsMove(ctx->battlemon[battler].ability, ctx->waza_no_hit[battler], ctx->moveTbl[ctx->waza_no_hit[battler]].type)) {
         return FALSE;
     }
- 
+
     // The idea with this logic is that we double-check our own slot twice if multi battle, but for regular double battles with 1 trainer on either side, we need to check both slots
     aiSlot1 = battler;
     if (BattleTypeGet(battleSystem) & (BATTLE_TYPE_MULTI | BATTLE_TYPE_TAG)) {
@@ -867,25 +860,25 @@ BOOL AI_HasAbsorbAbilityInParty(struct BattleSystem *battleSystem, struct Battle
     // the last move that was used.
     for (int i = 0; i < Battle_GetClientPartySize(battleSystem, battler); i++) {
         struct PartyPokemon *mon = Battle_GetClientPartyMon(battleSystem, battler, i);
- 
+
         if (GetMonData(mon, MON_DATA_HP, 0) != 0
-        && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_NONE
-        && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG 
-        && i != ctx->sel_mons_no[aiSlot1]
-        && i != ctx->sel_mons_no[aiSlot2]
-        && i != ctx->aiSwitchedPartySlot[aiSlot1]
-        && i != ctx->aiSwitchedPartySlot[aiSlot2]) {
+            && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_NONE
+            && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG
+            && i != ctx->sel_mons_no[aiSlot1]
+            && i != ctx->sel_mons_no[aiSlot2]
+            && i != ctx->aiSwitchedPartySlot[aiSlot1]
+            && i != ctx->aiSwitchedPartySlot[aiSlot2]) {
             // Switch to a matching Pokemon 50% of the time.
             int ability = GetMonData(mon, MON_DATA_ABILITY, NULL);
             if (MoldBreakerAbilityCheckInternal(battler, BATTLER_OPPONENT(battler), ability, ctx->battlemon[BATTLER_OPPONENT(battler)].ability, ctx->waza_no_hit[battler], ctx->moveTbl[ctx->waza_no_hit[battler]].split, ability)
-            && AbilityAbsorbsMove(ability, ctx->waza_no_hit[battler], ctx->moveTbl[ctx->waza_no_hit[battler]].type)
-            && (BattleRand(battleSystem) & 1)) {
+                && AbilityAbsorbsMove(ability, ctx->waza_no_hit[battler], ctx->moveTbl[ctx->waza_no_hit[battler]].type)
+                && (BattleRand(battleSystem) & 1)) {
                 ctx->aiSwitchedPartySlot[battler] = i;
                 return TRUE;
             }
         }
     }
- 
+
     return FALSE;
 }
 
@@ -897,46 +890,47 @@ BOOL AI_HasAbsorbAbilityInParty(struct BattleSystem *battleSystem, struct Battle
  * @param battler   The AI's battler.
  * @return TRUE if the AI should switch, FALSE otherwise.
  */
-BOOL AI_IsAsleepWithNaturalCure(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler) {
+BOOL AI_IsAsleepWithNaturalCure(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler)
+{
     // Don't switch if we aren't asleep, don't have Natural Cure, or are below 50% HP.
     if ((ctx->battlemon[battler].condition & STATUS_SLEEP) == FALSE
-    || ctx->battlemon[battler].ability != ABILITY_NATURAL_CURE
-    || ctx->battlemon[battler].hp < (s32)(ctx->battlemon[battler].maxhp / 2)) {
+        || ctx->battlemon[battler].ability != ABILITY_NATURAL_CURE
+        || ctx->battlemon[battler].hp < (s32)(ctx->battlemon[battler].maxhp / 2)) {
         return FALSE;
     }
- 
+
     // Check for the move that last hit you; i.e., don't switch on your first turn.
     // Switch 50% of the time, and use post-KO switch logic.
     if (ctx->waza_no_hit[battler] == MOVE_NONE && (BattleRand(battleSystem) & 1)) {
         ctx->aiSwitchedPartySlot[battler] = 6;
         return TRUE;
     }
- 
+
     // If the last move that hit you is a status move, switch 50% of the time, following
     // post-KO switch logic.
     if (ctx->moveTbl[ctx->waza_no_hit[battler]].split == SPLIT_STATUS && (BattleRand(battleSystem) & 1)) {
         ctx->aiSwitchedPartySlot[battler] = 6;
         return TRUE;
     }
- 
+
     // If we have a party member with an immunity to the last move that also has a super-effective
     // move, switch 50% of the time.
     if (AI_HasPartyMemberWithSuperEffectiveMove(battleSystem, ctx, battler, MOVE_STATUS_NO_EFFECT, 1)) {
         return TRUE;
     }
- 
+
     // If we have a party member with a resistance to the last move that also has a super-effective
     // move, switch 50% of the time.
     if (AI_HasPartyMemberWithSuperEffectiveMove(battleSystem, ctx, battler, MOVE_STATUS_NOT_VERY_EFFECTIVE, 1)) {
         return TRUE;
     }
- 
+
     // Randomly switch 50% of the time, following post-KO switch logic.
     if (BattleRand(battleSystem) & 1) {
         ctx->aiSwitchedPartySlot[battler] = 6;
         return TRUE;
     }
- 
+
     return FALSE;
 }
 
@@ -952,7 +946,8 @@ BOOL AI_IsAsleepWithNaturalCure(struct BattleSystem *battleSystem, struct Battle
  *                              target against which the battler has a super-effective move.
  * @return TRUE if the AI's battler has a super-effective move.
  */
-BOOL AI_HasSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler, BOOL memorizedTypeChart) {
+BOOL AI_HasSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler, BOOL memorizedTypeChart)
+{
     int i;
     u32 effectiveness;
     u16 move;
@@ -961,7 +956,7 @@ BOOL AI_HasSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleSt
     // Look at the slot directly across from us on the opposite side. i.e.,
     // AI slot 1 looks at player slot 1, AI slot 2 looks at player slot 2.
     u8 defender = BATTLER_OPPONENT(battler);
-    
+
     // Check if the player's battler is weak to any of our moves.
     for (i = 0; i < CLIENT_MAX; i++) {
         move = ctx->battlemon[battler].move[i];
@@ -970,19 +965,19 @@ BOOL AI_HasSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleSt
         if (move) {
             effectiveness = 0;
 
-            AITypeCalc(ctx, 
-                move, 
-                type, 
-                ctx->battlemon[battler].ability, 
-                ctx->battlemon[defender].ability, 
-                BattleItemDataGet(ctx,ctx->battlemon[defender].item, 1),
-                ctx->battlemon[defender].type1, 
-                ctx->battlemon[defender].type2, 
+            AITypeCalc(ctx,
+                move,
+                type,
+                ctx->battlemon[battler].ability,
+                ctx->battlemon[defender].ability,
+                BattleItemDataGet(ctx, ctx->battlemon[defender].item, 1),
+                ctx->battlemon[defender].type1,
+                ctx->battlemon[defender].type2,
                 &effectiveness);
 
             // If the defending mon is weak to our move, return TRUE 90-100% of the time.
             if ((effectiveness & MOVE_STATUS_SUPER_EFFECTIVE)
-            && (memorizedTypeChart || BattleRand(battleSystem) % 10 != 0)) {
+                && (memorizedTypeChart || BattleRand(battleSystem) % 10 != 0)) {
                 return TRUE;
             }
         }
@@ -1001,19 +996,19 @@ BOOL AI_HasSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleSt
         if (move) {
             effectiveness = 0;
 
-            AITypeCalc(ctx, 
-                move, 
-                type, 
-                ctx->battlemon[battler].ability, 
-                ctx->battlemon[defender].ability, 
-                BattleItemDataGet(ctx,ctx->battlemon[defender].item, 1),
-                ctx->battlemon[defender].type1, 
-                ctx->battlemon[defender].type2, 
+            AITypeCalc(ctx,
+                move,
+                type,
+                ctx->battlemon[battler].ability,
+                ctx->battlemon[defender].ability,
+                BattleItemDataGet(ctx, ctx->battlemon[defender].item, 1),
+                ctx->battlemon[defender].type1,
+                ctx->battlemon[defender].type2,
                 &effectiveness);
 
             // If the defending mon is weak to our move, return TRUE 90-100% of the time.
             if ((effectiveness & MOVE_STATUS_SUPER_EFFECTIVE)
-            && (memorizedTypeChart || BattleRand(battleSystem) % 10 != 0)) {
+                && (memorizedTypeChart || BattleRand(battleSystem) % 10 != 0)) {
                 return TRUE;
             }
         }
@@ -1033,7 +1028,8 @@ BOOL AI_HasSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleSt
  * @return          TRUE if the AI has a high number of positive stat stages;
  *                  FALSE otherwise.
  */
-BOOL AI_IsHeavilyStatBoosted(struct BattleSystem *battleSystem UNUSED, struct BattleStruct *ctx, int battler) {
+BOOL AI_IsHeavilyStatBoosted(struct BattleSystem *battleSystem UNUSED, struct BattleStruct *ctx, int battler)
+{
     int stat;
     u8 numBoosts = 0;
 
@@ -1047,17 +1043,18 @@ BOOL AI_IsHeavilyStatBoosted(struct BattleSystem *battleSystem UNUSED, struct Ba
 }
 
 /**
-* @brief Check if the AI has a party member with a super-effective move, constrained
-* to mons with a certain effectiveness matchup against the move that last hit us.
-*
-* @param battleSystem
-* @param ctx
-* @param battler               The AI's battler.
-* @param checkEffectiveness    The desired effectiveness mask against the last move.
-* @param rand                  Random odds to switch, if conditions are met.
-* @return TRUE if the AI should switch, FALSE if not.
-*/
-BOOL AI_HasPartyMemberWithSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler, u32 checkEffectiveness, u8 rand) {
+ * @brief Check if the AI has a party member with a super-effective move, constrained
+ * to mons with a certain effectiveness matchup against the move that last hit us.
+ *
+ * @param battleSystem
+ * @param ctx
+ * @param battler               The AI's battler.
+ * @param checkEffectiveness    The desired effectiveness mask against the last move.
+ * @param rand                  Random odds to switch, if conditions are met.
+ * @return TRUE if the AI should switch, FALSE if not.
+ */
+BOOL AI_HasPartyMemberWithSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler, u32 checkEffectiveness, u8 rand)
+{
     u8 aiSlot1, aiSlot2;
 
     if (ctx->waza_no_hit[battler] == MOVE_NONE || ctx->waza_no_hit_client[battler] == BATTLER_NONE) {
@@ -1080,43 +1077,43 @@ BOOL AI_HasPartyMemberWithSuperEffectiveMove(struct BattleSystem *battleSystem, 
         struct PartyPokemon *mon = Battle_GetClientPartyMon(battleSystem, battler, i);
 
         if (GetMonData(mon, MON_DATA_HP, 0) != 0
-        && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_NONE
-        && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG 
-        && i != ctx->sel_mons_no[aiSlot1]
-        && i != ctx->sel_mons_no[aiSlot2]
-        && i != ctx->aiSwitchedPartySlot[aiSlot1]
-        && i != ctx->aiSwitchedPartySlot[aiSlot2]) {
+            && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_NONE
+            && GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0) != SPECIES_EGG
+            && i != ctx->sel_mons_no[aiSlot1]
+            && i != ctx->sel_mons_no[aiSlot2]
+            && i != ctx->aiSwitchedPartySlot[aiSlot1]
+            && i != ctx->aiSwitchedPartySlot[aiSlot2]) {
             u32 effectiveness = 0;
 
-            AITypeCalc(ctx, 
-                ctx->waza_no_hit[battler], 
-                ctx->moveTbl[ctx->waza_no_hit[battler]].type, 
-                GetMonData(mon, MON_DATA_ABILITY, 0), 
-                ctx->battlemon[ctx->waza_no_hit_client[battler]].ability, 
-                BattleItemDataGet(ctx,GetMonData(mon, MON_DATA_HELD_ITEM, 0), 1),
+            AITypeCalc(ctx,
+                ctx->waza_no_hit[battler],
+                ctx->moveTbl[ctx->waza_no_hit[battler]].type,
+                GetMonData(mon, MON_DATA_ABILITY, 0),
+                ctx->battlemon[ctx->waza_no_hit_client[battler]].ability,
+                BattleItemDataGet(ctx, GetMonData(mon, MON_DATA_HELD_ITEM, 0), 1),
                 GetMonData(mon, MON_DATA_TYPE_1, 0),
-                GetMonData(mon, MON_DATA_TYPE_2, 0), 
+                GetMonData(mon, MON_DATA_TYPE_2, 0),
                 &effectiveness);
 
             if (effectiveness & checkEffectiveness) {
                 for (int j = 0; j < CLIENT_MAX; j++) {
-                    u16 move = GetMonData(mon, MON_DATA_MOVE1 + j, NULL); 
+                    u16 move = GetMonData(mon, MON_DATA_MOVE1 + j, NULL);
 
                     if (move) {
                         effectiveness = 0;
 
-                        AITypeCalc(ctx, 
-                            move, 
-                            ctx->moveTbl[move].type, 
-                            GetMonData(mon, MON_DATA_ABILITY, 0), 
-                            ctx->battlemon[ctx->waza_no_hit_client[battler]].ability, 
-                            BattleItemDataGet(ctx,GetMonData(mon, MON_DATA_HELD_ITEM, 0), 1),
+                        AITypeCalc(ctx,
+                            move,
+                            ctx->moveTbl[move].type,
+                            GetMonData(mon, MON_DATA_ABILITY, 0),
+                            ctx->battlemon[ctx->waza_no_hit_client[battler]].ability,
+                            BattleItemDataGet(ctx, GetMonData(mon, MON_DATA_HELD_ITEM, 0), 1),
                             GetMonData(mon, MON_DATA_TYPE_1, 0),
-                            GetMonData(mon, MON_DATA_TYPE_2, 0), 
+                            GetMonData(mon, MON_DATA_TYPE_2, 0),
                             &effectiveness);
 
                         if ((effectiveness & MOVE_STATUS_SUPER_EFFECTIVE)
-                        && BattleRand(battleSystem) % rand == 0) {
+                            && BattleRand(battleSystem) % rand == 0) {
                             ctx->aiSwitchedPartySlot[battler] = i;
                             return TRUE;
                         }
@@ -1128,7 +1125,8 @@ BOOL AI_HasPartyMemberWithSuperEffectiveMove(struct BattleSystem *battleSystem, 
     return FALSE;
 }
 
-int TypeMatchupMultiplier(u8 attackingType, u8 defendingType1, u8 defendingType2, u8 defendingType3) {
+int TypeMatchupMultiplier(u8 attackingType, u8 defendingType1, u8 defendingType2, u8 defendingType3)
+{
     int i = 0;
     int mul = 40;
 
@@ -1136,8 +1134,8 @@ int TypeMatchupMultiplier(u8 attackingType, u8 defendingType1, u8 defendingType2
     while (TypeEffectivenessTable[i][0] != TYPE_ENDTABLE) {
         if (TypeEffectivenessTable[i][0] == attackingType) {
             if (TypeEffectivenessTable[i][1] == defendingType1
-            || TypeEffectivenessTable[i][1] == defendingType2
-            || TypeEffectivenessTable[i][1] == defendingType3) {
+                || TypeEffectivenessTable[i][1] == defendingType2
+                || TypeEffectivenessTable[i][1] == defendingType3) {
                 mul = mul * TypeEffectivenessTable[i][2] / 10;
             }
         }
