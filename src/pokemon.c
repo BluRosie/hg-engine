@@ -1234,7 +1234,7 @@ BOOL LONG_CALL GiveMon(int heapId, void *saveData, int species, int level, int f
 
     pokemon = AllocMonZeroed(heapId);
     ZeroMonData(pokemon);
-    PokeParaSet(pokemon, species, level, 32, FALSE, 0, 0, 0); // CreateMon
+    CreateMon(pokemon, species, level, 32, FALSE, 0, 0, 0);
     sub_020720FC(pokemon, profile, ITEM_POKE_BALL, ball, encounterType, heapId);
     sp1C = heldItem;
     SetMonData(pokemon, MON_DATA_HELD_ITEM, &sp1C);
