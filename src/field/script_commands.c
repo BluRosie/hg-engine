@@ -343,13 +343,16 @@ void SetupAndStartTotemBattle(TaskManager *taskManager, u16 species, u8 level, u
 
     // Uncomment these lines if you want to manually adjust specific elements according to Totem Species.
     // struct PartyPokemon *totem = Party_GetMonByIndex(setup->party[BATTLER_ENEMY], 0);
-    // u16 data;
     // u32 pid;
+    // u16 data;
     // u8 currentNature;
 
     switch (species) {
         // You can use the case below as a template:
         /*case SPECIES_GYARADOS:
+            // Nature:
+            CreateMonWithNature(totem, SPECIES_GYARADOS, level, 32, NATURE_ADAMANT);
+
             // Ability:
             data = ABILITY_MOXIE;
             SetMonData(totem, MON_DATA_ABILITY, &data);
@@ -399,13 +402,6 @@ void SetupAndStartTotemBattle(TaskManager *taskManager, u16 species, u8 level, u
             SetMonData(totem, MON_DATA_SPEED_IV, &data);
             SetMonData(totem, MON_DATA_SPATK_IV, &data);
             SetMonData(totem, MON_DATA_SPDEF_IV, &data);
-
-            // Nature:
-            data = NATURE_ADAMANT;
-            pid = GetMonData(totem, MON_DATA_PERSONALITY, NULL);
-            currentNature = pid % 25;
-            pid = pid + data - currentNature;
-            SetMonData(totem, MON_DATA_PERSONALITY, &pid);
             break;*/
 
     default:

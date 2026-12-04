@@ -808,27 +808,27 @@ void LONG_CALL ZeroMonData(struct PartyPokemon *pokemon);
 /**
  *  @brief initialize PartyPokemon with specified parameters
  *
- *  @param pp PartyPokemon to initialize
- *  @param species species index
- *  @param level level to set
- *  @param ivs iv's to set to.  random if > 31
- *  @param chr nature?
+ *  @param mon PartyPokemon to initialize.
+ *  @param species Species index.
+ *  @param level Level to set.
+ *  @param fixedIv IVs to set to. random if > 31
+ *  @param nature Nature to set to.
  */
-void LONG_CALL PokeParaSetChr(struct PartyPokemon *pp, u16 species, u8 level, u8 ivs, u8 chr);
+void LONG_CALL CreateMonWithNature(struct PartyPokemon *mon, u16 species, u8 level, u8 fixedIv, u8 nature);
 
 /**
  *  @brief initialize PartyPokemon with specified parameters
  *
- *  @param pp PartyPokemon to initialize
- *  @param mons_no species index
- *  @param level level to set
- *  @param ivs iv's to set to.  random if > 31
- *  @param rndflag if TRUE set pid to rnd
- *  @param rnd if rndflag is TRUE, personality id
- *  @param idflag if TRUE set ot id to id
- *  @param id if idflag is TRUE, ot id
+ *  @param mon PartyPokemon to initialize.
+ *  @param species Species index.
+ *  @param level Level to set.
+ *  @param fixedIV IVs to set to. random if > 31
+ *  @param hasFixedPersonality if TRUE set pid to rnd
+ *  @param fixedPersonality if hasFixedPersonality is TRUE, personality id
+ *  @param otIdType if TRUE set ot id to id
+ *  @param fixedOtId if otIdType is TRUE, ot id
  */
-void LONG_CALL PokeParaSet(struct PartyPokemon *pp, int mons_no, int level, int ivs, int rndflag, u32 rnd, int idflag, u32 id);
+void LONG_CALL CreateMon(struct PartyPokemon *mon, int species, int level, int fixedIV, int hasFixedPersonality, u32 fixedPersonality, int otIdType, u32 fixedOtId);
 
 /**
  *  @brief set PartyPokemon as seen in the pokédex
@@ -871,15 +871,15 @@ void LONG_CALL ResetPartyPokemonAbility(void *pp);
 /**
  *  @brief initialize PartyPokemon with specified parameters
  *
- *  @param pp PartyPokemon to intialize
- *  @param pokeno species index
- *  @param level level to set to
- *  @param ivs iv's to set to.  random if > 31
- *  @param sex sex to aim for, specifically POKEMON_GENDER_* constant
- *  @param chr nature?
- *  @param unownLetter unown letter to set to
+ *  @param mon PartyPokemon to intialize.
+ *  @param species Species index.
+ *  @param level Level to set to.
+ *  @param fixedIv IVs to set to. random if > 31
+ *  @param gender Gender to aim for, specifically POKEMON_GENDER_* constant.
+ *  @param nature Nature to set to.
+ *  @param letter Unown letter to set to.
  */
-void LONG_CALL PokeParaSetSexChr(struct PartyPokemon *pp, u16 pokeno, u8 level, u8 ivs, u8 sex, u8 chr, u8 unownLetter);
+void LONG_CALL CreateMonWithGenderNatureLetter(struct PartyPokemon *mon, u16 species, u8 level, u8 fixedIv, u8 gender, u8 nature, u8 letter);
 
 /**
  *  @brief get specific field from an encrypted PartyPokemon
