@@ -534,7 +534,7 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
                         if ((sp->battlemon[BATTLER_ALLY(battlerId)].condition & STATUS_ANY_PERSISTENT) // if the partner of the client has a status condition
                             && (sp->battlemon[battlerId].hp)
                             && (sp->battlemon[BATTLER_ALLY(battlerId)].hp)
-                            && (BattleRand(bw) % 10 < 3)) // 30% chance
+                            && (BattleRand(bw) % 10 < 5)) // 50% chance
                         {
                             sp->state_client = battlerId;
                             battlerId = BATTLER_ALLY(battlerId);

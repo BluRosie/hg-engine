@@ -1158,13 +1158,13 @@ The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} made the opposing\f{STRV
 {STRVAR_1 1, 0, 0} boosted\nthe accuracy of its next move\fusing its {STRVAR_1 8, 1, 0}!
 The wild {STRVAR_1 1, 0, 0} boosted\nthe accuracy of its next move\fusing its {STRVAR_1 8, 1, 0}!
 The opposing {STRVAR_1 1, 0, 0} boosted\nthe accuracy of its next move\fusing its {STRVAR_1 8, 1, 0}!
-{STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
-{STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
-{STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
-The wild {STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
-The wild {STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
-The opposing {STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
-The opposing {STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
+{STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+{STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+{STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+The wild {STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+The wild {STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+The opposing {STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+The opposing {STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
 Whoa!\nA wild {STRVAR_1 1, 0, 0} came charging!
 {STRVAR_1 1, 0, 0} was badly\npoisoned by the {STRVAR_1 8, 1, 0}!
 The wild {STRVAR_1 1, 0, 0} was badly\npoisoned by the {STRVAR_1 8, 1, 0}!

@@ -159,7 +159,7 @@ _SetBadPoison:
     GoTo _AfterMessage
 
 _AbilityMessage:
-    AbilityPopup BATTLER_CATEGORY_MSG_BATTLER_TEMP
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_MSG_BATTLER_TEMP
     // {0} was badly poisoned!
     PrintMessage 79, TAG_NICKNAME, BATTLER_CATEGORY_SIDE_EFFECT_MON
     GoTo _AfterMessage

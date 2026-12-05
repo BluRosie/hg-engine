@@ -931,6 +931,11 @@ int LONG_CALL Activate_Rowap_Jaboca(void *bsys UNUSED, struct BattleStruct *ctx)
             int itemHoldEffect = HeldItemHoldEffectGet(ctx, client_no);
             int itemPower = HeldItemAtkGet(ctx, client_no, 0);
 
+            if ((itemHoldEffect == HOLD_EFFECT_RECOIL_PHYSICAL || itemHoldEffect == HOLD_EFFECT_RECOIL_SPECIAL)
+                && GetBattlerAbility(ctx, client_no) == ABILITY_RIPEN) {
+                itemPower /= 2;
+            }
+
             switch (itemHoldEffect) {
             case HOLD_EFFECT_RECOIL_PHYSICAL: // Jaboca Berry
                 // Attacker is alive after the attack
@@ -1780,6 +1785,7 @@ int LONG_CALL Activate_KeeMarangaBerry_RedCard_EjectButton(void *bsys, struct Ba
                     || ((MoldBreakerAbilityCheck(ctx, ctx->attack_client, client_no, ABILITY_CONTRARY))
                         && (ctx->battlemon[client_no].states[STAT_DEFENSE] > 0)))) {
                 ctx->state_client = client_no;
+                ctx->item_work = ctx->battlemon[client_no].item;
 
                 LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_HANDLE_RAISE_DEFENSE_ON_HIT);
                 ctx->next_server_seq_no = ctx->server_seq_no;
@@ -1797,6 +1803,7 @@ int LONG_CALL Activate_KeeMarangaBerry_RedCard_EjectButton(void *bsys, struct Ba
                     || ((MoldBreakerAbilityCheck(ctx, ctx->attack_client, client_no, ABILITY_CONTRARY))
                         && (ctx->battlemon[client_no].states[STAT_SPECIAL_DEFENSE] > 0)))) {
                 ctx->state_client = client_no;
+                ctx->item_work = ctx->battlemon[client_no].item;
 
                 LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_HANDLE_RAISE_SPECIAL_DEFENSE_ON_HIT);
                 ctx->next_server_seq_no = ctx->server_seq_no;

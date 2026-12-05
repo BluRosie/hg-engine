@@ -72,7 +72,7 @@ _120:
     GoTo _146
 
 _140:
-    AbilityPopup BATTLER_CATEGORY_MSG_BATTLER_TEMP
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_MSG_BATTLER_TEMP
     // {0} is paralyzed! It may be unable to move!
     PrintMessage 120, TAG_NICKNAME, BATTLER_CATEGORY_SIDE_EFFECT_MON
 

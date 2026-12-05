@@ -63,7 +63,7 @@ _AbilityBlock:
     Wait
     PlayMoveAnimation BATTLER_CATEGORY_ATTACKER
     Wait
-    AbilityPopup BATTLER_CATEGORY_SIDE_EFFECT_MON
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_SIDE_EFFECT_MON
     PrintBufferedMessage
     Wait
     WaitButtonABTime 30
@@ -73,7 +73,7 @@ _End:
 
 
 _AbilityBlockAbility:
-    AbilityPopup BATTLER_CATEGORY_ABILITY_MON
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_ABILITY_MON
 
 _AbilityBlockNoPopup:
     PrintBufferedMessage
