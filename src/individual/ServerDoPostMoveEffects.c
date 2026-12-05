@@ -1284,6 +1284,7 @@ int LONG_CALL ThawTarget_FromFireMove_Scald(void *bsys UNUSED, struct BattleStru
                 || (IsElementInArray(gMovesThatThawFrozenMons, &currMove, NELEMS(gMovesThatThawFrozenMons), sizeof(u16)) // scald can also melt opponents as of gen 6
                     && !(GetBattlerAbility(ctx, ctx->attack_client) == ABILITY_SHEER_FORCE && ctx->battlemon[ctx->attack_client].sheer_force_flag == 1)))
             && ctx->oneTurnFlag[ctx->attack_client].parental_bond_flag == 0) {
+            ctx->battlemon[ctx->defence_client].condition &= ~STATUS_FREEZE_COUNT;
             ctx->battlerIdTemp = ctx->defence_client;
             LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_THAW_OUT);
             ctx->next_server_seq_no = ctx->server_seq_no;
