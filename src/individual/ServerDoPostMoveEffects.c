@@ -1785,6 +1785,7 @@ int LONG_CALL Activate_KeeMarangaBerry_RedCard_EjectButton(void *bsys, struct Ba
                     || ((MoldBreakerAbilityCheck(ctx, ctx->attack_client, client_no, ABILITY_CONTRARY))
                         && (ctx->battlemon[client_no].states[STAT_DEFENSE] > 0)))) {
                 ctx->state_client = client_no;
+                ctx->item_work = ctx->battlemon[client_no].item;
 
                 LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_HANDLE_RAISE_DEFENSE_ON_HIT);
                 ctx->next_server_seq_no = ctx->server_seq_no;
@@ -1802,6 +1803,7 @@ int LONG_CALL Activate_KeeMarangaBerry_RedCard_EjectButton(void *bsys, struct Ba
                     || ((MoldBreakerAbilityCheck(ctx, ctx->attack_client, client_no, ABILITY_CONTRARY))
                         && (ctx->battlemon[client_no].states[STAT_SPECIAL_DEFENSE] > 0)))) {
                 ctx->state_client = client_no;
+                ctx->item_work = ctx->battlemon[client_no].item;
 
                 LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_HANDLE_RAISE_SPECIAL_DEFENSE_ON_HIT);
                 ctx->next_server_seq_no = ctx->server_seq_no;

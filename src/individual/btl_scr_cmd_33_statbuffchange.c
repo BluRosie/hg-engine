@@ -104,6 +104,11 @@ BOOL __attribute__((section(".init"))) btl_scr_cmd_33_statbuffchange(void *bw, s
         // debug_printf("1 step up\n");
     }
 
+    if (sp->addeffect_type == SIDE_EFFECT_TYPE_HELD_ITEM && IS_ITEM_BERRY(sp->item_work)
+        && GetBattlerAbility(sp, sp->state_client) == ABILITY_RIPEN) {
+        statchange *= 2;
+    }
+
     if (StatStageAbilityCheck(sp, sp->state_client, ABILITY_SIMPLE)) {
         statchange *= 2;
     }
