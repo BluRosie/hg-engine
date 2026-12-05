@@ -4,9 +4,9 @@
 .data
 
 _Start:
-    AbilityPopup BATTLER_CATEGORY_DEFENDER
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_DEFENDER
     // {0} endured the hit!
     PrintMessage 445, TAG_NICKNAME, BATTLER_CATEGORY_DEFENDER
-    Wait 
+    Wait
     WaitButtonABTime 30
     End

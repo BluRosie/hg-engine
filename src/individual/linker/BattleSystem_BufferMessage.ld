@@ -2,7 +2,7 @@
 OUTPUT_ARCH(arm)
 MEMORY {
 
-        rom     : ORIGIN = 0x023C0400, LENGTH = 0xC00   /* Needs to co-exist with btl_scr_cmd_116_abilitypopup */
+        rom     : ORIGIN = 0x023C0400, LENGTH = 0xC00   /* Needs to co-exist with btl_scr_cmd_116_popup */
         ewram   : ORIGIN = 0x023C0400, LENGTH = 0xC00
 }
 

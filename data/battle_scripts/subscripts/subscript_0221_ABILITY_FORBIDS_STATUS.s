@@ -4,7 +4,7 @@
 .data
 
 _000:
-    AbilityPopup BATTLER_CATEGORY_MSG_TEMP
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_MSG_TEMP
 
     CompareVarToValue OPCODE_EQU, BSCRIPT_VAR_MESSAGE, 0, _sleep
     CompareVarToValue OPCODE_EQU, BSCRIPT_VAR_MESSAGE, 1, _poison
@@ -64,6 +64,6 @@ _updateHealthbar:
     SetHealthbarStatus BATTLER_CATEGORY_MSG_TEMP, BATTLE_ANIMATION_NONE
 
 _end:
-    Wait 
+    Wait
     WaitButtonABTime 30
-    End 
+    End

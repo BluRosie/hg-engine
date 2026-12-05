@@ -1139,4 +1139,7 @@ enum ForceExecutionOrder {
 #define HELD_ITEM_USE_COPY_STAT_CHANGES    (1 << 4) // Mirror Herb
 #define HELD_ITEM_USE_PINCH_BERRY          (1 << 5) // pinch
 
+#define POPUP_TYPE_ABILITY 0
+#define POPUP_TYPE_ITEM    1
+
 #endif // GUARD_BATTLE_CONSTANTS

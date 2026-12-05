@@ -1306,12 +1306,13 @@ struct BattleSystem {
 struct ABILITY_POPUP_WORK {
     struct BattleSystem *bsys;
     CATS_ACT_PTR icon;
-    u16 ability;
+    u16 abilityOrItem;
     u8 battler;
     u8 side;
     u8 frames;
     u8 step;
-    u8 iconResourcesLoaded;
+    u8 iconResourcesLoaded : 1;
+    u8 popupType : 7;
 };
 
 // Ability Checks - values for flag for CheckSideAbility
