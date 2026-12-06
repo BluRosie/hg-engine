@@ -136,7 +136,7 @@ BOOL BattleController_CheckTerrainBlock(struct BattleSystem *bsys UNUSED, struct
 int BattlerController_CheckSubstituteBlockingStatDropsOrDecorate(struct BattleSystem *bsys, struct BattleStruct *ctx, int defender);
 BOOL BattlerController_CheckMist(struct BattleSystem *bsys, struct BattleStruct *ctx, int defender);
 BOOL BattleController_CheckAbilityFailures4_StatBasedFailures(struct BattleSystem *bsys UNUSED, struct BattleStruct *ctx, int defender);
-BOOL BattleController_CheckAbilityFailures4_StatusBasedFailures(struct BattleSystem *bsys UNUSED, struct BattleStruct *ctx, int defender);
+BOOL BattleController_CheckAbilityFailures4_StatusBasedFailures(struct BattleSystem *bsys, struct BattleStruct *ctx, int defender);
 BOOL BattleController_CheckAbilityFailures4_OtherAromaVeilSturdy(struct BattleSystem *bsys UNUSED, struct BattleStruct *ctx);
 BOOL BattleController_CheckMoveAccuracy(struct BattleSystem *bsys, struct BattleStruct *ctx, int defender);
 BOOL BattleController_CheckSubstituteBlockingOtherEffects(struct BattleSystem *bsys, struct BattleStruct *ctx);
@@ -2322,7 +2322,7 @@ BOOL BattleController_CheckChargeMoves(struct BattleSystem *bsys, struct BattleS
     int moveEffect = ctx->moveTbl[ctx->current_move_index].effect;
     BOOL needToRunScript = FALSE;
     BOOL continueMoveExecution = FALSE;
-    u32 weatherConsideringMegaSol = GetWeather(bsys, ctx, ctx->attack_client);
+    u32 weather = GetBattlerWeather(bsys, ctx, ctx->attack_client);
 
     if (!(ctx->battlemon[ctx->attack_client].condition2 & STATUS2_LOCKED_INTO_MOVE)) {
         switch (moveEffect) {
@@ -2343,7 +2343,7 @@ BOOL BattleController_CheckChargeMoves(struct BattleSystem *bsys, struct BattleS
             needToRunScript = TRUE;
             break;
         case MOVE_EFFECT_CHARGE_TURN_SUN_SKIPS:
-            if (weatherConsideringMegaSol & FIELD_CONDITION_SUN_ALL) {
+            if (weather & FIELD_CONDITION_SUN_ALL) {
                 needToRunScript = FALSE;
                 continueMoveExecution = TRUE;
             } else {
@@ -2376,7 +2376,7 @@ BOOL BattleController_CheckChargeMoves(struct BattleSystem *bsys, struct BattleS
             needToRunScript = TRUE;
             break;
         case MOVE_EFFECT_CHARGE_TURN_SP_ATK_UP_RAIN_SKIPS:
-            if (weatherConsideringMegaSol & FIELD_CONDITION_RAIN_ALL) {
+            if (weather & FIELD_CONDITION_RAIN_ALL) {
                 needToRunScript = FALSE;
                 continueMoveExecution = TRUE;
             } else {
@@ -2421,7 +2421,7 @@ BOOL BattleController_CheckPowerHerb(struct BattleSystem *bsys UNUSED, struct Ba
 {
     int moveEffect = ctx->moveTbl[ctx->current_move_index].effect;
     BOOL needToRunScript = FALSE;
-    u32 weatherConsideringMegaSol = GetWeather(bsys, ctx, ctx->attack_client);
+    u32 weather = GetBattlerWeather(bsys, ctx, ctx->attack_client);
 
     // debug_printf("locked into move: %d\n", (ctx->battlemon[ctx->attack_client].condition2 & STATUS2_LOCKED_INTO_MOVE));
     // debug_printf("hold effect: %d\n", HeldItemHoldEffectGet(ctx, ctx->attack_client));
@@ -2432,7 +2432,7 @@ BOOL BattleController_CheckPowerHerb(struct BattleSystem *bsys UNUSED, struct Ba
         if ((ctx->battlemon[ctx->attack_client].condition2 & STATUS2_LOCKED_INTO_MOVE) && HeldItemHoldEffectGet(ctx, ctx->attack_client) == HOLD_EFFECT_CHARGE_SKIP) {
             needToRunScript = TRUE;
 
-            if (weatherConsideringMegaSol & FIELD_CONDITION_SUN_ALL) {
+            if (weather & FIELD_CONDITION_SUN_ALL) {
                 needToRunScript = FALSE;
             }
         }
@@ -2441,7 +2441,7 @@ BOOL BattleController_CheckPowerHerb(struct BattleSystem *bsys UNUSED, struct Ba
         if ((ctx->battlemon[ctx->attack_client].condition2 & STATUS2_LOCKED_INTO_MOVE) && HeldItemHoldEffectGet(ctx, ctx->attack_client) == HOLD_EFFECT_CHARGE_SKIP) {
             needToRunScript = TRUE;
 
-            if (weatherConsideringMegaSol & FIELD_CONDITION_RAIN_ALL) {
+            if (weather & FIELD_CONDITION_RAIN_ALL) {
                 needToRunScript = FALSE;
             }
         }
@@ -3236,6 +3236,7 @@ int BattlerController_CheckSubstituteBlockingStatDropsOrDecorate(struct BattleSy
 {
     int moveEffect = ctx->moveTbl[ctx->current_move_index].effect;
     if (GetBattlerAbility(ctx, ctx->attack_client) != ABILITY_INFILTRATOR
+        && GetBattlerAbility(ctx, ctx->attack_client) != ABILITY_STALWART
         && ctx->battlemon[defender].condition2 & STATUS2_SUBSTITUTE
         && !IsMoveSoundBased(ctx->current_move_index)) {
         if (ctx->attack_client != defender) {
@@ -3645,13 +3646,14 @@ int BattleController_CheckAbilityFailures4_StatBasedFailures(struct BattleSystem
 }
 
 // TODO: Implement new mechanics
-BOOL BattleController_CheckAbilityFailures4_StatusBasedFailures(struct BattleSystem *bsys UNUSED, struct BattleStruct *ctx, int defender)
+BOOL BattleController_CheckAbilityFailures4_StatusBasedFailures(struct BattleSystem *bsys, struct BattleStruct *ctx, int defender)
 {
     int moveEffect = ctx->moveTbl[ctx->current_move_index].effect;
     int attacker = ctx->attack_client;
     BOOL doChecking = FALSE;
     BOOL doesNotAffect = FALSE;
     BOOL ShieldsDownCanActivate = (MoldBreakerAbilityCheck(ctx, attacker, defender, ABILITY_SHIELDS_DOWN) || (ctx->battlemon[defender].species == SPECIES_MINIOR && ctx->battlemon[defender].form_no == 1));
+    BOOL hasLeafGuard = MoldBreakerAbilityCheck(ctx, attacker, defender, ABILITY_LEAF_GUARD) && (GetBattlerWeather(bsys, ctx, defender) & FIELD_CONDITION_SUN_ALL);
 
     BOOL hasFlowerVeil = HasType(ctx, defender, TYPE_GRASS) && (MoldBreakerAbilityCheck(ctx, attacker, defender, ABILITY_FLOWER_VEIL) || MoldBreakerAbilityCheck(ctx, attacker, BATTLER_ALLY(defender), ABILITY_FLOWER_VEIL));
     BOOL hasPastelVeil = MoldBreakerAbilityCheck(ctx, attacker, defender, ABILITY_PASTEL_VEIL);
@@ -3704,7 +3706,7 @@ BOOL BattleController_CheckAbilityFailures4_StatusBasedFailures(struct BattleSys
     }
 
     // Rest : No Stomping Tantrum doubling
-    if (ShieldsDownCanActivate || MoldBreakerAbilityCheck(ctx, attacker, defender, ABILITY_LEAF_GUARD)) {
+    if (ShieldsDownCanActivate || hasLeafGuard) {
         if (moveEffect == MOVE_EFFECT_RECOVER_HEALTH_AND_SLEEP) {
             BattleController_ResetGeneralMoveFailureFlags(ctx, ctx->attack_client, FALSE);
             ctx->moveStatusFlagForSpreadMoves[defender] = MOVE_STATUS_FAILED;
@@ -3731,7 +3733,7 @@ BOOL BattleController_CheckAbilityFailures4_StatusBasedFailures(struct BattleSys
     }
 
     if (MoldBreakerAbilityCheck(ctx, attacker, defender, ABILITY_COMATOSE)
-        || MoldBreakerAbilityCheck(ctx, attacker, defender, ABILITY_LEAF_GUARD)
+        || hasLeafGuard
         || ShieldsDownCanActivate) {
         doChecking = TRUE;
     }
@@ -3917,7 +3919,7 @@ BOOL BattleController_CheckSubstituteBlockingOtherEffects(struct BattleSystem *b
             case MOVE_EFFECT_TRANSFER_STATUS:
             case MOVE_EFFECT_SET_ABILITY_TO_SIMPLE:
             case MOVE_EFFECT_HEAL_TARGET:
-                if (GetBattlerAbility(ctx, ctx->attack_client) != ABILITY_INFILTRATOR) {
+                if (GetBattlerAbility(ctx, ctx->attack_client) != ABILITY_INFILTRATOR && GetBattlerAbility(ctx, ctx->attack_client) != ABILITY_STALWART) {
                     BattleController_ResetGeneralMoveFailureFlags(ctx, ctx->attack_client, TRUE);
                     LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_BUT_IT_FAILED_SPREAD);
                     ctx->next_server_seq_no = CONTROLLER_COMMAND_25;
@@ -4782,11 +4784,11 @@ BOOL BattleController_CheckMoveFailures3(struct BattleSystem *bsys UNUSED, struc
         // Leech Seed when target already has Leech Seed
         || (moveEffect == MOVE_EFFECT_STATUS_LEECH_SEED && ctx->battlemon[defender].effect_of_moves & MOVE_EFFECT_FLAG_LEECH_SEED)
         // Status move into target that already has another major status condition (but not the same one)
-        || ((moveEffect == MOVE_EFFECT_STATUS_SLEEP || moveEffect == MOVE_EFFECT_STATUS_SLEEP_NEXT_TURN || moveEffect == MOVE_EFFECT_STATUS_PARALYZE || moveEffect == MOVE_EFFECT_STATUS_POISON || moveEffect == MOVE_EFFECT_STATUS_BADLY_POISON || moveEffect == MOVE_EFFECT_STATUS_BURN) && ctx->battlemon[defender].condition)
+        || ((moveEffect == MOVE_EFFECT_STATUS_SLEEP || moveEffect == MOVE_EFFECT_STATUS_SLEEP_NEXT_TURN || moveEffect == MOVE_EFFECT_STATUS_PARALYZE || moveEffect == MOVE_EFFECT_STATUS_POISON || moveEffect == MOVE_EFFECT_STATUS_BADLY_POISON || moveEffect == MOVE_EFFECT_STATUS_BURN) && (ctx->battlemon[defender].condition & STATUS_ALL))
         // Torment when target already has Torment
-        || (moveEffect == MOVE_EFFECT_TORMENT && ctx->battlemon[defender].effect_of_moves & MOVE_EFFECT_FLAG_EMBARGO)
+        || (moveEffect == MOVE_EFFECT_TORMENT && ctx->battlemon[defender].condition2 & STATUS2_TORMENT)
         // Yawn into target with status condition / already has Yawn
-        || (moveEffect == MOVE_EFFECT_STATUS_SLEEP_NEXT_TURN && (ctx->battlemon[defender].effect_of_moves & MOVE_EFFECT_FLAG_YAWN || ctx->battlemon[defender].condition))
+        || (moveEffect == MOVE_EFFECT_STATUS_SLEEP_NEXT_TURN && (ctx->battlemon[defender].effect_of_moves & MOVE_EFFECT_FLAG_YAWN || (ctx->battlemon[defender].condition & STATUS_ALL)))
         // Worry Seed when target has Insomnia / Truant
         || (moveEffect == MOVE_EFFECT_SET_ABILITY_TO_INSOMNIA && (GetBattlerAbility(ctx, ctx->defence_client) == ABILITY_INSOMNIA || GetBattlerAbility(ctx, ctx->defence_client) == ABILITY_TRUANT))
         // Coaching in singles or when there is no ally target available in doubles

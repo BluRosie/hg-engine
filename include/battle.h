@@ -800,6 +800,7 @@ typedef struct MoveConditionsFlags {
 
     OctolockFlags octolockFlags;
     SyrupBombFlags syrupBombFlags;
+    u16 swappedSpeed;
 } MoveConditionsFlags;
 
 typedef struct MovePerformanceContext {
@@ -950,7 +951,7 @@ struct BattleStruct {
     /*0x150*/ int total_turn;
     /*0x154*/ int total_hinshi[CLIENT_MAX];
     /*0x164*/ int total_damage[CLIENT_MAX];
-    /*0x174*/ int me_first_total_turns;
+    /*0x174*/ int unused_174; // me_first_total_turns
     /*0x178*/ struct tcb_skill_intp_work *tciw;
     /*0x17C*/ void *work;
     /*0x180*/ u32 field_condition; // fieldCondition
@@ -2455,6 +2456,9 @@ BOOL LONG_CALL ShouldDelayTurnEffectivenessChecking(struct BattleStruct *sp, u32
 BOOL LONG_CALL ShouldUseNormalTypeEffCalc(struct BattleStruct *sp, int attack_client UNUSED, int defence_client, int pos);
 
 u32 LONG_CALL GetWeather(struct BattleSystem *bsys, struct BattleStruct *ctx, int attacker);
+u32 LONG_CALL GetBattlerWeather(struct BattleSystem *bsys, struct BattleStruct *ctx, int battler);
+
+u32 LONG_CALL GetBattlerSpeedStat(struct BattleStruct *ctx, int battler);
 
 BOOL LONG_CALL CalcAccuracy(void *bw, struct BattleStruct *sp, int attacker, int defender, int move_no);
 

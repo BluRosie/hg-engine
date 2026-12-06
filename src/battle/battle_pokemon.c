@@ -287,9 +287,11 @@ void ClientPokemonEncount(void *bw, struct CLIENT_PARAM *cp)
     struct Party *party = BattleWorkPokePartyGet(bw, side);
     u32 count = party->count;
 
-    gIllusionStruct.isSideInIllusion &= ~No2Bit(SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client));
-    gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client)] = CLIENT_MAX;
-    gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client)] = 6;
+    if (gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, side)] == side) {
+        gIllusionStruct.isSideInIllusion &= ~No2Bit(SanitizeClientForTeamAccess(bw, side));
+        gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, side)] = CLIENT_MAX;
+        gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, side)] = 6;
+    }
 
     if (
         // mon's ability is illusion
@@ -340,9 +342,11 @@ void ClientPokemonEncountAppear(void *bw, struct CLIENT_PARAM *cp)
     struct Party *party = BattleWorkPokePartyGet(bw, side);
     u32 count = party->count;
 
-    gIllusionStruct.isSideInIllusion &= ~No2Bit(SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client));
-    gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client)] = CLIENT_MAX;
-    gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client)] = 6;
+    if (gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, side)] == side) {
+        gIllusionStruct.isSideInIllusion &= ~No2Bit(SanitizeClientForTeamAccess(bw, side));
+        gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, side)] = CLIENT_MAX;
+        gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, side)] = 6;
+    }
 
     if (
         // mon's ability is illusion
@@ -393,9 +397,11 @@ void ClientPokemonAppear(void *bw, struct CLIENT_PARAM *cp)
     struct Party *party = BattleWorkPokePartyGet(bw, side);
     u32 count = party->count;
 
-    gIllusionStruct.isSideInIllusion &= ~No2Bit(SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client));
-    gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client)] = CLIENT_MAX;
-    gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(gBattleSystem, gBattleSystem->sp->defence_client)] = 6;
+    if (gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, side)] == side) {
+        gIllusionStruct.isSideInIllusion &= ~No2Bit(SanitizeClientForTeamAccess(bw, side));
+        gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, side)] = CLIENT_MAX;
+        gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, side)] = 6;
+    }
 
     if (
         // mon's ability is illusion
@@ -992,6 +998,7 @@ void LONG_CALL BattleFormChange(int client, int form_no, void *bw, struct Battle
     sp->battlemon[client].attack = GetMonData(pp2, MON_DATA_ATTACK, NULL);
     sp->battlemon[client].defense = GetMonData(pp2, MON_DATA_DEFENSE, NULL);
     sp->battlemon[client].speed = GetMonData(pp2, MON_DATA_SPEED, NULL);
+    sp->moveConditionsFlags[client].swappedSpeed = 0;
     sp->battlemon[client].spatk = GetMonData(pp2, MON_DATA_SPECIAL_ATTACK, NULL);
     sp->battlemon[client].spdef = GetMonData(pp2, MON_DATA_SPECIAL_DEFENSE, NULL);
 
@@ -1222,6 +1229,7 @@ void LONG_CALL ClearBattleMonFlags(struct BattleStruct *sp, int client)
     sp->binding_turns[client] = 0;
     sp->moveConditionsFlags[client].octolockFlags.isActive = 0;
     sp->moveConditionsFlags[client].syrupBombFlags.turns = 0;
+    sp->moveConditionsFlags[client].swappedSpeed = 0;
     sp->protectSuccessTurns[client] = 0;
     sp->paradoxBoostedStat[client] = 0;
     sp->boosterEnergyActivated[client] = FALSE;
@@ -1367,13 +1375,22 @@ BOOL LONG_CALL IsMoveSoundBased(u32 move)
     return IsElementInArray(SoundBasedMoveList, (u16 *)(&move), NELEMS(SoundBasedMoveList), sizeof(SoundBasedMoveList[0]));
 }
 
-struct PartyPokemon *TargetSelectGrabIllusionPartyPokemon(void *bw, u32 client, u32 pos)
+struct PartyPokemon *TargetSelectGrabIllusionPartyPokemon(struct BattleSystem *bw, void *msgLoader, String *strGenderMarker, u32 client, u32 pos)
 {
     struct PartyPokemon *pp;
 
-    if (gIllusionStruct.isSideInIllusion & No2Bit(SanitizeClientForTeamAccess(bw, client))
-        && gIllusionStruct.illusionClient[SanitizeClientForTeamAccess(bw, client)] == client) {
-        pp = BattleWorkPokemonParamGet(bw, client, BattleWorkPokePartyGet(bw, client)->count - 1);
+    if (IS_CLIENT_IN_ILLUSION_NO_ABILITY(bw, client)) {
+        u32 strno, gender;
+        pp = BattleWorkPokemonParamGet(bw, client, Party_GetIllusionImitatedIndex(BattleWorkPokePartyGet(bw, client), pos));
+        gender = GetMonData(pp, MON_DATA_GENDER, NULL);
+        if (gender == POKEMON_GENDER_MALE) {
+            strno = BATTLE_MSG_TARGET_BOX_MALE;
+        } else if (gender == POKEMON_GENDER_FEMALE) {
+            strno = BATTLE_MSG_TARGET_BOX_FEMALE;
+        } else {
+            strno = BATTLE_MSG_TARGET_BOX_GENDERLESS;
+        }
+        ReadMsgDataIntoString(msgLoader, strno, strGenderMarker);
     } else {
         pp = BattleWorkPokemonParamGet(bw, client, pos);
     }

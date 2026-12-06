@@ -151,7 +151,7 @@ static void LONG_CALL TestBattle_OverridePokemon(struct PartyPokemon *mon, u16 s
 {
     int i;
 
-    PokeParaSet(mon, species, level, 31, FALSE, 0, 0, 0);
+    CreateMon(mon, species, level, 31, FALSE, 0, 0, 0);
     SetMonData(mon, MON_DATA_FORM, &form);
     SetMonData(mon, MON_DATA_ABILITY, &ability);
     SetMonData(mon, MON_DATA_HELD_ITEM, &item);
@@ -283,7 +283,7 @@ void LONG_CALL TestBattle_OverrideParties(struct BATTLE_PARAM *bp)
                 if (mon == NULL) {
                     // Slot doesn't exist, add a dummy that we'll override later
                     struct PartyPokemon tempMon;
-                    PokeParaSet(&tempMon, SPECIES_BULBASAUR, 5, 0, FALSE, 0, 0, 0);
+                    CreateMon(&tempMon, SPECIES_BULBASAUR, 5, 0, FALSE, 0, 0, 0);
                     PokeParty_Add(bp->poke_party[1], &tempMon);
                 }
             }
