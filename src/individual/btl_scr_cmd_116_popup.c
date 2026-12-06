@@ -231,7 +231,9 @@ BOOL btl_scr_cmd_116_popup(void *bw, struct BattleStruct *sp)
 
             sp->skill_seq_no -= NUM_OF_ARGUMENTS; // reset position to current command so script does not continue
 
-            if (abilityOrItem == -1) {
+            if (sp->oneSelfFlag[battler].status_flag & SELF_TURN_FLAG_PLUCK_BERRY) {
+                abilityOrItem = sp->item_work;
+            } else if (abilityOrItem == -1) {
                 abilityOrItem = popupType == POPUP_TYPE_ABILITY ? sp->battlemon[battler].ability : sp->battlemon[battler].item;
             }
 
