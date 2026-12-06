@@ -1349,25 +1349,12 @@ int LONG_CALL Activate_ThroatSpray_BlunderPolicy(void *bsys, struct BattleStruct
 {
     if (ctx->attack_client != BATTLER_NONE && ctx->battlemon[ctx->attack_client].hp) {
         int itemHeldEffect = HeldItemHoldEffectGet(ctx, ctx->attack_client);
-        int boost = HeldItemAtkGet(ctx, ctx->attack_client, ATK_CHECK_NORMAL);
         switch (itemHeldEffect) {
-        case HOLD_EFFECT_PP_RESTORE: // leppa berry //TODO refactor leppa into separate function
-        {
-            int index;
-            for (index = 0; index < CLIENT_MAX; index++) {
-                if (ctx->battlemon[ctx->attack_client].move[index] && !ctx->battlemon[ctx->attack_client].pp[index]) {
-                    break;
-                }
-            }
-            if (index != CLIENT_MAX) {
-                BattleMon_AddVar(&ctx->battlemon[ctx->attack_client], MON_DATA_MOVE1PP + index, boost);
-                CopyBattleMonToPartyMon(bsys, ctx, ctx->attack_client);
-                ctx->waza_work = ctx->battlemon[ctx->attack_client].move[index];
-                LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_HELD_ITEM_PP_RESTORE);
+        case HOLD_EFFECT_PP_RESTORE: // leppa berry
+            if (TryUseHeldItem(bsys, ctx, ctx->attack_client, HELD_ITEM_USE_CHANGE_PP) == TRUE) {
                 return TRUE;
             }
             break;
-        }
         case HOLD_EFFECT_BOOST_SPATK_ON_SOUND_MOVE: // throat spray
         {
             if (IsMoveSoundBased(ctx->current_move_index)) {

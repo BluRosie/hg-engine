@@ -4934,7 +4934,7 @@ BOOL btl_scr_cmd_114_stuffCheeks(void *bsys, struct BattleStruct *ctx)
             }
         }
         if (index != CLIENT_MAX) {
-            BattleMon_AddVar(&ctx->battlemon[ctx->attack_client], MON_DATA_MOVE1PP + index, boost);
+            BattleMon_AddVar(&ctx->battlemon[ctx->attack_client], BMON_DATA_CUR_PP_1 + index, boost);
             CopyBattleMonToPartyMon(bsys, ctx, ctx->attack_client);
             ctx->waza_work = ctx->battlemon[ctx->attack_client].move[index];
             script = BATTLE_SUBSCRIPT_HELD_ITEM_PP_RESTORE;

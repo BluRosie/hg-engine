@@ -230,7 +230,7 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
                 }
             }
             if (index != CLIENT_MAX) {
-                BattleMon_AddVar(&ctx->battlemon[battlerId], MON_DATA_MOVE1PP + index, boost);
+                BattleMon_AddVar(&ctx->battlemon[battlerId], BMON_DATA_CUR_PP_1 + index, boost);
                 CopyBattleMonToPartyMon(bw, ctx, battlerId);
                 ctx->waza_work = ctx->battlemon[battlerId].move[index];
                 script = BATTLE_SUBSCRIPT_HELD_ITEM_PP_RESTORE;
