@@ -92,7 +92,7 @@ BEGIN_TEST
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Feraligatr used Bubble Beam!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE_DOES_NOT_CONTAIN, .expectationValue.message = "Maranga Berry" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Feraligatr used Brine!" },
-        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Blissey's Sp. Def rose sharply!" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Blissey's Sp. Def rose!" },
     }
 }
 END_TEST

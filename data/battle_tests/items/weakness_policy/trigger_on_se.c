@@ -96,6 +96,7 @@ const struct TestBattleScenario BattleTests[] = {
             } },
         .expectations = {
             { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "It's super effective!" },
+            { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Shuckle's Weakness Policy" },
             // TODO: combined stat message
             { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Shuckle's Attack rose sharply!" },
             { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Shuckle's Sp. Atk rose sharply!" },
