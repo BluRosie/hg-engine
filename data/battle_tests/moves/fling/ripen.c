@@ -95,7 +95,7 @@ const struct TestBattleScenario BattleTests[] = {
             } },
         .expectations = {
             { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Shuckle's Ripen" },
-            { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The Salac Berry sharply boosted the opposing Shuckle's Speed!" },
+            { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Shuckle's Speed rose!" },
         },
     },
 #ifndef GET_TEST_CASE_ONLY

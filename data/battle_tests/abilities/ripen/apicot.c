@@ -92,7 +92,7 @@ BEGIN_TEST
     .expectations = {
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Wobbuffet used Dragon Rage!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Wobbuffet's Ripen" },
-        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The Apicot Berry sharply boosted Wobbuffet's Sp. Def!" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Wobbuffet's Sp. Def rose sharply!" },
     }
 }
 END_TEST

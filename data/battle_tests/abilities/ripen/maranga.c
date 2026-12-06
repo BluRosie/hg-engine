@@ -92,7 +92,7 @@ BEGIN_TEST
     .expectations = {
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Wobbuffet used Swift!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Wobbuffet's Ripen" },
-        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The Maranga Berry sharply boosted Wobbuffet's Sp. Def!" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Wobbuffet's Sp. Def rose sharply!" },
     }
 }
 END_TEST

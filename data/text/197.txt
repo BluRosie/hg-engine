@@ -754,12 +754,12 @@ The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 13, 1, 0} rose!
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nrose sharply!
 The wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nrose sharply!
 The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nrose sharply!
-The {STRVAR_1 8, 1, 0} boosted\n{STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} boosted\nthe wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} boosted\nthe opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} sharply boosted\n{STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} sharply boosted\nthe wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} sharply boosted\nthe opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
+(Unused)
+(Unused)
+(Unused)
+(Unused)
+(Unused)
+(Unused)
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nfell!
 The wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nfell!
 The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nfell!
@@ -1520,9 +1520,9 @@ The opposing {STRVAR_1 1, 0, 0} was caught\nin a sticky web!
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nseverely fell!
 The wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nseverely fell!
 The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nseverely fell!
-The {STRVAR_1 8, 1, 0} drastically boosted\n{STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} drastically boosted\nthe wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} drastically boosted\nthe opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
+(Unused)
+(Unused)
+(Unused)
 Your team is no longer\nprotected by mist!
 The opposing team is no longer\nprotected by mist!
 The {STRVAR_1 8, 1, 0} weakened\nthe damage to {STRVAR_1 1, 0, 0}!
