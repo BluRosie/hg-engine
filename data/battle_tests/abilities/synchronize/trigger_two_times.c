@@ -37,7 +37,7 @@ const struct TestBattleScenario BattleTests[] = {
             { .species = SPECIES_NONE },
             { .species = SPECIES_NONE }
         },
-        .enemyParty = { 
+        .enemyParty = {
                         {
                             .species = SPECIES_ESPEON,
                             .level = 50,
@@ -104,6 +104,7 @@ const struct TestBattleScenario BattleTests[] = {
             { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Espeon is paralyzed, so it may be unable to move!" },
             { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Espeon's Synchronize" },
             { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Mew is paralyzed, so it may be unable to move!" },
+            { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Mew's Lum Berry" },
             { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Mew's Lum Berry cured its paralysis!" },
             { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Espeon's Lum Berry cured its paralysis!" },
             { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Mew's Poison Touch" },

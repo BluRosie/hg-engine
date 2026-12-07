@@ -876,9 +876,9 @@ There is no room left in the PC!\r
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0}\ncured its paralysis!
 The wild {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its paralysis!
 The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its paralysis!
-{STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0}\ncured its poison!
-The wild {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its poison!
-The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its poison!
+{STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0}\ncured its poisoning!
+The wild {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its poisoning!
+The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its poisoning!
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0}\nhealed its burn!
 The wild {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} healed its burn!
 The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} healed its burn!
@@ -1525,9 +1525,9 @@ The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nseverely fell!
 (Unused)
 Your team is no longer\nprotected by mist!
 The opposing team is no longer\nprotected by mist!
-The {STRVAR_1 8, 1, 0} weakened\nthe damage to {STRVAR_1 1, 0, 0}!
+{STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0} lessened\nthe damage it took!
 The {STRVAR_1 8, 1, 0} weakened\nthe damage to the wild {STRVAR_1 1, 0, 0}!
-The {STRVAR_1 8, 1, 0} weakened\nthe damage to the opposing {STRVAR_1 1, 0, 0}!
+The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0} lessened\nthe damage it took!
 {STRVAR_1 8, 0, 0} cannot\nbe confused!
 The wild {STRVAR_1 8, 0, 0} cannot\nbe confused!
 The opposing {STRVAR_1 8, 0, 0} cannot\nbe confused!

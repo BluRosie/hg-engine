@@ -115,7 +115,7 @@ BEGIN_TEST
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Maractus was badly poisoned!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Maractus was hurt by its poisoning!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Magic Room wore off, and held items' effects returned to normal!" },
-        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Maractus's Pecha Berry cured its poison!" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Maractus's Pecha Berry cured its poisoning!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Snom's Leftovers" },
     }
 }

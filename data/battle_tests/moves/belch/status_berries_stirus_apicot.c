@@ -111,6 +111,7 @@ BEGIN_TEST
         },
     },
     .expectations = {
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Ekans's Aspear Berry" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Ekans's Aspear Berry defrosted it!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Gulpin's Lum Berry healed its burn!" },
         { .expectationType = EXPECTATION_TYPE_HP_BAR, .battlerIDOrPartySlot = BATTLER_ENEMY_SECOND, .expectationValue.hpTaken = { 54, 54, 55, 55, 57, 57, 58, 58, 58, 60, 60, 61, 61, 63, 63, 64 } },

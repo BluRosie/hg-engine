@@ -142,7 +142,8 @@ BEGIN_TEST {
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Snom's Lum Berry healed its burn!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE_CONTAINS, .expectationValue.message = "sent out Blissey!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE_CONTAINS, .expectationValue.message = "Corviknite" },
-        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Haxorus's Pecha Berry cured its poison!" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Haxorus's Pecha Berry" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Haxorus's Pecha Berry cured its poisoning!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE_CONTAINS, .expectationValue.message = "Chansey" },
     },
 } END_TEST
