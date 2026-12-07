@@ -3,10 +3,10 @@
 
 #include "types.h"
 
-#include "pokemon.h"
+#include "struct_decls.h"
 
 /**
- *  @brief load egg moves to dest and return amount of egg moves. reads from data/generated/EggLearnsets.c
+ *  @brief load egg moves from ARC_EGG_MOVES to dest and return the number of egg moves.
  *
  *  @param pokemon PartyPokemon to grab egg moves for
  *  @param dest destination for the array of egg moves

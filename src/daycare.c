@@ -1,26 +1,11 @@
-#include "config.h"
-#include "debug.h"
 #include "types.h"
 
 #include "daycare.h"
 
-#include "constants/ability.h"
 #include "constants/file.h"
-#include "constants/game.h"
 #include "constants/generated/learnsets.h"
-#include "constants/hold_item_effects.h"
-#include "constants/item.h"
-#include "constants/moves.h"
-#include "constants/species.h"
-#include "constants/weather_numbers.h"
 
-#include "bag.h"
-#include "battle.h"
-#include "message.h"
 #include "pokemon.h"
-#include "rtc.h"
-#include "save.h"
-#include "script.h"
 
 u8 LONG_CALL LoadEggMoves(struct PartyPokemon *pokemon, u16 *dest)
 {

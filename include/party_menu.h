@@ -454,7 +454,7 @@ void LONG_CALL PartyMonContextMenuAction_QuitToBag(struct PartyMenu *partyMenu, 
 /**
  *  @brief check if a rotom catalog can be used on a PartyPokemon
  *
- *  @param pp PartyPokemon to check reveal glass against
+ *  @param pp PartyPokemon to check the Rotom Catalog against
  *  @return TRUE if rotom catalog can be used, FALSE otherwise
  */
 BOOL LONG_CALL CanUseRotomCatalog(struct PartyPokemon *pp);
@@ -462,7 +462,7 @@ BOOL LONG_CALL CanUseRotomCatalog(struct PartyPokemon *pp);
 /**
  *  @brief check if the Gracidea can be used on a PartyPokemon
  *
- *  @param pp PartyPokemon to check the nectar against
+ *  @param mon PartyPokemon to check the Gracidea against
  *  @return TRUE if Gracidea can be used; FALSE otherwise
  */
 BOOL LONG_CALL Mon_CanUseGracidea(struct PartyPokemon *mon);

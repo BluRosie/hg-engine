@@ -1,28 +1,9 @@
 #include "config.h"
-#include "debug.h"
 #include "types.h"
 
 #include "trainer_data.h"
 
-#include "constants/ability.h"
-#include "constants/file.h"
-#include "constants/game.h"
-#include "constants/generated/learnsets.h"
-#include "constants/hold_item_effects.h"
-#include "constants/item.h"
-#include "constants/moves.h"
-#include "constants/sndseq.h"
-#include "constants/species.h"
-#include "constants/weather_numbers.h"
-
-#include "bag.h"
-#include "battle.h"
-#include "overlay.h"
-#include "pokemon.h"
-#include "rtc.h"
-#include "save.h"
-#include "script.h"
-#include "sound.h"
+#include "constants/trainerclass.h"
 
 #ifdef EXPAND_TRAINER_GENDER_TABLE
 const u8 sTrainerGenders[] = {

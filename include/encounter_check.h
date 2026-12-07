@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-#include "pokemon.h"
+#include "struct_decls.h"
 
 /**
  *  @brief add a PartyPokemon to wild battler team
@@ -20,7 +20,7 @@
 u32 LONG_CALL FieldSystem_GenerateRegularEncounter(struct PartyPokemon *pp, u32 rodType, void *encInfo, void *encArea, u32 encounterType, u32 battler, void *bw);
 
 /**
- *  @brief add a PartyPokemon to wild battler team for swarms potentially
+ *  @brief add a PartyPokemon to wild battler team for Safari Zone
  *
  *  @param fsys field system structure
  *  @param pp uninitialized PartyPokemon to init and add to enemy team
