@@ -1130,10 +1130,10 @@ struct BattleStruct {
     SwitchInFlags switchInFlags[CLIENT_MAX];
     AbilityProcessingFlags abilityProcessingFlags[CLIENT_MAX];
     int field_condition2; // gen5+ field conditions
-    u32 magicRoomCounter:4;
-    u32 mudSportCounter:4;
-    u32 waterSportCounter:4;
-    u32 unusedFieldCounters:20;
+    u32 magicRoomCounter : 4;
+    u32 mudSportCounter : 4;
+    u32 waterSportCounter : 4;
+    u32 unusedFieldCounters : 20;
 
     int recoilDamage;
     u8 pickpocketBattler;
