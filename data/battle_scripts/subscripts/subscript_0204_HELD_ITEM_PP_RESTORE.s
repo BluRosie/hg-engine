@@ -11,7 +11,7 @@ _restorePP:
     Popup POPUP_TYPE_ITEM, BATTLER_CATEGORY_MSG_TEMP
     PlayBattleAnimation BATTLER_CATEGORY_MSG_TEMP, BATTLE_ANIMATION_HELD_ITEM
     Wait
-    // {0} restored {2}’s PP using its {1}!
+    // {0} restored PP to its move {2} using its {1}!
     PrintMessage 902, TAG_NICKNAME_ITEM_MOVE, BATTLER_CATEGORY_MSG_TEMP, BATTLER_CATEGORY_MSG_TEMP, BATTLER_CATEGORY_MSG_TEMP
     Wait
     WaitButtonABTime 30
