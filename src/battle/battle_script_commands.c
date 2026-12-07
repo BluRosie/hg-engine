@@ -5875,6 +5875,12 @@ BOOL btl_scr_cmd_129_SetFieldCondition2(void *bsys UNUSED, struct BattleStruct *
         case FIELD_CONDITION_2_MAGIC_ROOM:
             ctx->magicRoomCounter = 5;
             break;
+        case FIELD_CONDITION_2_MUD_SPORT:
+            ctx->mudSportCounter = 5;
+            break;
+        case FIELD_CONDITION_2_WATER_SPORT:
+            ctx->waterSportCounter = 5;
+            break;
         default:
             break;
         }
@@ -5885,6 +5891,12 @@ BOOL btl_scr_cmd_129_SetFieldCondition2(void *bsys UNUSED, struct BattleStruct *
         switch (fieldCondition2) {
         case FIELD_CONDITION_2_MAGIC_ROOM:
             ctx->magicRoomCounter = 0;
+            break;
+        case FIELD_CONDITION_2_MUD_SPORT:
+            ctx->mudSportCounter = 0;
+            break;
+        case FIELD_CONDITION_2_WATER_SPORT:
+            ctx->waterSportCounter = 0;
             break;
         default:
             break;

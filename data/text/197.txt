@@ -1821,3 +1821,5 @@ The opposing {STRVAR_1 1, 0, 0} can no\nlonger escape because of Octolock!
 {STRVAR_1 1, 0, 0} switched Speed\nwith its target!
 The wild {STRVAR_1 1, 0, 0} switched\nSpeed with its target!
 The opposing {STRVAR_1 1, 0, 0} switched\nSpeed with its target!
+The effects of Mud Sport have faded.
+The effects of Water Sport have faded.

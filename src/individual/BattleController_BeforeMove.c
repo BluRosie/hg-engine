@@ -4557,6 +4557,18 @@ BOOL BattleController_CheckMoveFailures4_SingleTarget(struct BattleSystem *bsys 
         }
         break;
     }
+    case MOVE_MUD_SPORT: {
+        if (ctx->field_condition2 & FIELD_CONDITION_2_MUD_SPORT) {
+            butItFailedFlag = TRUE;
+        }
+        break;
+    }
+    case MOVE_WATER_SPORT: {
+        if (ctx->field_condition2 & FIELD_CONDITION_2_WATER_SPORT) {
+            butItFailedFlag = TRUE;
+        }
+        break;
+    }
     case MOVE_PSYCHO_SHIFT: {
         if (!(ctx->battlemon[ctx->attack_client].condition & STATUS_ALL)
             || ctx->battlemon[ctx->attack_client].condition == ctx->battlemon[ctx->defence_client].condition
