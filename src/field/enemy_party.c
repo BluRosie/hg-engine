@@ -27,6 +27,7 @@ struct BattleSetup LONG_CALL *BattleSetup_New_Tutorial(u32 heapID, FieldSystem *
 int LONG_CALL BattleSetup_GetWildTransitionEffect(struct BattleSetup *setup);
 int LONG_CALL BattleSetup_GetWildBattleMusic(struct BattleSetup *setup);
 void LONG_CALL *Encounter_New(struct BattleSetup *setup, s32 effect, s32 bgm, u32 *winFlag);
+TrainerGender LONG_CALL TrainerClass_GetGenderOrTrainerCount(int tr_type);
 
 /**
  *  @brief swap two integer values with each other given pointers

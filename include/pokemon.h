@@ -7,7 +7,7 @@
 
 #include "constants/pokemon.h"
 
-#include "party_menu.h"
+#include "struct_decls.h"
 #include "trainer_data.h"
 #include "window.h"
 
@@ -1212,14 +1212,6 @@ void LONG_CALL PokeParty_Init(struct Party *party, int max);
  *  @param tpd buffer to dump to
  */
 void LONG_CALL TT_TrainerPokeDataGet(int tr_id, void *tpd);
-
-/**
- *  @brief grab trainer sex from trainer class read from ARC_TRAINER_DATA
- *
- *  @param trtype trainer class
- *  @return trainer sex; 1 if female, 0 if male
- */
-TrainerGender LONG_CALL TT_TrainerTypeSexGet(int trtype);
 
 /**
  *  @brief set ball seal on a trainer PartyPokemon

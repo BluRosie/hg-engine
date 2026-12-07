@@ -16,6 +16,7 @@
 #include "battle.h"
 #include "item.h"
 #include "mega.h"
+#include "party_menu.h"
 #include "pokemon.h"
 
 /********************************************************************************************************************/

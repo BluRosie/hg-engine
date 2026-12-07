@@ -19,6 +19,7 @@
 #include "bag.h"
 #include "battle.h"
 #include "overlay.h"
+#include "party_menu.h"
 #include "rtc.h"
 #include "save.h"
 #include "script.h"
