@@ -605,6 +605,8 @@ arm9 ScrCmd_WildBattle 02043E5C 1
 0012 TestBattle_PostKOSwitchIn 02258800 2
 0012 CheckTrainerMessage 02250D4C 2
 0012 BattleMessage_ExpandPlaceholders 0223CEF4
+#else
+0012 TrainerAI_PickCommand_hook 0225E10C 0
 #endif
 
 
@@ -665,7 +667,3 @@ arm9 ScrCmd_CreateRoamer 02045264 1
 0012 BattleSystem_AdjustMessageForSide 0223C558 2
 
 0012 PlayerTrainerVictoryBGM_hook 0224DA9E 3
-
-arm9 FieldSystem_RestoreMapObjectsFromSave 0203B9F4 1
-
-0012 TrainerAI_PickCommand_hook 0225E10C 0
