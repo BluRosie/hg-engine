@@ -5,7 +5,7 @@
 
 _000:
     PlayBattleAnimationOnMons BATTLER_CATEGORY_MSG_ATTACKER, BATTLER_CATEGORY_MSG_DEFENDER, BATTLE_ANIMATION_DAMAGE_LEECH_SEED
-    Wait 
+    Wait
     UpdateMonDataFromVar OPCODE_GET, BATTLER_CATEGORY_MSG_DEFENDER, BMON_DATA_MAXHP, BSCRIPT_VAR_HP_CALC
     DivideVarByValue BSCRIPT_VAR_HP_CALC, 8
     UpdateVar OPCODE_MUL, BSCRIPT_VAR_HP_CALC, -1
@@ -28,7 +28,7 @@ _050:
     Call BATTLE_SUBSCRIPT_UPDATE_HP
     // {0}’s health is sapped by Leech Seed!
     PrintMessage 296, TAG_NICKNAME, BATTLER_CATEGORY_MSG_DEFENDER
-    Wait 
+    Wait
     WaitButtonABTime 30
     UpdateVarFromVar OPCODE_SET, BSCRIPT_VAR_MSG_BATTLER_TEMP, BSCRIPT_VAR_MSG_DEFENDER
     UpdateMonDataFromVar OPCODE_GET, BATTLER_CATEGORY_MSG_DEFENDER, BMON_DATA_MAXHP, BSCRIPT_VAR_HP_CALC
@@ -38,33 +38,33 @@ _050:
     Call BATTLE_SUBSCRIPT_HANDLE_WIMP_OUT_EMERGENCY_EXIT
 
 _noActivation:
-    End 
+    End
 
 _083:
     UpdateVar OPCODE_SET, BSCRIPT_VAR_MSG_MOVE_TEMP, MOVE_HEAL_BLOCK
     // {0} was prevented from healing due to {1}!
     PrintMessage 1054, TAG_NICKNAME_MOVE, BATTLER_CATEGORY_MSG_TEMP, BATTLER_CATEGORY_MSG_TEMP
-    Wait 
+    Wait
     WaitButtonABTime 30
-    End 
+    End
 
 _096:
     CheckAbility CHECK_OPCODE_HAVE, BATTLER_CATEGORY_MSG_ATTACKER, ABILITY_MAGIC_GUARD, _110
-    AbilityPopup BATTLER_CATEGORY_DEFENDER
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_DEFENDER
     Call BATTLE_SUBSCRIPT_UPDATE_HP
     // It sucked up the liquid ooze!
     PrintMessage 720, TAG_NONE
-    Wait 
+    Wait
     WaitButtonABTime 30
-    End 
+    End
 
 _110:
     // It sucked up the liquid ooze!
     PrintMessage 720, TAG_NONE
-    Wait 
+    Wait
     WaitButtonABTime 30
     // {0}’s {1} suppressed {2}’s {3}!
     PrintMessage 727, TAG_NICKNAME_ABILITY_NICKNAME_ABILITY, BATTLER_CATEGORY_MSG_ATTACKER, BATTLER_CATEGORY_MSG_ATTACKER, BATTLER_CATEGORY_MSG_DEFENDER, BATTLER_CATEGORY_MSG_DEFENDER
-    Wait 
+    Wait
     WaitButtonABTime 30
-    End 
+    End

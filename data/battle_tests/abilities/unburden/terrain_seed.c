@@ -1,6 +1,7 @@
 // Test: Unburden - activate on consumed terrain seed on switch in
 #include "../../battle_tests.h"
 BEGIN_TEST
+
 {
     .battleType = BATTLE_TYPE_TRAINER,
     .weather = FIELD_CONDITION_NONE,
@@ -23,35 +24,38 @@ BEGIN_TEST
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
-        { .species = SPECIES_NONE }
+        { .species = SPECIES_NONE },
     },
-    .enemyParty = { {
-                        .species = SPECIES_MISMAGIUS,
-                        .level = 60,
-                        .form = 0,
-                        .ability = ABILITY_LEVITATE,
-                        .item = ITEM_NONE,
-                        .moves = { MOVE_NIGHT_SHADE, MOVE_SLEEP_TALK, MOVE_NONE, MOVE_NONE },
-                        .hp = FULL_HP,
-                        .status = 0,
-                        .condition2 = 0,
-                        .moveEffectFlags = 0,
-                    },
+    .enemyParty = {
+        {
+            .species = SPECIES_MISMAGIUS,
+            .level = 60,
+            .form = 0,
+            .ability = ABILITY_LEVITATE,
+            .item = ITEM_NONE,
+            .moves = { MOVE_NIGHT_SHADE, MOVE_SLEEP_TALK, MOVE_NONE, MOVE_NONE },
+            .hp = FULL_HP,
+            .status = 0,
+            .condition2 = 0,
+            .moveEffectFlags = 0,
+        },
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
-        { .species = SPECIES_NONE } },
-    .playerScript = { {
-                          { ACTION_MOVE_SLOT_1, BATTLER_ENEMY_FIRST },
-                          { ACTION_NONE, 0 },
-                          { ACTION_NONE, 0 },
-                          { ACTION_NONE, 0 },
-                          { ACTION_NONE, 0 },
-                          { ACTION_NONE, 0 },
-                          { ACTION_NONE, 0 },
-                          { ACTION_NONE, 0 },
-                      },
+        { .species = SPECIES_NONE },
+    },
+    .playerScript = {
+        {
+            { ACTION_MOVE_SLOT_1, BATTLER_ENEMY_FIRST },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+        },
         {
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
@@ -61,17 +65,19 @@ BEGIN_TEST
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
-        } },
-    .enemyScript = { {
-                         { ACTION_MOVE_SLOT_2, BATTLER_PLAYER_FIRST },
-                         { ACTION_NONE, 0 },
-                         { ACTION_NONE, 0 },
-                         { ACTION_NONE, 0 },
-                         { ACTION_NONE, 0 },
-                         { ACTION_NONE, 0 },
-                         { ACTION_NONE, 0 },
-                         { ACTION_NONE, 0 },
-                     },
+        },
+    },
+    .enemyScript = {
+        {
+            { ACTION_MOVE_SLOT_2, BATTLER_PLAYER_FIRST },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+        },
         {
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
@@ -81,9 +87,11 @@ BEGIN_TEST
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
-        } },
+        },
+    },
     .expectations = {
-        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The Grassy Seed boosted Hawlucha's Defense!" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Hawlucha's Grassy Seed" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Hawlucha's Defense rose!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Hawlucha used Sleep Talk!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Mismagius used Sleep Talk!" },
     }

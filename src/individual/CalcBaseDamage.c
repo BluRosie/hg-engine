@@ -768,7 +768,7 @@ int UNUSED CalcBaseDamageInternal(struct BattleSystem *bw, struct BattleStruct *
             if ((AttackingMon.ability == ABILITY_TOXIC_BOOST)
                 && (AttackingMon.condition & (STATUS_BAD_POISON | STATUS_POISON))
                 && (movesplit == SPLIT_PHYSICAL)) {
-                basePowerModifier = QMul_RoundUp(basePowerModifier, UQ412__1_5);
+                basePowerModifier = QMul_RoundUp(basePowerModifier, UQ412__2_0);
                 continue;
             }
 

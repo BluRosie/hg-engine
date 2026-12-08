@@ -3,12 +3,14 @@
 
 .data
 
+// TODO: use the other subscripts
+
 _000:
     PlayBattleAnimation BATTLER_CATEGORY_MSG_TEMP, BATTLE_ANIMATION_HELD_ITEM
-    Wait 
+    Wait
     // {0} normalized its status using its {1}!
     PrintMessage 896, TAG_NICKNAME_ITEM, BATTLER_CATEGORY_MSG_TEMP, BATTLER_CATEGORY_MSG_TEMP
-    Wait 
+    Wait
     SetHealthbarStatus BATTLER_CATEGORY_MSG_TEMP, BATTLE_ANIMATION_NONE
     WaitButtonABTime 30
     UpdateMonData OPCODE_SET, BATTLER_CATEGORY_MSG_TEMP, BMON_DATA_STATUS, STATUS_NONE
@@ -16,4 +18,4 @@ _000:
     UpdateMonData OPCODE_FLAG_OFF, BATTLER_CATEGORY_MSG_TEMP, BMON_DATA_STATUS2, STATUS2_CONFUSION
     Call BATTLE_SUBSCRIPT_CHEEK_POUCH
     Call BATTLE_SUBSCRIPT_PLUCK_CHECK
-    End 
+    End

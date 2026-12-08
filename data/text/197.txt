@@ -754,12 +754,12 @@ The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 13, 1, 0} rose!
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nrose sharply!
 The wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nrose sharply!
 The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nrose sharply!
-The {STRVAR_1 8, 1, 0} boosted\n{STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} boosted\nthe wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} boosted\nthe opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} sharply boosted\n{STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} sharply boosted\nthe wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} sharply boosted\nthe opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
+(Unused)
+(Unused)
+(Unused)
+(Unused)
+(Unused)
+(Unused)
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nfell!
 The wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nfell!
 The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nfell!
@@ -876,9 +876,9 @@ There is no room left in the PC!\r
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0}\ncured its paralysis!
 The wild {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its paralysis!
 The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its paralysis!
-{STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0}\ncured its poison!
-The wild {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its poison!
-The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its poison!
+{STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0}\ncured its poisoning!
+The wild {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its poisoning!
+The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its poisoning!
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0}\nhealed its burn!
 The wild {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} healed its burn!
 The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} healed its burn!
@@ -1158,13 +1158,13 @@ The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} made the opposing\f{STRV
 {STRVAR_1 1, 0, 0} boosted\nthe accuracy of its next move\fusing its {STRVAR_1 8, 1, 0}!
 The wild {STRVAR_1 1, 0, 0} boosted\nthe accuracy of its next move\fusing its {STRVAR_1 8, 1, 0}!
 The opposing {STRVAR_1 1, 0, 0} boosted\nthe accuracy of its next move\fusing its {STRVAR_1 8, 1, 0}!
-{STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
-{STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
-{STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
-The wild {STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
-The wild {STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
-The opposing {STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
-The opposing {STRVAR_1 1, 0, 0} was hurt by\nthe Rocky Helmet!
+{STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+{STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+{STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+The wild {STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+The wild {STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+The opposing {STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+The opposing {STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
 Whoa!\nA wild {STRVAR_1 1, 0, 0} came charging!
 {STRVAR_1 1, 0, 0} was badly\npoisoned by the {STRVAR_1 8, 1, 0}!
 The wild {STRVAR_1 1, 0, 0} was badly\npoisoned by the {STRVAR_1 8, 1, 0}!
@@ -1520,14 +1520,14 @@ The opposing {STRVAR_1 1, 0, 0} was caught\nin a sticky web!
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nseverely fell!
 The wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nseverely fell!
 The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nseverely fell!
-The {STRVAR_1 8, 1, 0} drastically boosted\n{STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} drastically boosted\nthe wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} drastically boosted\nthe opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
+(Unused)
+(Unused)
+(Unused)
 Your team is no longer\nprotected by mist!
 The opposing team is no longer\nprotected by mist!
-The {STRVAR_1 8, 1, 0} weakened\nthe damage to {STRVAR_1 1, 0, 0}!
+{STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0} lessened\nthe damage it took!
 The {STRVAR_1 8, 1, 0} weakened\nthe damage to the wild {STRVAR_1 1, 0, 0}!
-The {STRVAR_1 8, 1, 0} weakened\nthe damage to the opposing {STRVAR_1 1, 0, 0}!
+The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0} lessened\nthe damage it took!
 {STRVAR_1 8, 0, 0} cannot\nbe confused!
 The wild {STRVAR_1 8, 0, 0} cannot\nbe confused!
 The opposing {STRVAR_1 8, 0, 0} cannot\nbe confused!

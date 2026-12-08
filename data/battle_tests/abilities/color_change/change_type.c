@@ -84,6 +84,7 @@ BEGIN_TEST
         } },
     .expectations = {
         { .expectationType = EXPECTATION_TYPE_HP_BAR, .battlerIDOrPartySlot = BATTLER_ENEMY_FIRST, .expectationValue.hpTaken = { 10, 10, 10, 10, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13 } },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Kecleon's Cheri Berry" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Kecleon's Cheri Berry cured its paralysis!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Kecleon's Color Change" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Kecleon's type changed to Electric!" },

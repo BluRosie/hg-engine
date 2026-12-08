@@ -6,7 +6,7 @@
 _000:
     UpdateVar OPCODE_SET, BSCRIPT_VAR_SIDE_EFFECT_TYPE, SIDE_EFFECT_TYPE_ABILITY
     TryPerishSong _045
-    AbilityPopup BATTLER_CATEGORY_DEFENDER
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_DEFENDER
     // All Pokémon hearing the song will faint in three turns!
     PrintMessage 1571, TAG_NONE
     Wait

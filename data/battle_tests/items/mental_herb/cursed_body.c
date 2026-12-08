@@ -1,6 +1,7 @@
 // Test: Mental Herb - cures Disable from Cursed Body
 #include "../../battle_tests.h"
-BEGIN_TEST {
+BEGIN_TEST
+{
     .battleType = BATTLE_TYPE_TRAINER,
     .weather = FIELD_CONDITION_NONE,
     .fieldCondition = 0,
@@ -90,7 +91,9 @@ BEGIN_TEST {
     .expectations = {
         { .expectationType = EXPECTATION_TYPE_MESSAGE_CONTAINS, .expectationValue.message = "'s Cursed Body" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Bulbasaur's Sludge Bomb was disabled!" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Bulbasaur's Mental Herb" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Bulbasaur's move is no longer disabled!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Bulbasaur used Sludge Bomb!" },
-    },
-} END_TEST
+    }
+}
+END_TEST

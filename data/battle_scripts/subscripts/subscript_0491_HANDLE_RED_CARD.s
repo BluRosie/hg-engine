@@ -14,11 +14,12 @@ _030:
     GoTo _040
 
 _040:
+    Popup POPUP_TYPE_ITEM, BATTLER_CATEGORY_ATTACKER
     PlayBattleAnimation BATTLER_CATEGORY_ATTACKER, BATTLE_ANIMATION_HELD_ITEM
-    Wait 
+    Wait
     // {0} held up its Red Card against {1}!
     PrintMessage 1716, TAG_NICKNAME_NICKNAME, BATTLER_CATEGORY_ATTACKER, BATTLER_CATEGORY_DEFENDER
-    Wait 
+    Wait
     WaitButtonABTime 30
     RemoveItem BATTLER_CATEGORY_ATTACKER
 
@@ -27,18 +28,18 @@ _040:
 
 _nostatusrestored:
     DeletePokemon BATTLER_CATEGORY_DEFENDER
-    Wait 
+    Wait
     HealthbarSlideOut BATTLER_CATEGORY_DEFENDER
-    Wait 
+    Wait
     SwitchAndUpdateMon BATTLER_CATEGORY_FORCED_OUT
-    Wait 
+    Wait
     PokemonSendOut BATTLER_CATEGORY_DEFENDER
     WaitTime 72
     HealthbarSlideIn BATTLER_CATEGORY_DEFENDER
-    Wait 
+    Wait
     // {0} was dragged out!
     PrintMessage 603, TAG_NICKNAME, BATTLER_CATEGORY_DEFENDER
-    Wait 
+    Wait
     WaitButtonABTime 30
     //SetCurrentMoveSwitchingStatus CURRENT_MOVE_SWITCH_DONE
     //UpdateVarFromVar OPCODE_SET, BSCRIPT_VAR_BATTLER_SWITCH, BSCRIPT_VAR_BATTLER_TARGET
@@ -47,18 +48,18 @@ _nostatusrestored:
 _suctioncups:
     // {0} is anchored in place with its suction cups!
     PrintMessage 659, TAG_NICKNAME_ABILITY, BATTLER_CATEGORY_DEFENDER, BATTLER_CATEGORY_DEFENDER
-    Wait 
+    Wait
     WaitButtonABTime 30
     GoTo _end
 
 _ingrain:
     // {0} is anchored in place with its roots!
     PrintMessage 542, TAG_NICKNAME, BATTLER_CATEGORY_DEFENDER
-    Wait 
+    Wait
     WaitButtonABTime 30
 
 _end:
     //restore real attacker, defender
     UpdateVarFromVar OPCODE_SET, BSCRIPT_VAR_BATTLER_ATTACKER, BSCRIPT_VAR_BATTLER_TARGET
     UpdateVarFromVar OPCODE_SET, BSCRIPT_VAR_BATTLER_TARGET, BSCRIPT_VAR_BATTLER_STAT_CHANGE
-    End 
+    End

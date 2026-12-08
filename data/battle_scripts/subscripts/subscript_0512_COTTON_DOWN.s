@@ -4,7 +4,7 @@
 .data
 
 _000:
-    AbilityPopup BATTLER_CATEGORY_DEFENDER
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_DEFENDER
     WaitButtonABTime 15
 
 _013:

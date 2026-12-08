@@ -18,7 +18,7 @@ _SkipWasUsedUpMessage:
     Call BATTLE_SUBSCRIPT_SYMBIOSIS
     RestoreBoosterEnergyBattler
 _fail:
-    AbilityPopup BATTLER_CATEGORY_MSG_BATTLER_TEMP
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_MSG_BATTLER_TEMP
     CheckAbility CHECK_OPCODE_HAVE, BATTLER_CATEGORY_MSG_BATTLER_TEMP, ABILITY_QUARK_DRIVE, _quark_drive
 _protosynthesis:
     // {0} used its {2} to activate {1}!

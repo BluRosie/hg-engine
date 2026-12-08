@@ -104,6 +104,11 @@ BOOL __attribute__((section(".init"))) btl_scr_cmd_33_statbuffchange(void *bw, s
         // debug_printf("1 step up\n");
     }
 
+    if (sp->addeffect_type == SIDE_EFFECT_TYPE_HELD_ITEM && IS_ITEM_BERRY(sp->item_work)
+        && GetBattlerAbility(sp, sp->state_client) == ABILITY_RIPEN) {
+        statchange *= 2;
+    }
+
     if (StatStageAbilityCheck(sp, sp->state_client, ABILITY_SIMPLE)) {
         statchange *= 2;
     }
@@ -165,53 +170,23 @@ BOOL __attribute__((section(".init"))) btl_scr_cmd_33_statbuffchange(void *bw, s
                 // debug_printf("\n\nCapped\n\n");
                 statchange = 12 - battlemon->states[STAT_ATTACK + stattochange];
             }
-            if (sp->addeffect_type == SIDE_EFFECT_TYPE_ABILITY) {
-                switch (statchange) {
-                case 1:
-                    sp->mp.id = BATTLE_MSG_STAT_RAISED;
-                    break;
-                case 2:
-                    sp->mp.id = BATTLE_MSG_STAT_RAISED_SHARPLY;
-                    break;
-                default:
-                    sp->mp.id = BATTLE_MSG_STAT_RAISED_DRASTICALLY;
-                    break;
-                }
-                sp->mp.tag = TAG_NICKNAME_STAT;
-                sp->mp.param[0] = CreateNicknameTag(sp, sp->state_client);
-                sp->mp.param[1] = STAT_ATTACK + stattochange;
-            } else if (sp->addeffect_type == SIDE_EFFECT_TYPE_HELD_ITEM) {
-                switch (statchange) {
-                case 1:
-                    sp->mp.id = BATTLE_MSG_ITEM_RAISED_STAT;
-                    break;
-                case 2:
-                    sp->mp.id = BATTLE_MSG_ITEM_SHARPLY_RAISED_STAT;
-                    break;
-                default:
-                    sp->mp.id = BATTLE_MSG_ITEM_DRASTICALLY_RAISED_STAT;
-                    break;
-                }
-                sp->mp.tag = TAG_NICKNAME_ITEM_STAT;
-                sp->mp.param[0] = CreateNicknameTag(sp, sp->state_client);
-                sp->mp.param[1] = sp->item_work;
-                sp->mp.param[2] = STAT_ATTACK + stattochange;
-            } else {
-                switch (statchange) {
-                case 1:
-                    sp->mp.id = BATTLE_MSG_STAT_RAISED;
-                    break;
-                case 2:
-                    sp->mp.id = BATTLE_MSG_STAT_RAISED_SHARPLY;
-                    break;
-                default:
-                    sp->mp.id = BATTLE_MSG_STAT_RAISED_DRASTICALLY;
-                    break;
-                }
-                sp->mp.tag = TAG_NICKNAME_STAT;
-                sp->mp.param[0] = CreateNicknameTag(sp, sp->state_client);
-                sp->mp.param[1] = STAT_ATTACK + stattochange;
+
+            switch (statchange) {
+            case 1:
+                sp->mp.id = BATTLE_MSG_STAT_RAISED;
+                break;
+            case 2:
+                sp->mp.id = BATTLE_MSG_STAT_RAISED_SHARPLY;
+                break;
+            default:
+                sp->mp.id = BATTLE_MSG_STAT_RAISED_DRASTICALLY;
+                break;
             }
+
+            sp->mp.tag = TAG_NICKNAME_STAT;
+            sp->mp.param[0] = CreateNicknameTag(sp, sp->state_client);
+            sp->mp.param[1] = STAT_ATTACK + stattochange;
+
             battlemon->states[STAT_ATTACK + stattochange] += statchange;
             if (battlemon->states[STAT_ATTACK + stattochange] > 12) {
                 battlemon->states[STAT_ATTACK + stattochange] = 12;
