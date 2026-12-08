@@ -15,10 +15,12 @@
 #include "constants/weather_numbers.h"
 
 #include "battle.h"
+#include "level_cap.h"
 #include "mega.h"
 #include "message.h"
 #include "nitro.h"
 #include "overlay.h"
+#include "party_menu.h"
 #include "pokemon.h"
 #include "q412.h"
 #include "save.h"
