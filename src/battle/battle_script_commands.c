@@ -3444,7 +3444,7 @@ BOOL BtlCmd_WeatherHPRecovery(void *bw, struct BattleStruct *sp)
 {
     IncrementBattleScriptPtr(sp, 1);
 
-    u32 weather = GetWeather(bw, sp, sp->attack_client);
+    u32 weather = GetBattlerWeather(bw, sp, sp->attack_client);
     u32 modifier = UQ412__0_5;
 
     if (!(weather & FIELD_CONDITION_WEATHER) || (weather & FIELD_CONDITION_STRONG_WINDS)) {
@@ -3453,10 +3453,10 @@ BOOL BtlCmd_WeatherHPRecovery(void *bw, struct BattleStruct *sp)
         if (weather & FIELD_CONDITION_SANDSTORM_ALL) {
             modifier = UQ412__0_6666;
         }
-    } else {
-        if (weather & FIELD_CONDITION_SUN_ALL) {
-            modifier = UQ412__0_6666;
-        }
+    } else if (weather & FIELD_CONDITION_SUN_ALL) {
+        modifier = UQ412__0_6666;
+    } else if (HeldItemHoldEffectGet(sp, sp->attack_client) != HOLD_EFFECT_UNAFFECTED_BY_RAIN_OR_SUN) {
+        modifier = UQ412__0_25;
     }
 
     sp->hp_calc_work = QMul_RoundDown(sp->battlemon[sp->attack_client].maxhp, modifier);
@@ -3473,7 +3473,7 @@ BOOL BtlCmd_CalcWeatherBallParams(void *bw, struct BattleStruct *sp)
     // debugsyscall(buf);
 
     int attacker = sp->attack_client;
-    u32 weather = GetWeather(bw, sp, attacker);
+    u32 weather = GetBattlerWeather(bw, sp, attacker);
 
     if ((weather & FIELD_CONDITION_WEATHER) && !(weather & FIELD_CONDITION_STRONG_WINDS)) {
         sp->damage_power = sp->moveTbl[sp->current_move_index].power * 2;
@@ -3513,6 +3513,10 @@ BOOL BtlCmd_EndOfTurnWeatherEffect(struct BattleSystem *bsys, struct BattleStruc
     int hold_effect = BattleItemDataGet(ctx, item, 1);
     int ability = GetBattlerAbility(ctx, battlerId);
     u32 weather = GetWeather(bsys, ctx, 0xFF);
+
+    if (HeldItemHoldEffectGet(ctx, battlerId) == HOLD_EFFECT_UNAFFECTED_BY_RAIN_OR_SUN) {
+        weather &= ~(FIELD_CONDITION_SUN_ALL | FIELD_CONDITION_RAIN_ALL);
+    }
 
     if (weather & FIELD_CONDITION_SANDSTORM_ALL) {
         if (!HasType(ctx, battlerId, TYPE_ROCK) && !HasType(ctx, battlerId, TYPE_STEEL) && !HasType(ctx, battlerId, TYPE_GROUND)
@@ -3900,9 +3904,8 @@ BOOL BtlCmd_CheckSubstitute(void *bsys, struct BattleStruct *ctx)
     int battlerId = GrabClientFromBattleScriptParam(bsys, ctx, side);
 
     // handle infiltrator
-    if ((ctx->addeffect_type == 4 || ctx->addeffect_type == 1) // SIDE_EFFECT_TYPE_MOVE_EFFECT || SIDE_EFFECT_TYPE_DIRECT
-                                                               // if the current check is being done from a move or move effect
-        && GetBattlerAbility(ctx, ctx->attack_client) == ABILITY_INFILTRATOR // and the attacker's ability is infiltrator
+    if ((ctx->addeffect_type == SIDE_EFFECT_TYPE_MOVE_EFFECT || ctx->addeffect_type == SIDE_EFFECT_TYPE_DIRECT) // if the current check is being done from a move or move effect
+        && (GetBattlerAbility(ctx, ctx->attack_client) == ABILITY_INFILTRATOR || GetBattlerAbility(ctx, ctx->attack_client) == ABILITY_STALWART) // and the attacker's ability is infiltrator or stalwart
         && ctx->current_move_index != MOVE_TRANSFORM // and the move is not transform
         && ctx->current_move_index != MOVE_SKY_DROP) // and the move is not sky drop
     {
@@ -5119,6 +5122,12 @@ BOOL btl_scr_cmd_115_setMoveConditionFlag(void *bsys, struct BattleStruct *ctx)
         ctx->moveConditionsFlags[client_no].octolockFlags.isActive = TRUE;
         ctx->moveConditionsFlags[client_no].octolockFlags.sourceBattler = ctx->attack_client;
         break;
+    case MOVE_SPEED_SWAP: {
+        u16 attackerSpeed = GetBattlerSpeedStat(ctx, ctx->attack_client);
+        ctx->moveConditionsFlags[ctx->attack_client].swappedSpeed = GetBattlerSpeedStat(ctx, client_no);
+        ctx->moveConditionsFlags[client_no].swappedSpeed = attackerSpeed;
+        break;
+    }
     default:
         break;
     }
@@ -5433,23 +5442,29 @@ BOOL BtlCmd_TryPursuit(struct BattleSystem *bsys, struct BattleStruct *ctx)
     return FALSE;
 }
 
-u16 TotemSpecies[][STAT_MAX] = // Species, stat stage increases
-    {
-        { SPECIES_RATICATE_ALOLAN_LARGE, 0, 1, 0, 0, 0, 0, 0 }, // +1 Defense
-        { SPECIES_MAROWAK_ALOLAN_LARGE, 0, 0, 2, 0, 0, 0, 0 }, // +2 Speed
-        { SPECIES_GUMSHOOS_LARGE, 0, 1, 0, 0, 0, 0, 0 }, // +1 Defense
-        { SPECIES_VIKAVOLT_LARGE, 1, 1, 1, 1, 1, 0, 0 }, // +1 Omni-boost
-        { SPECIES_RIBOMBEE_LARGE, 2, 2, 2, 2, 2, 0, 0 }, // +2 Omni-boost
-        { SPECIES_ARAQUANID_LARGE, 0, 0, 1, 0, 0, 0, 0 }, // +1 Speed
-        { SPECIES_LURANTIS_LARGE, 0, 0, 2, 0, 0, 0, 0 }, // +2 Speed
-        { SPECIES_SALAZZLE_LARGE, 0, 0, 0, 0, 1, 0, 0 }, // +1 Special Defense
-        { SPECIES_TOGEDEMARU_LARGE, 0, 2, 0, 0, 0, 0, 0 }, // +2 Defense
-        { SPECIES_MIMIKYU_LARGE, 1, 1, 1, 1, 1, 0, 0 }, // +1 Omni-boost
-        { SPECIES_MIMIKYU_BUSTED_LARGE, 0, 0, 0, 0, 0, 0, 0 },
-        { SPECIES_KOMMO_O_LARGE, 1, 1, 1, 1, 1, 0, 0 }, // +1 Omni-boost
-        // Add your Totem species here.
-        // Don't bother making a custom form unless you plan for it to be caught.
-    };
+u16 TotemStatBoosts[][STAT_MAX] = {
+    // Species, stat stage increases (all stats except HP)
+    { SPECIES_RATICATE_ALOLAN_LARGE, 0, 1, 0, 0, 0, 0, 0 }, // +1 Defense
+    { SPECIES_MAROWAK_ALOLAN_LARGE, 0, 0, 2, 0, 0, 0, 0 }, // +2 Speed
+    { SPECIES_GUMSHOOS_LARGE, 0, 1, 0, 0, 0, 0, 0 }, // +1 Defense
+    { SPECIES_VIKAVOLT_LARGE, 1, 1, 1, 1, 1, 0, 0 }, // +1 Omni-boost
+    { SPECIES_RIBOMBEE_LARGE, 2, 2, 2, 2, 2, 0, 0 }, // +2 Omni-boost
+    { SPECIES_ARAQUANID_LARGE, 0, 0, 1, 0, 0, 0, 0 }, // +1 Speed
+    { SPECIES_LURANTIS_LARGE, 0, 0, 2, 0, 0, 0, 0 }, // +2 Speed
+    { SPECIES_SALAZZLE_LARGE, 0, 0, 0, 0, 1, 0, 0 }, // +1 Special Defense
+    { SPECIES_TOGEDEMARU_LARGE, 0, 2, 0, 0, 0, 0, 0 }, // +2 Defense
+    { SPECIES_MIMIKYU_LARGE, 1, 1, 1, 1, 1, 0, 0 }, // +1 Omni-boost
+    { SPECIES_MIMIKYU_BUSTED_LARGE, 0, 0, 0, 0, 0, 0, 0 },
+    { SPECIES_KOMMO_O_LARGE, 1, 1, 1, 1, 1, 0, 0 }, // +1 Omni-boost
+    // Add your Totem species here.
+    // Don't bother making a custom form unless you plan for it to be caught.
+};
+
+// In lieu of making a custom form, add your Totem species here to modify its weight at the start of battle.
+u16 CustomTotemWeight[][2] = {
+    // Species, weight to set (in kilograms, moved to the left 1 decimal point)
+    // { SPECIES_GYARADOS, 10362 }, // Example Gyarados with doubled weight
+};
 
 BOOL btl_scr_cmd_123_MakeTotem(void *bsys UNUSED, struct BattleStruct *ctx)
 {
@@ -5457,19 +5472,26 @@ BOOL btl_scr_cmd_123_MakeTotem(void *bsys UNUSED, struct BattleStruct *ctx)
     s32 battlerID = read_battle_script_param(ctx);
     s32 failAddr = read_battle_script_param(ctx);
 
+    u32 adjustedSpecies = PokeOtherFormMonsNoGet(ctx->battlemon[battlerID].species, ctx->battlemon[battlerID].form_no);
+
+    // Uncomment this to perform weight overrides.
+    /*for (u32 i = 0; i < NELEMS(CustomTotemWeight); i++) {
+        if (adjustedSpecies == CustomTotemWeight[i][0]) {
+            ctx->battlemon[battlerID].weight = CustomTotemWeight[i][1];
+            break;
+        }
+    }*/
+
     // Grab totem ID.
     u32 totemID;
-    u32 adjustedSpecies = PokeOtherFormMonsNoGet(ctx->battlemon[battlerID].species, ctx->battlemon[battlerID].form_no);
-    for (totemID = 0; totemID < NELEMS(TotemSpecies); totemID++) {
-        if (adjustedSpecies == TotemSpecies[totemID][0]) {
+    for (totemID = 0; totemID < NELEMS(TotemStatBoosts); totemID++) {
+        if (adjustedSpecies == TotemStatBoosts[totemID][0]) {
             break;
         }
     }
-    // no weight increase because each form has its own weight + wishiwashi doesn't gain weight anyway
-    // ctx->battlemon[battlerID].weight *= 2;
 
-    // if not defined in above table, should skip playing stat animation because it can not be found
-    if (totemID == NELEMS(TotemSpecies)) {
+    // If the Totem has no defined stat boosts, the stat-up animation will be skipped.
+    if (totemID == NELEMS(TotemStatBoosts)) {
         IncrementBattleScriptPtr(ctx, failAddr);
         return FALSE;
     }
@@ -5479,8 +5501,8 @@ BOOL btl_scr_cmd_123_MakeTotem(void *bsys UNUSED, struct BattleStruct *ctx)
     u8 raisedStat = 0;
     u8 stat;
     for (stat = STAT_ATTACK; stat < STAT_MAX; stat++) {
-        if (TotemSpecies[totemID][stat] > 0) {
-            ctx->battlemon[battlerID].states[stat] += TotemSpecies[totemID][stat];
+        if (TotemStatBoosts[totemID][stat] > 0) {
+            ctx->battlemon[battlerID].states[stat] += TotemStatBoosts[totemID][stat];
             raisedStat = stat;
             totalStatBoosts++;
         }
