@@ -122,6 +122,10 @@ struct PACKED TestBattleScenario {
 #define TEST_CASE_KNOWN_FAILING (-3)
 
 #ifdef DEBUG_BATTLE_SCENARIOS
+u8 LONG_CALL TestBattle_AISelectMove(struct BattleSystem *bsys, int battler);
+int LONG_CALL TestBattle_AIPickCommand(struct BattleSystem *bsys, int battler);
+int LONG_CALL TestBattle_PostKOSwitchIn(struct BattleSystem *bsys UNUSED, int battler UNUSED);
+
 struct TestBattleScenario *LONG_CALL TestBattle_GetCurrentScenario();
 void LONG_CALL SendValueThroughCommunicationSendHole(int value);
 BOOL LONG_CALL TestBattle_HasMoreExpectations();

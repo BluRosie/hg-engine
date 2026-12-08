@@ -50,6 +50,10 @@ static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker,
 
 enum AIActionChoice __attribute__((section(".init"))) TrainerAI_Main(struct BattleSystem *battleSystem, int attacker)
 {
+#ifdef DEBUG_BATTLE_SCENARIOS
+    return TestBattle_AISelectMove(battleSystem, attacker);
+#endif
+
     struct BattleStruct *ctx = battleSystem->sp;
 
     AIContext aictx = { 0 };

@@ -26,6 +26,10 @@ int TypeMatchupMultiplier(u8 attackingType, u8 defendingType1, u8 defendingType2
 
 int TrainerAI_PickCommand(struct BattleSystem *bsys, int attacker)
 {
+#ifdef DEBUG_BATTLE_SCENARIOS
+    return TestBattle_AIPickCommand(bsys, attacker);
+#endif
+
     int i;
     u8 battler1, battler2;
     struct BattleStruct *ctx = bsys->sp;
@@ -166,6 +170,10 @@ BOOL TrainerAI_ShouldSwitch(struct BattleSystem *bsys, struct BattleStruct *ctx,
 
 int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int battler)
 {
+#ifdef DEBUG_BATTLE_SCENARIOS
+    return TestBattle_PostKOSwitchIn(battleSystem, battler);
+#endif
+
     int i, j;
     u16 monSpecies;
     u16 move;

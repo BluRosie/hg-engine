@@ -600,13 +600,8 @@ arm9 ScrCmd_WildBattle 02043E5C 1
 0012 ov12_0225BFC2_SkipInvalid 0225BFC2 2
 
 #ifdef DEBUG_BATTLE_SCENARIOS
-0010 TestBattle_AISelectMove 0221BEF4 2
-0010 TestBattle_AIPickCommand 022205BC 2
-0012 TestBattle_PostKOSwitchIn 02258800 2
 0012 CheckTrainerMessage 02250D4C 2
 0012 BattleMessage_ExpandPlaceholders 0223CEF4
-#else
-0012 TrainerAI_PickCommand_hook 0225E10C 0
 #endif
 
 
@@ -667,3 +662,7 @@ arm9 ScrCmd_CreateRoamer 02045264 1
 0012 BattleSystem_AdjustMessageForSide 0223C558 2
 
 0012 PlayerTrainerVictoryBGM_hook 0224DA9E 3
+
+0024 BugContest_Judge 02259940
+
+0012 TrainerAI_PickCommand_hook 0225E10C 0
