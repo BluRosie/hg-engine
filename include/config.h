@@ -206,6 +206,11 @@
 // NATURAL_GIFT_POWER_GEN defines the power of Natural Gift based on generation. Gen 6 or higher are modernized values.
 #define NATURAL_GIFT_POWER_GEN GEN_LATEST
 
+// FREEZE_GENERATION defines the behaviour of frozen Pokémon
+// Champions: 25% chance every turn, guaranteed thaw on turn 3
+// Gen 9: a flat 20% chance to thaw every turn
+#define FREEZE_GENERATION GEN_LATEST
+
 // BLOCK_LEARNING_UNIMPLEMENTED_MOVES prevents learning moves that are not implemented
 // based on the move having FLAG_UNUSABLE_UNIMPLEMENTED
 #define BLOCK_LEARNING_UNIMPLEMENTED_MOVES

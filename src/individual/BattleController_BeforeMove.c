@@ -1276,14 +1276,22 @@ void BattleController_CheckSleepOrFrozen(struct BattleSystem *bsys, struct Battl
     }
 
     if (ctx->battlemon[ctx->attack_client].condition & STATUS_FREEZE) {
-        ctx->battlemon[ctx->attack_client].condition += 1 << STATUS_FREEZE_COUNT_SHIFT;
+        BOOL stayFrozen;
+#if FREEZE_GENERATION > 9
+        if ((ctx->battlemon[ctx->attack_client].condition & STATUS_FREEZE_COUNT) != STATUS_FREEZE_COUNT) {
+            ctx->battlemon[ctx->attack_client].condition += 1 << STATUS_FREEZE_COUNT_SHIFT;
+        }
         u32 totalFreezeTurns = (ctx->battlemon[ctx->attack_client].condition & STATUS_FREEZE_COUNT) >> STATUS_FREEZE_COUNT_SHIFT;
-        if (totalFreezeTurns < 3
-#ifdef DEBUG_BATTLE_SCENARIOS
-            || FALSE) {
-#else
-            || BattleRand(bsys) % 4 != 0) {
 #endif
+
+#if FREEZE_GENERATION <= 9
+        stayFrozen = BattleRand(bsys) % 5 != 0;
+#elif defined(DEBUG_BATTLE_SCENARIOS)
+        stayFrozen = totalFreezeTurns < 3;
+#else
+        stayFrozen = (totalFreezeTurns < 3) || (BattleRand(bsys) % 4 != 0);
+#endif
+        if (stayFrozen) {
             if (effect != MOVE_EFFECT_THAW_AND_BURN_HIT && effect != MOVE_EFFECT_RECOIL_BURN_HIT && effect != MOVE_EFFECT_RECOVER_HALF_DAMAGE_DEALT_BURN_HIT) {
                 LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_FROZEN);
                 ctx->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
