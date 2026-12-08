@@ -9,6 +9,7 @@
 #include "../../include/item.h"
 #include "../../include/mega.h"
 #include "../../include/pokemon.h"
+#include "../../include/test_battle.h"
 #include "../../include/trainer_ai.h"
 #include "../../include/types.h"
 
