@@ -1276,7 +1276,7 @@ void BattleController_CheckSleepOrFrozen(struct BattleSystem *bsys, struct Battl
 
     if (ctx->battlemon[ctx->attack_client].condition & STATUS_FREEZE) {
         BOOL stayFrozen;
-#ifdef CHAMPIONS_FREEZE_BEHAVIOUR
+#if FREEZE_GENERATION > 9
         if ((ctx->battlemon[ctx->attack_client].condition & STATUS_FREEZE_COUNT) != STATUS_FREEZE_COUNT) {
             ctx->battlemon[ctx->attack_client].condition += 1 << STATUS_FREEZE_COUNT_SHIFT;
         }
