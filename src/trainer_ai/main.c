@@ -47,6 +47,7 @@ static const MoveEvaluator moveEvaluators[] = {
 };
 
 BOOL LONG_CALL MoveIsStrongest(int moveSlot, AIContext *ai);
+static void SetupTargetStateVariables(struct BattleSystem *battleSystem, struct BattleStruct *ctx, u32 attacker, u32 target, AIContext *ai);
 static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker, u32 target, AIContext *ai);
 
 enum AIActionChoice __attribute__((section(".init"))) TrainerAI_Main(struct BattleSystem *battleSystem, int attacker)
@@ -94,7 +95,7 @@ enum AIActionChoice __attribute__((section(".init"))) TrainerAI_Main(struct Batt
 #ifdef DEBUG_TRAINER_AI
             debug_printf("\nfor Attacker: %d, Target: %d\n", ai->attacker.id, ai->target.id);
 #endif
-            SetupStateVariables(battleSystem, ai->attacker.id, ai->target.id, ai); // Reset the AI vars for each potential target. TODO: We really don't need to reset the attacker vars.
+            SetupTargetStateVariables(battleSystem, ctx, ai->attacker.id, ai->target.id, ai); // Reset the AI vars for each potential target.
 
             if (battlerID == attacker || ctx->battlemon[ai->target.id].hp == 0) { // Edge case for doubles when only one mon remains alive. Not including this causes incorrect scoring.
                 for (int moveSlot = 0; moveSlot < 4; moveSlot++) {
@@ -1336,61 +1337,32 @@ BOOL LONG_CALL MoveIsStrongest(int moveSlot, AIContext *ai)
     return TRUE;
 }
 
-// Set up all of the AI variables, exlcuding the double battle related ones (which are setup explicitly in the TagStrategy flag).
-static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker, u32 target, AIContext *ai)
+// Set up only the AI variables that change per-target to avoid unnecessary repetition during the doubles loop.
+static void SetupTargetStateVariables(struct BattleSystem *battleSystem, struct BattleStruct *ctx, u32 attacker, u32 target, AIContext *ai)
 {
-    struct BattleStruct *ctx = battleSystem->sp;
-
-    ai->attacker.id = attacker;
     ai->target.id = target;
-
-    ai->attacker.side = BATTLER_IS_ENEMY(ai->attacker.id);
     ai->target.side = BATTLER_IS_ENEMY(ai->target.id);
-
-    ai->attacker.level = ctx->battlemon[attacker].level;
     ai->target.level = ctx->battlemon[target].level;
-
-    ai->attacker.ability = ctx->battlemon[attacker].ability;
     ai->target.ability = ctx->battlemon[target].ability;
-
-    ai->attacker.item = ctx->battlemon[attacker].item;
     ai->target.item = ctx->battlemon[target].item;
-    ai->attacker.itemHoldEffect = BattleItemDataGet(ctx, ai->attacker.item, ITEM_PARAM_HOLD_EFFECT);
     ai->target.itemHoldEffect = BattleItemDataGet(ctx, ai->target.item, ITEM_PARAM_HOLD_EFFECT);
 
-    ai->attacker.hp = ctx->battlemon[attacker].hp;
     ai->target.hp = ctx->battlemon[target].hp;
-    ai->attacker.maxHP = ctx->battlemon[attacker].maxhp;
     ai->target.maxHP = ctx->battlemon[target].maxhp;
-    ai->attacker.percentHP = ai->attacker.hp * 100 / ai->attacker.maxHP;
     ai->target.percentHP = ai->target.hp * 100 / ai->target.maxHP;
 
-    ai->attacker.speed = ctx->battlemon[attacker].speed;
     ai->target.speed = ctx->battlemon[target].speed;
 
-    ai->attacker.partyIndex = ctx->sel_mons_no[attacker];
     ai->target.partyIndex = ctx->sel_mons_no[target];
-
-    ai->attacker.turnsOnField = ctx->total_turn - ctx->battlemon[attacker].moveeffect.fakeOutCount;
     ai->target.turnsOnField = ctx->total_turn - ctx->battlemon[target].moveeffect.fakeOutCount;
 
     ai->targetLastUsedMove = ctx->waza_no_old[target];
     ai->targetLastUsedMoveEffect = ctx->moveTbl[ai->targetLastUsedMove].effect;
 
-    ai->flingPower = BattleItemDataGet(ctx, ai->attacker.item, ITEM_PARAM_FLING_POWER);
     ai->differenceInAttackStages = ctx->battlemon[attacker].states[STAT_ATTACK] - ctx->battlemon[target].states[STAT_ATTACK];
     ai->differenceInSpAtkStages = ctx->battlemon[attacker].states[STAT_SPECIAL_ATTACK] - ctx->battlemon[target].states[STAT_SPECIAL_ATTACK];
     ai->differenceInDefenseStages = ctx->battlemon[attacker].states[STAT_DEFENSE] - ctx->battlemon[target].states[STAT_DEFENSE];
     ai->differenceInSpDefStages = ctx->battlemon[attacker].states[STAT_SPECIAL_DEFENSE] - ctx->battlemon[target].states[STAT_SPECIAL_DEFENSE];
-
-    // Evaluates to SPEEDCALC_ATTACKER_MOVES_FIRST, SPEEDCALC_TARGET_MOVES_FIRST or SPEEDCALC_TIE.
-    ai->speedCalc = CalcSpeed(battleSystem, ctx, ai->target.id, attacker, CALCSPEED_FLAG_NO_PRIORITY); // Checks actual turn order with field state considered.
-
-    ai->trickRoomActive = FALSE;
-
-    if (ctx->field_condition & FIELD_CONDITION_TRICK_ROOM) {
-        ai->trickRoomActive = TRUE;
-    }
 
     ai->targetHasBadItem = FALSE;
 
@@ -1406,7 +1378,7 @@ static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker,
         ai->targetHasBadItem = TRUE;
     }
 
-    /*Check if target or user has stat change*/
+    // Check if target or user has stat change.
     ai->hasStatChange = 0;
     for (int i = 0; i < STAT_MAX; i++) {
         if (ctx->battlemon[attacker].states[i] != 0
@@ -1415,12 +1387,6 @@ static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker,
             break;
         }
     }
-
-    // Check if ai->target has any IMPACTFUL hazards up (spikes at level 2 or higher).
-    ai->targetHasHazards = (ctx->side_condition[ai->target.side] & SIDE_STATUS_STEALTH_ROCK
-        || ctx->scw[ai->target.side].spikesLayers >= 2
-        || ctx->scw[ai->target.side].toxicSpikesLayers >= 1
-        || ctx->side_condition[ai->target.side] & SIDE_STATUS_STICKY_WEB);
 
     // TODO: need to consider corrosion
     ai->targetImmuneToPoison = HasType(ctx, target, TYPE_POISON) || HasType(ctx, target, TYPE_STEEL)
@@ -1461,31 +1427,8 @@ static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker,
         || (ai->target.ability == ABILITY_MAGIC_GUARD && ctx->battlemon[attacker].speed > ctx->battlemon[target].speed)
         || (IsClientGrounded(ctx, target) && (ctx->terrainOverlay.type == ELECTRIC_TERRAIN || ctx->terrainOverlay.type == MISTY_TERRAIN));
 
-    ai->moveEffectiveness = 0;
-
-    ai->attacker.partySize = Battle_GetClientPartySize(battleSystem, attacker);
-    ai->attacker.livingPartySize = 0;
-
     ai->target.partySize = Battle_GetClientPartySize(battleSystem, target);
     ai->target.livingPartySize = 0;
-
-    ai->attackerStatusedMons = 0;
-
-    // Attacker team loop:
-    for (int i = 0; i < ai->attacker.partySize; i++) {
-        struct PartyPokemon *currentMon = Battle_GetClientPartyMon(battleSystem, attacker, i);
-
-        if (!(GetMonData(currentMon, MON_DATA_HP, 0) == 0
-                || GetMonData(currentMon, MON_DATA_SPECIES_OR_EGG, 0) == SPECIES_NONE
-                || GetMonData(currentMon, MON_DATA_SPECIES_OR_EGG, 0) == SPECIES_EGG)) {
-            ai->attacker.livingPartySize++;
-
-            if (!(GetMonData(currentMon, MON_DATA_STATUS, NULL) & STATUS_NONE)) {
-                ai->attackerStatusedMons++;
-            }
-        }
-    }
-
     ai->targetDamagedMons = 0;
 
     // Target team loop:
@@ -1504,12 +1447,10 @@ static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker,
 
     ai->attackerHasDamagingMove = FALSE;
     ai->attackerHasSupereffectiveMove = FALSE;
-    ai->attackerKnowsPsychUp = FALSE;
-    ai->attackerMovesKnown = GetBattlerLearnedMoveCount(battleSystem, ctx, attacker);
 
-    /*Loop over all moves for checking certain conditions*/
-    /*Set up max roll damage calculations for all known moves.
-    Also check if user has a super-effective move*/
+    // Loop over all moves for checking certain conditions.
+    // Set up max roll damage calculations for all known moves.
+    // Also check if user has a super-effective move.
 
     for (int i = 0; i < ai->attackerMovesKnown; i++) {
         int move = ctx->battlemon[attacker].move[i];
@@ -1517,20 +1458,22 @@ static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker,
         int moveType = ctx->moveTbl[move].type;
 
         u16 specialMovePower = 0;
-        if (moveEffect == MOVE_EFFECT_RANDOM_POWER_10_CASES) { // average magnitude power
-            specialMovePower = 71;
+        if (moveEffect == MOVE_EFFECT_RANDOM_POWER_10_CASES) {
+            specialMovePower = 71; // Average magnitude power.
         }
 
         u32 temp = 0;
         ai->maxRollMoveDamages[i] = CalcBaseDamage(battleSystem, ctx, move, ctx->side_condition[ai->target.side], ctx->field_condition, specialMovePower, 0, ai->attacker.id, ai->target.id, 0);
         ai->maxRollMoveDamages[i] = TypeCalc(battleSystem, ctx, move, 0, attacker, ai->target.id, ai->maxRollMoveDamages[i], &temp);
 
-        /*Directly modify max roll damages for multihit moves by 3.0 (average damage is 3.1x)*/
-        // serparately add in type calc after base damage. will need to add in consideration for multihit moves
+        // Directly modify max roll damages for multihit moves by 3.0 (average damage is 3.1x).
+        // Separately add in type calc after base damage.
+        // TODO: Add in consideration for multihit moves.
         if (move == MOVE_EFFECT_MULTI_HIT) {
             ai->maxRollMoveDamages[i] = ai->maxRollMoveDamages[i] * 3;
         }
-        // if flat damage moves, set to level (even for psywave)
+        // If the move deals flat damage, set to level (even for psywave).
+        // DISCUSS: Make psywave calc more accurate?
         else if (moveEffect == MOVE_EFFECT_LEVEL_DAMAGE_FLAT || move == MOVE_EFFECT_RANDOM_DAMAGE_1_TO_150_LEVEL) {
             ai->maxRollMoveDamages[i] = ai->attacker.level;
         } else if (moveEffect == MOVE_EFFECT_20_DAMAGE_FLAT) { // Sonic Boom
@@ -1545,13 +1488,77 @@ static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker,
             ai->attackerHasDamagingMove = TRUE;
         }
 
-        if (move == MOVE_PSYCH_UP) {
-            ai->attackerKnowsPsychUp = TRUE;
-        }
-
+        ai->moveEffectiveness = 0;
         AITypeCalc(ctx, move, moveType, ai->attacker.ability, ai->target.ability, ai->target.itemHoldEffect, ctx->battlemon[target].type1, ctx->battlemon[target].type2, &ai->moveEffectiveness);
         if (ai->moveEffectiveness == MOVE_STATUS_SUPER_EFFECTIVE) {
             ai->attackerHasSupereffectiveMove = TRUE;
+        }
+    }
+}
+
+// Set up all of the AI variables, exlcuding the double battle related ones (which are setup explicitly in the TagStrategy flag).
+static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker, u32 target, AIContext *ai)
+{
+    struct BattleStruct *ctx = battleSystem->sp;
+
+    SetupTargetStateVariables(battleSystem, ctx, attacker, target, ai);
+
+    ai->attacker.id = attacker;
+    ai->attacker.side = BATTLER_IS_ENEMY(ai->attacker.id);
+    ai->attacker.level = ctx->battlemon[attacker].level;
+    ai->attacker.ability = ctx->battlemon[attacker].ability;
+    ai->attacker.item = ctx->battlemon[attacker].item;
+    ai->attacker.itemHoldEffect = BattleItemDataGet(ctx, ai->attacker.item, ITEM_PARAM_HOLD_EFFECT);
+
+    ai->attacker.hp = ctx->battlemon[attacker].hp;
+    ai->attacker.maxHP = ctx->battlemon[attacker].maxhp;
+    ai->attacker.percentHP = ai->attacker.hp * 100 / ai->attacker.maxHP;
+
+    ai->attacker.speed = ctx->battlemon[attacker].speed;
+
+    ai->attacker.partyIndex = ctx->sel_mons_no[attacker];
+    ai->attacker.turnsOnField = ctx->total_turn - ctx->battlemon[attacker].moveeffect.fakeOutCount;
+
+    ai->flingPower = BattleItemDataGet(ctx, ai->attacker.item, ITEM_PARAM_FLING_POWER);
+
+    // Evaluates to SPEEDCALC_ATTACKER_MOVES_FIRST, SPEEDCALC_TARGET_MOVES_FIRST or SPEEDCALC_TIE.
+    ai->speedCalc = CalcSpeed(battleSystem, ctx, ai->target.id, attacker, CALCSPEED_FLAG_NO_PRIORITY); // Checks actual turn order with field state considered.
+
+    ai->trickRoomActive = ctx->field_condition & FIELD_CONDITION_TRICK_ROOM;
+
+    // Check if ai->target has any IMPACTFUL hazards up (spikes at level 2 or higher).
+    ai->targetHasHazards = (ctx->side_condition[ai->target.side] & SIDE_STATUS_STEALTH_ROCK
+        || ctx->scw[ai->target.side].spikesLayers >= 2
+        || ctx->scw[ai->target.side].toxicSpikesLayers >= 1
+        || ctx->side_condition[ai->target.side] & SIDE_STATUS_STICKY_WEB);
+
+    ai->attacker.partySize = Battle_GetClientPartySize(battleSystem, attacker);
+    ai->attacker.livingPartySize = 0;
+
+    ai->attackerStatusedMons = 0;
+
+    // Attacker team loop:
+    for (int i = 0; i < ai->attacker.partySize; i++) {
+        struct PartyPokemon *currentMon = Battle_GetClientPartyMon(battleSystem, attacker, i);
+
+        if (!(GetMonData(currentMon, MON_DATA_HP, 0) == 0
+                || GetMonData(currentMon, MON_DATA_SPECIES_OR_EGG, 0) == SPECIES_NONE
+                || GetMonData(currentMon, MON_DATA_SPECIES_OR_EGG, 0) == SPECIES_EGG)) {
+            ai->attacker.livingPartySize++;
+
+            if (!(GetMonData(currentMon, MON_DATA_STATUS, NULL) & STATUS_NONE)) {
+                ai->attackerStatusedMons++;
+            }
+        }
+    }
+
+    ai->attackerKnowsPsychUp = FALSE;
+    ai->attackerMovesKnown = GetBattlerLearnedMoveCount(battleSystem, ctx, attacker);
+
+    for (int i = 0; i < ai->attackerMovesKnown; i++) {
+        if (ctx->battlemon[attacker].move[i] == MOVE_PSYCH_UP) {
+            ai->attackerKnowsPsychUp = TRUE;
+            break;
         }
     }
 }
