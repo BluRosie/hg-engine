@@ -1974,7 +1974,8 @@ static int MoveEffectEvaluator_Expert_HealTarget_Weather(AIContext *ai, struct B
     struct BattleStruct *ctx = battleSystem->sp;
     int moveScore = 0;
 
-    if (ctx->field_condition & FIELD_CONDITION_SANDSTORM_ALL // TODO: Shore Up
+    if ((ai->move == MOVE_SHORE_UP && (ctx->field_condition & FIELD_CONDITION_SUN_ALL))
+        || (ai->move != MOVE_SHORE_UP && (ctx->field_condition & FIELD_CONDITION_SANDSTORM_ALL))
         || ctx->field_condition & FIELD_CONDITION_RAIN_ALL
         || ctx->field_condition & FIELD_CONDITION_HAIL_ALL
         || ctx->field_condition & FIELD_CONDITION_SNOW_ALL) {
@@ -3429,7 +3430,8 @@ static int MoveEffectEvaluator_Expert_ToxicSpikes(AIContext *ai, struct BattleSy
 
     if (BattleRand(battleSystem) % 2 < 1) {
         moveScore += 1;
-        if (BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_FORCE_SWITCH)) { // TODO: Dragon Tail, etc.
+        if (BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_FORCE_SWITCH)
+            || BattlerHasMoveEffect(battleSystem, ai->attacker.id, MOVE_EFFECT_FORCE_SWITCH_HIT)) {
             if (BattleRand(battleSystem) % 4 < 3) {
                 moveScore += 1;
             }
