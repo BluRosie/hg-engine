@@ -306,7 +306,7 @@
 #define MOVE_EFFECT_PSYBLADE                                300
 #define MOVE_EFFECT_SLEEP_HIT                               301
 #define MOVE_EFFECT_SPICY_EXTRACT                           302
-#define MOVE_EFFECT_ATK_SP_ATK_SPEED_UP_2                   303
+#define MOVE_EFFECT_ATK_SP_ATK_SPEED_UP_2_LOSE_HALF_MAX_HP  303
 #define MOVE_EFFECT_SHED_TAIL                               304
 #define MOVE_EFFECT_AFTER_YOU                               305
 #define MOVE_EFFECT_QUASH                                   306

@@ -13,6 +13,7 @@
 
 static int MoveEffectEvaluator_Tag_None(UNUSED AIContext *ai_unused, UNUSED struct BattleSystem *battleSystem_unused);
 static int MoveEffectEvaluator_Tag_Status_Poison(AIContext *ai, struct BattleSystem *battleSystem);
+static int MoveEffectEvaluator_Tag_Rest(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Tag_Status_Paralyze(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Tag_Sandstorm(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Tag_Swagger(AIContext *ai, struct BattleSystem *battleSystem);
@@ -69,7 +70,7 @@ static MoveEffectEvaluator sTagMoveEffectEvaluators[MAX_BASE_MOVE_EFFECT_NUM + 1
     MoveEffectEvaluator_Tag_None,
     MoveEffectEvaluator_Tag_None,
     MoveEffectEvaluator_Tag_None,
-    MoveEffectEvaluator_Tag_None,
+    [MOVE_EFFECT_RECOVER_HEALTH_AND_SLEEP] = MoveEffectEvaluator_Tag_Rest,
     MoveEffectEvaluator_Tag_None,
     MoveEffectEvaluator_Tag_None,
     MoveEffectEvaluator_Tag_None,
@@ -472,6 +473,16 @@ static int MoveEffectEvaluator_Tag_Status_Poison(AIContext *ai, struct BattleSys
         }
     }
 
+    return 0;
+}
+
+static int MoveEffectEvaluator_Tag_Rest(AIContext *ai, struct BattleSystem *battleSystem)
+{
+    struct BattleStruct *ctx = battleSystem->sp;
+
+    if (ctx->battlemon[ai->partner].ability == ABILITY_SWEET_VEIL) {
+        return -10;
+    }
     return 0;
 }
 

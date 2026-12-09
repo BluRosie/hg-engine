@@ -3443,7 +3443,7 @@ int BattleController_CheckAbilityFailures4_StatBasedFailures(struct BattleSystem
         }
         break;
     case MOVE_EFFECT_ATK_SP_ATK_SPEED_UP_2_DEF_SP_DEF_DOWN:
-    case MOVE_EFFECT_ATK_SP_ATK_SPEED_UP_2:
+    case MOVE_EFFECT_ATK_SP_ATK_SPEED_UP_2_LOSE_HALF_MAX_HP:
         if (ctx->battlemon[defender].states[STAT_ATTACK] == 12
             && ctx->battlemon[defender].states[STAT_SPEED] == 12
             && ctx->battlemon[defender].states[STAT_SPECIAL_ATTACK] == 12) {
@@ -4984,7 +4984,7 @@ int BattleController_CheckMoveFailures3_StatsChanges(struct BattleSystem *bsys U
             }
             break;
         case MOVE_EFFECT_ATK_SP_ATK_SPEED_UP_2_DEF_SP_DEF_DOWN:
-        case MOVE_EFFECT_ATK_SP_ATK_SPEED_UP_2:
+        case MOVE_EFFECT_ATK_SP_ATK_SPEED_UP_2_LOSE_HALF_MAX_HP:
             if (ctx->battlemon[defender].states[STAT_ATTACK] == 12
             && ctx->battlemon[defender].states[STAT_SPEED] == 12
             && ctx->battlemon[defender].states[STAT_SPECIAL_ATTACK] == 12) {

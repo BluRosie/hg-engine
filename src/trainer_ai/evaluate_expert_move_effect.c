@@ -1144,7 +1144,7 @@ static int MoveEffectEvaluator_Expert_ForceSwitch(AIContext *ai, struct BattleSy
         if (BattleRand(battleSystem) % 4 < 3) {
             return 2;
         }
-    } else if (ai->targetHasHazards == TRUE) {
+    } else if (ai->targetHasHazards) {
         if (BattleRand(battleSystem) % 2 < 1) {
             return 2;
         }

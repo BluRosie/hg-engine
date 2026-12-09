@@ -76,8 +76,10 @@ static int MoveEffectEvaluator_Basic_StatDown_Attack_SpecialAttack(AIContext *ai
 static int MoveEffectEvaluator_Basic_DoublesOnly(UNUSED AIContext *ai_unused, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_Taunt(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_SwitchItems(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused);
+static int MoveEffectEvaluator_Basic_Wish(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_HasAlly(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_Ingrain(AIContext *ai, struct BattleSystem *battleSystem);
+static int MoveEffectEvaluator_Basic_Recycle(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_Endeavor(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused);
 static int MoveEffectEvaluator_Basic_Imprison(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_Refresh(AIContext *ai, struct BattleSystem *battleSystem);
@@ -93,7 +95,7 @@ static int MoveEffectEvaluator_Basic_Gravity(UNUSED AIContext *ai_unused, struct
 static int MoveEffectEvaluator_Basic_MiracleEye(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_NaturalGift(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused);
 static int MoveEffectEvaluator_Basic_Tailwind(AIContext *ai, struct BattleSystem *battleSystem);
-static int MoveEffectEvaluator_Basic_StatUp_Random(AIContext *ai, struct BattleSystem *battleSystem);
+static int MoveEffectEvaluator_Basic_StatUp_AnyAll(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_TargetMovesFirst(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused);
 static int MoveEffectEvaluator_Basic_Embargo(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_Fling(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused);
@@ -121,11 +123,14 @@ static int MoveEffectEvaluator_Basic_SetType_Water(AIContext *ai, struct BattleS
 static int MoveEffectEvaluator_Basic_StatUp_Attack_Defense_Accuracy(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_StatUp_Attack_SpecialAttack_Speed(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_StatUp_Attack_SpecialAttack(AIContext *ai, struct BattleSystem *battleSystem);
+static int MoveEffectEvaluator_Basic_FilletAway(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_ShedTail(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_Snow(UNUSED AIContext *ai_unused, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_StickyWeb(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_StatUp_Attack_Defense_Speed(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_HasItem_Target(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused);
+static int MoveEffectEvaluator_Basic_CutHP_33Percent(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused);
+static int MoveEffectEvaluator_Basic_ClangorousSoul(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_VenomDrench(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_AddType_Grass(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_AddType_Ghost(AIContext *ai, struct BattleSystem *battleSystem);
@@ -134,6 +139,7 @@ static int MoveEffectEvaluator_Basic_AuroraVeil(AIContext *ai, struct BattleSyst
 static int MoveEffectEvaluator_Basic_HealTarget(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_HealHP_Doubles(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_StatUp_Attack_Doubles(AIContext *ai, struct BattleSystem *battleSystem);
+static int MoveEffectEvaluator_Basic_PartingShot(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_HasType_Fire(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_HasType_Electric(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_Belch(AIContext *ai, struct BattleSystem *battleSystem);
@@ -324,12 +330,12 @@ static MoveEffectEvaluator sBasicMoveEffectEvaluators[MAX_BASE_MOVE_EFFECT_NUM +
     [MOVE_EFFECT_BOOST_ALLY_POWER_BY_50_PERCENT] = MoveEffectEvaluator_Basic_DoublesOnly,
     [MOVE_EFFECT_SWITCH_HELD_ITEMS] = MoveEffectEvaluator_Basic_SwitchItems,
     [MOVE_EFFECT_COPY_ABILITY] = MoveEffectEvaluator_Basic_None, // TODO: Immutable or matching abilities
-    [MOVE_EFFECT_HEAL_IN_3_TURNS] = MoveEffectEvaluator_Basic_None, // TODO: Wish in effect
+    [MOVE_EFFECT_HEAL_IN_3_TURNS] = MoveEffectEvaluator_Basic_Wish,
     [MOVE_EFFECT_USE_RANDOM_ALLY_MOVE] = MoveEffectEvaluator_Basic_HasAlly,
     [MOVE_EFFECT_GROUND_TRAP_USER_CONTINUOUS_HEAL] = MoveEffectEvaluator_Basic_Ingrain,
     [MOVE_EFFECT_USER_ATK_DEF_DOWN_HIT] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_MAGIC_COAT] = MoveEffectEvaluator_Basic_None,
-    [MOVE_EFFECT_RECYCLE] = MoveEffectEvaluator_Basic_None, // TODO: Nothing to recycle
+    [MOVE_EFFECT_RECYCLE] = MoveEffectEvaluator_Basic_Recycle,
     [MOVE_EFFECT_DOUBLE_DAMAGE_IF_HIT] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_REMOVE_SCREENS] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_STATUS_SLEEP_NEXT_TURN] = MoveEffectEvaluator_Basic_Status_Sleep,
@@ -371,7 +377,7 @@ static MoveEffectEvaluator sBasicMoveEffectEvaluators[MAX_BASE_MOVE_EFFECT_NUM +
     [MOVE_EFFECT_REMOVE_PROTECT] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_EAT_BERRY] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_DOUBLE_SPEED_3_TURNS] = MoveEffectEvaluator_Basic_Tailwind,
-    [MOVE_EFFECT_RANDOM_STAT_UP_2] = MoveEffectEvaluator_Basic_StatUp_Random,
+    [MOVE_EFFECT_RANDOM_STAT_UP_2] = MoveEffectEvaluator_Basic_StatUp_AnyAll,
     [MOVE_EFFECT_METAL_BURST] = MoveEffectEvaluator_Basic_TargetMovesFirst,
     [MOVE_EFFECT_SWITCH_HIT] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_USER_DEF_SP_DEF_DOWN_HIT] = MoveEffectEvaluator_Basic_None,
@@ -448,7 +454,7 @@ static MoveEffectEvaluator sBasicMoveEffectEvaluators[MAX_BASE_MOVE_EFFECT_NUM +
     [MOVE_EFFECT_PSYBLADE] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_SLEEP_HIT] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_SPICY_EXTRACT] = MoveEffectEvaluator_Basic_None, // TODO: Different cases for different target types.
-    [MOVE_EFFECT_ATK_SP_ATK_SPEED_UP_2] = MoveEffectEvaluator_Basic_None, // TODO: Why is this const outdated?
+    [MOVE_EFFECT_ATK_SP_ATK_SPEED_UP_2_LOSE_HALF_MAX_HP] = MoveEffectEvaluator_Basic_FilletAway,
     [MOVE_EFFECT_SHED_TAIL] = MoveEffectEvaluator_Basic_ShedTail,
     [MOVE_EFFECT_AFTER_YOU] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_QUASH] = MoveEffectEvaluator_Basic_None,
@@ -491,7 +497,7 @@ static MoveEffectEvaluator sBasicMoveEffectEvaluators[MAX_BASE_MOVE_EFFECT_NUM +
     [MOVE_EFFECT_USER_DEF_DOWN_HIT_REMOVE_PROTECT] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_ATK_DEF_SPEED_UP] = MoveEffectEvaluator_Basic_StatUp_Attack_Defense_Speed,
     [MOVE_EFFECT_POLTERGEIST] = MoveEffectEvaluator_Basic_HasItem_Target,
-    [MOVE_EFFECT_RAISE_ALL_STATS_LOSE_THIRD_MAX_HP] = MoveEffectEvaluator_Basic_None, // TODO: Probably Acupressure + CutHP
+    [MOVE_EFFECT_RAISE_ALL_STATS_LOSE_THIRD_MAX_HP] = MoveEffectEvaluator_Basic_ClangorousSoul,
     [MOVE_EFFECT_RECOVER_THREE_QUARTERS_DAMAGE_DEALT] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_RECOVER_HALF_DAMAGE_DEALT_BURN_HIT] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_FICKLE_BEAM] = MoveEffectEvaluator_Basic_None,
@@ -534,7 +540,7 @@ static MoveEffectEvaluator sBasicMoveEffectEvaluators[MAX_BASE_MOVE_EFFECT_NUM +
     [MOVE_EFFECT_DECORATE] = MoveEffectEvaluator_Basic_None, // TODO: Not DoublesOnly due to Contrary shenanigans.
     [MOVE_EFFECT_END_TERRAIN] = MoveEffectEvaluator_Basic_None, // TODO: Same issue as setting terrain, only fails for Steamroller
     [MOVE_EFFECT_FELL_STINGER] = MoveEffectEvaluator_Basic_None,
-    [MOVE_EFFECT_PARTING_SHOT] = MoveEffectEvaluator_Basic_None, // TODO: StatDown_Attack_SpecialAttack + HasLivingAlly
+    [MOVE_EFFECT_PARTING_SHOT] = MoveEffectEvaluator_Basic_PartingShot,
     [MOVE_EFFECT_CLEAR_SMOG] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_ION_DELUGE] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_ION_DELUGE_HIT] = MoveEffectEvaluator_Basic_None,
@@ -830,7 +836,6 @@ static int MoveEffectEvaluator_Basic_Rest(AIContext *ai, struct BattleSystem *ba
         || ai->attacker.ability == ABILITY_PURIFYING_SALT
         || (ai->attacker.ability == ABILITY_LEAF_GUARD && ctx->field_condition & FIELD_CONDITION_SUN_ALL)
         || ctx->field_condition & FIELD_CONDITION_UPROAR
-        // TODO: Affected by Sweet Veil
         || (IsClientGrounded(ctx, ai->attacker.id) && (ctx->terrainOverlay.type == ELECTRIC_TERRAIN || ctx->terrainOverlay.type == MISTY_TERRAIN))) {
         return -10;
     }
@@ -870,7 +875,7 @@ static int MoveEffectEvaluator_Basic_Status_Confuse(AIContext *ai, struct Battle
 {
     struct BattleStruct *ctx = battleSystem->sp;
 
-    if ((ctx->battlemon[ai->target.id].condition2 & STATUS2_CONFUSION) // TODO: Fold into status immunity flags.
+    if ((ctx->battlemon[ai->target.id].condition2 & STATUS2_CONFUSION)
         || ctx->side_condition[ai->target.side] & SIDE_STATUS_SAFEGUARD
         || ai->target.ability == ABILITY_OWN_TEMPO) {
         return -10;
@@ -1081,7 +1086,7 @@ static int MoveEffectEvaluator_Basic_Status_Infatuate(AIContext *ai, struct Batt
 {
     struct BattleStruct *ctx = battleSystem->sp;
 
-    if ((ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT) // TODO: Fold into status immunity flags.
+    if ((ctx->battlemon[ai->target.id].condition2 & STATUS2_ATTRACT)
         || ctx->battlemon[ai->target.id].sex == ctx->battlemon[ai->attacker.id].sex
         || ctx->battlemon[ai->target.id].sex == POKEMON_GENDER_UNKNOWN
         || ai->target.ability == ABILITY_OBLIVIOUS) {
@@ -1240,6 +1245,16 @@ static int MoveEffectEvaluator_Basic_SwitchItems(AIContext *ai, UNUSED struct Ba
     return 0;
 }
 
+static int MoveEffectEvaluator_Basic_Wish(AIContext *ai, struct BattleSystem *battleSystem)
+{
+    struct BattleStruct *ctx = battleSystem->sp;
+
+    if (ctx->fcc.wish_count[ai->target.id]) {
+        return -10;
+    }
+    return 0;
+}
+
 static int MoveEffectEvaluator_Basic_HasAlly(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
 {
     if (ai->target.partySize > 1) {
@@ -1253,6 +1268,16 @@ static int MoveEffectEvaluator_Basic_Ingrain(AIContext *ai, struct BattleSystem 
     struct BattleStruct *ctx = battleSystem->sp;
 
     if (ctx->battlemon[ai->target.id].effect_of_moves & MOVE_EFFECT_FLAG_INGRAIN) {
+        return -10;
+    }
+    return 0;
+}
+
+static int MoveEffectEvaluator_Basic_Recycle(AIContext *ai, struct BattleSystem *battleSystem)
+{
+    struct BattleStruct *ctx = battleSystem->sp;
+
+    if (!ctx->recycle_item[ai->target.id]) {
         return -10;
     }
     return 0;
@@ -1384,7 +1409,7 @@ static int MoveEffectEvaluator_Basic_Tailwind(AIContext *ai, struct BattleSystem
     return 0;
 }
 
-static int MoveEffectEvaluator_Basic_StatUp_Random(AIContext *ai, struct BattleSystem *battleSystem)
+static int MoveEffectEvaluator_Basic_StatUp_AnyAll(AIContext *ai, struct BattleSystem *battleSystem)
 {
     if (BattlerHasStatStageOrGreater(battleSystem, ai->target.id, 12)) {
         return -10;
@@ -1468,7 +1493,7 @@ static int MoveEffectEvaluator_Basic_LuckyChant(AIContext *ai, struct BattleSyst
 {
     struct BattleStruct *ctx = battleSystem->sp;
 
-    if (ctx->battlemon[ai->target.id].condition2 & SIDE_STATUS_LUCKY_CHANT) { // TODO: Fix (side_condition[side])
+    if (ctx->side_condition[ai->target.side] & SIDE_STATUS_LUCKY_CHANT) {
         return -10;
     }
     return 0;
@@ -1572,10 +1597,23 @@ static int MoveEffectEvaluator_Basic_Defog(AIContext *ai, struct BattleSystem *b
 {
     struct BattleStruct *ctx = battleSystem->sp;
 
-    if (ai->target.livingPartySize == 1
-        || (ctx->scw[ai->attacker.side].toxicSpikesLayers == 0
-            && ctx->scw[ai->attacker.side].spikesLayers == 0
-            && !(ctx->side_condition[ai->target.side] & SIDE_STATUS_STEALTH_ROCK))) { // TODO: Account for screens and needleslly removing own hazards.
+    // Disincentivize if we have no need to remove the enemy's hazards and they don't have anything on their side to remove.
+    if ((ai->attacker.livingPartySize == 1
+            || (ctx->scw[ai->attacker.side].toxicSpikesLayers == 0
+                && ctx->scw[ai->attacker.side].spikesLayers == 0
+                && !(ctx->side_condition[ai->attacker.side] & SIDE_STATUS_STEALTH_ROCK)
+                && !(ctx->side_condition[ai->attacker.side] & SIDE_STATUS_STICKY_WEB)))
+        && !(ctx->side_condition[ai->target.side] & SIDE_STATUS_LIGHT_SCREEN)
+        && !(ctx->side_condition[ai->target.side] & SIDE_STATUS_REFLECT)
+        && !(ctx->side_condition[ai->target.side] & SIDE_STATUS_AURORA_VEIL)
+        && !(ctx->side_condition[ai->target.side] & SIDE_STATUS_SAFEGUARD)
+        && !(ctx->side_condition[ai->target.side] & SIDE_STATUS_MIST)) {
+        return -10;
+    } else if (ai->target.livingPartySize > 1 // Disincentivize if we would remove our own hazards when the enemy is still being affected by them.
+        && (ctx->scw[ai->target.side].toxicSpikesLayers > 0
+            || ctx->scw[ai->target.side].spikesLayers > 0
+            || (ctx->side_condition[ai->target.side] & SIDE_STATUS_STEALTH_ROCK)
+            || (ctx->side_condition[ai->target.side] & SIDE_STATUS_STICKY_WEB))) {
         return -10;
     }
     return 0;
@@ -1617,11 +1655,10 @@ static int MoveEffectEvaluator_Basic_SelfSacrifice(AIContext *ai, UNUSED struct 
 {
     if (ai->attacker.livingPartySize == 1) {
         return -30;
+    } else if (ai->targetDamagedMons > 0 && ai->attackerStatusedMons > 0) {
+        return 0;
     }
     return -20;
-
-    // TODO:
-    // ai->defenderDamagedMons > 0 && ai->attackerStatusedMons > 0
 }
 
 static int MoveEffectEvaluator_Basic_StatUp_Attack_Accuracy(AIContext *ai, struct BattleSystem *battleSystem)
@@ -1659,6 +1696,11 @@ static int MoveEffectEvaluator_Basic_StatUp_Attack_SpecialAttack_Speed(AIContext
 static int MoveEffectEvaluator_Basic_StatUp_Attack_SpecialAttack(AIContext *ai, struct BattleSystem *battleSystem)
 {
     return MoveEffectEvaluator_Basic_StatUp_Attack(ai, battleSystem) + MoveEffectEvaluator_Basic_StatUp_SpecialAttack(ai, battleSystem);
+}
+
+static int MoveEffectEvaluator_Basic_FilletAway(AIContext *ai, struct BattleSystem *battleSystem)
+{
+    return MoveEffectEvaluator_Basic_StatUp_Attack_SpecialAttack_Speed(ai, battleSystem) + MoveEffectEvaluator_Basic_CutHP_50Percent(ai, battleSystem);
 }
 
 static int MoveEffectEvaluator_Basic_ShedTail(AIContext *ai, struct BattleSystem *battleSystem)
@@ -1700,6 +1742,19 @@ static int MoveEffectEvaluator_Basic_HasItem_Target(AIContext *ai, UNUSED struct
     }
 
     return 0;
+}
+
+static int MoveEffectEvaluator_Basic_CutHP_33Percent(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused)
+{
+    if (ai->attacker.percentHP <= 33) {
+        return -10;
+    }
+    return 0;
+}
+
+static int MoveEffectEvaluator_Basic_ClangorousSoul(AIContext *ai, struct BattleSystem *battleSystem)
+{
+    return MoveEffectEvaluator_Basic_StatUp_AnyAll(ai, battleSystem) + MoveEffectEvaluator_Basic_CutHP_33Percent(ai, battleSystem);
 }
 
 static int MoveEffectEvaluator_Basic_VenomDrench(AIContext *ai, struct BattleSystem *battleSystem)
@@ -1795,6 +1850,11 @@ static int MoveEffectEvaluator_Basic_StatUp_Attack_Doubles(AIContext *ai, struct
     }
 
     return 0;
+}
+
+static int MoveEffectEvaluator_Basic_PartingShot(AIContext *ai, struct BattleSystem *battleSystem)
+{
+    return MoveEffectEvaluator_Basic_StatDown_Attack_SpecialAttack(ai, battleSystem) + MoveEffectEvaluator_Basic_HasLivingAlly(ai, battleSystem);
 }
 
 static int MoveEffectEvaluator_Basic_HasType_Fire(AIContext *ai, struct BattleSystem *battleSystem)
