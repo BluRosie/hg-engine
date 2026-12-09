@@ -14,91 +14,85 @@
 #include "battle.h"
 #include "pokemon.h"
 
-// function declarations
-void AITypeCalc(struct BattleStruct *sp, u32 move, u32 type, int atkAbility, int defAbility, int held_effect, int type1, int type2, u32 *flag);
+void BattleSystem_ApplyTypeChart(struct BattleStruct *ctx, u32 move, u32 type, int atkAbility, int defAbility, int held_effect, int type1, int type2, int type3, u32 *flag);
 
 /**
  *  @brief set up type calc flags for AI to respect and make decisions based on
  *
- *  @param sp global battle structure
+ *  @param ctx global battle structure
  *  @param move index of the move being used
  *  @param atkAbility ability of the attacker
  *  @param defAbility ability of the defender
  *  @param held_effect held item effect of the defender
  *  @param type1 primary type of defender
  *  @param type2 secondary type of defender
+ *  @param type3 tertiary type of defender (defaults to TYPE_TYPELESS)
  *  @param flag flags to modify so that the AI knows what decision to make
  */
-void AITypeCalc(struct BattleStruct *sp, u32 move, u32 type, int atkAbility, int defAbility, int held_effect, int type1, int type2, u32 *flag)
+void BattleSystem_ApplyTypeChart(struct BattleStruct *ctx, u32 move, u32 type, int atkAbility, int defAbility, int held_effect, int type1, int type2, int type3, u32 *flag)
 {
-    int i;
-    u8 typeLocal;
-
     if (move == MOVE_STRUGGLE) {
         return;
     }
 
-    typeLocal = GetAdjustedMoveTypeBasics(sp, move, atkAbility, type); // not just normalize, now others
+    u8 typeLocal = GetAdjustedMoveTypeBasics(ctx, move, atkAbility, type); // not just normalize, now others
 
     if ((atkAbility != ABILITY_MOLD_BREAKER)
         && (defAbility == ABILITY_LEVITATE || defAbility == ABILITY_EELEVATE)
         && (typeLocal == TYPE_GROUND)
-        && ((sp->field_condition & FIELD_CONDITION_GRAVITY) == 0)
+        && ((ctx->field_condition & FIELD_CONDITION_GRAVITY) == 0)
         && (held_effect != HOLD_EFFECT_SPEED_DOWN_GROUNDED)
-        && !(sp->moveConditionsFlags[sp->defence_client].grounded)) {
-        flag[0] |= MOVE_STATUS_NO_EFFECT; // not "not very effective", ineffective
+        && !(ctx->moveConditionsFlags[ctx->defence_client].grounded)) {
+        flag[0] |= MOVE_STATUS_NO_EFFECT;
     } else if ((typeLocal == TYPE_GROUND)
-        && ((sp->field_condition & FIELD_CONDITION_GRAVITY) == 0)
-        && !(sp->moveConditionsFlags[sp->defence_client].grounded)
+        && ((ctx->field_condition & FIELD_CONDITION_GRAVITY) == 0)
+        && !(ctx->moveConditionsFlags[ctx->defence_client].grounded)
         && (held_effect == HOLD_EFFECT_UNGROUND_DESTROYED_ON_HIT)) {
-        flag[0] |= MOVE_STATUS_NO_EFFECT; // not "not very effective", ineffective
+        flag[0] |= MOVE_STATUS_NO_EFFECT;
     } else {
-        i = 0;
-        while (TypeEffectivenessTable[i][0] != TYPE_ENDTABLE) {
-            if (TypeEffectivenessTable[i][0] == TYPE_RING_TARGET) {
+        int index = 0;
+        while (TypeEffectivenessTable[index][0] != TYPE_ENDTABLE) {
+            if (TypeEffectivenessTable[index][0] == TYPE_RING_TARGET) {
                 if (held_effect == HOLD_EFFECT_LOSE_TYPE_IMMUNITIES) {
                     break;
                 } else {
-                    i++;
+                    index++;
                     continue;
                 }
-            } else if (TypeEffectivenessTable[i][0] == TYPE_FORESIGHT) {
+            } else if (TypeEffectivenessTable[index][0] == TYPE_FORESIGHT) {
                 if (atkAbility == ABILITY_SCRAPPY || atkAbility == ABILITY_MINDS_EYE) {
                     break;
                 } else {
-                    i++;
+                    index++;
                     continue;
                 }
             }
             // TODO: Handle Primal Weathers so that the AI knows about them
-            if (TypeEffectivenessTable[i][0] == typeLocal) {
-                if (TypeEffectivenessTable[i][1] == type1) {
-                    if (AI_ShouldUseNormalTypeEffCalc(sp, held_effect, i) == TRUE) {
-                        u8 typeEffectiveness = UpdateTypeEffectiveness(move, type1, TypeEffectivenessTable[i][2]);
+            if (TypeEffectivenessTable[index][0] == typeLocal) {
+                if (TypeEffectivenessTable[index][1] == type1) {
+                    if (AI_ShouldUseNormalTypeEffCalc(ctx, held_effect, index) == TRUE) {
+                        u8 typeEffectiveness = UpdateTypeEffectiveness(move, type1, TypeEffectivenessTable[index][2]);
                         AI_TypeCheckCalc(typeEffectiveness, flag);
                     }
-                } else if (TypeEffectivenessTable[i][1] == type2) {
-                    if (AI_ShouldUseNormalTypeEffCalc(sp, held_effect, i) == TRUE) {
-                        u8 typeEffectiveness = UpdateTypeEffectiveness(move, type2, TypeEffectivenessTable[i][2]);
+                } else if (TypeEffectivenessTable[index][1] == type2) {
+                    if (AI_ShouldUseNormalTypeEffCalc(ctx, held_effect, index) == TRUE) {
+                        u8 typeEffectiveness = UpdateTypeEffectiveness(move, type2, TypeEffectivenessTable[index][2]);
+                        AI_TypeCheckCalc(typeEffectiveness, flag);
+                    }
+                } else if (TypeEffectivenessTable[index][1] == type3) {
+                    if (AI_ShouldUseNormalTypeEffCalc(ctx, held_effect, index) == TRUE) {
+                        u8 typeEffectiveness = UpdateTypeEffectiveness(move, type3, TypeEffectivenessTable[index][2]);
                         AI_TypeCheckCalc(typeEffectiveness, flag);
                     }
                 }
-                /*else if ((TypeEffectivenessTable[i][1] == type3))
-                {
-                    if (AI_ShouldUseNormalTypeEffCalc(sp, held_effect, i) == TRUE)
-                    {
-                        u8 typeEffectiveness = UpdateTypeEffectiveness(move, type3, TypeEffectivenessTable[i][2]);
-                        AI_TypeCheckCalc(typeEffectiveness, flag);
-                    }
-                } */
             }
-            i++;
+            index++;
         }
     }
 
     if ((atkAbility != ABILITY_MOLD_BREAKER)
         && (defAbility == ABILITY_WONDER_GUARD)
-        && (ShouldDelayTurnEffectivenessChecking(sp, move))
+        && (ShouldDelayTurnEffectivenessChecking(ctx, move))
         && (((flag[0] & MOVE_STATUS_SUPER_EFFECTIVE) == 0) || ((flag[0] & (MOVE_STATUS_SUPER_EFFECTIVE | MOVE_STATUS_NOT_VERY_EFFECTIVE)) == (MOVE_STATUS_SUPER_EFFECTIVE | MOVE_STATUS_NOT_VERY_EFFECTIVE)))) {
         flag[0] |= MOVE_STATUS_NO_EFFECT; // not "not very effective", ineffective
     }
@@ -110,12 +104,12 @@ void AITypeCalc(struct BattleStruct *sp, u32 move, u32 type, int atkAbility, int
  *  @brief see if bind should restrain switching for AI
  *
  *  @param bw battle work structure
- *  @param sp global battle structure
+ *  @param ctx global battle structure
  *  @param battler battler whose bind counter to check
  *  @return TRUE if the switch should not be able to happen, FALSE otherwise
  */
-BOOL SeeIfBindShouldRestrainSwitch(struct BattleSystem *bw UNUSED, struct BattleStruct *sp, u32 battler)
+BOOL SeeIfBindShouldRestrainSwitch(struct BattleSystem *bw UNUSED, struct BattleStruct *ctx, u32 battler)
 {
-    // debug_printf("Battler %d can%s switch out.\n", battler, (sp->binding_turns[battler] != 0) ? "'t" : "");
-    return sp->binding_turns[battler] != 0 || sp->moveConditionsFlags[battler].octolockFlags.isActive;
+    // debug_printf("Battler %d can%s switch out.\n", battler, (ctx->binding_turns[battler] != 0) ? "'t" : "");
+    return ctx->binding_turns[battler] != 0 || ctx->moveConditionsFlags[battler].octolockFlags.isActive;
 }

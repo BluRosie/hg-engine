@@ -543,7 +543,7 @@ static int MoveEffectEvaluator_Tag_Quake(AIContext *ai, struct BattleSystem *bat
     u32 effectivenessOnPartner;
 
     if (ai->target.id != ai->partner && ctx->battlemon[ai->partner].hp > 0) {
-        AITypeCalc(ctx, MOVE_EARTHQUAKE, TYPE_GROUND, ai->attacker.ability, ai->partnerAbility, BattleItemDataGet(ctx, ai->partnerItem, 1), ctx->battlemon[ai->partner].type1, ctx->battlemon[ai->partner].type2, &effectivenessOnPartner);
+        BattleSystem_ApplyTypeChart(ctx, MOVE_EARTHQUAKE, TYPE_GROUND, ai->attacker.ability, ai->partnerAbility, BattleItemDataGet(ctx, ai->partnerItem, 1), ctx->battlemon[ai->partner].type1, ctx->battlemon[ai->partner].type2, ctx->battlemon[ai->partner].type3, &effectivenessOnPartner);
         if (ai->partnerAbility == ABILITY_LEVITATE || ai->partnerAbility == ABILITY_EARTH_EATER
             || HasType(ctx, ai->partner, TYPE_FLYING)
             || ctx->battlemon[ai->partner].effect_of_moves & MOVE_EFFECT_FLAG_MAGNET_RISE) {

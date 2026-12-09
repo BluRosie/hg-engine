@@ -224,7 +224,7 @@ int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int attacker)
                 if (move) {
                     u32 moveStatusFlags = 0;
 
-                    AITypeCalc(ctx,
+                    BattleSystem_ApplyTypeChart(ctx,
                         move,
                         moveType,
                         GetMonData(mon, MON_DATA_ABILITY, 0),
@@ -232,6 +232,7 @@ int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int attacker)
                         BattleItemDataGet(ctx, GetMonData(mon, MON_DATA_HELD_ITEM, 0), 1),
                         GetMonData(mon, MON_DATA_TYPE_1, 0),
                         GetMonData(mon, MON_DATA_TYPE_2, 0),
+                        ctx->battlemon[defender].type3,
                         &moveStatusFlags);
 
                     if (moveStatusFlags & MOVE_STATUS_SUPER_EFFECTIVE) {
@@ -501,7 +502,7 @@ BOOL AI_CannotDamageWonderGuard(struct BattleSystem *battleSystem, struct Battle
             u16 move = ctx->battlemon[battler].move[moveSlot];
             if (move) {
                 effectiveness = 0;
-                AITypeCalc(ctx, // BattleSystem_ApplyTypeChart
+                BattleSystem_ApplyTypeChart(ctx,
                     move,
                     ctx->moveTbl[move].type, // TrainerAI_MoveType?
                     ctx->battlemon[battler].ability,
@@ -509,6 +510,7 @@ BOOL AI_CannotDamageWonderGuard(struct BattleSystem *battleSystem, struct Battle
                     BattleItemDataGet(ctx, ctx->battlemon[BATTLER_OPPONENT(battler)].item, 1),
                     ctx->battlemon[BATTLER_OPPONENT(battler)].type1,
                     ctx->battlemon[BATTLER_OPPONENT(battler)].type2,
+                    ctx->battlemon[BATTLER_OPPONENT(battler)].type3,
                     &effectiveness);
 
                 if (effectiveness & MOVE_STATUS_SUPER_EFFECTIVE) {
@@ -530,7 +532,7 @@ BOOL AI_CannotDamageWonderGuard(struct BattleSystem *battleSystem, struct Battle
                     if (move) {
                         effectiveness = 0;
 
-                        AITypeCalc(ctx,
+                        BattleSystem_ApplyTypeChart(ctx,
                             move,
                             ctx->moveTbl[move].type, // Move_CalcVariableDamageType?
                             GetMonData(mon, MON_DATA_ABILITY, 0),
@@ -538,6 +540,7 @@ BOOL AI_CannotDamageWonderGuard(struct BattleSystem *battleSystem, struct Battle
                             BattleItemDataGet(ctx, ctx->battlemon[BATTLER_OPPONENT(battler)].item, 1),
                             ctx->battlemon[BATTLER_OPPONENT(battler)].type1,
                             ctx->battlemon[BATTLER_OPPONENT(battler)].type2,
+                            ctx->battlemon[BATTLER_OPPONENT(battler)].type3,
                             &effectiveness);
 
                         // If this party member has a super-effective move, switch 2/3 of the time
@@ -587,7 +590,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
 
             u32 effectiveness = 0;
             if (ctx->battlemon[defender1].hp) {
-                AITypeCalc(ctx, move, type, ctx->battlemon[battler].ability, ctx->battlemon[defender1].ability, BattleItemDataGet(ctx, ctx->battlemon[defender1].item, 1), ctx->battlemon[defender1].type1, ctx->battlemon[defender1].type2, &effectiveness);
+                BattleSystem_ApplyTypeChart(ctx, move, type, ctx->battlemon[battler].ability, ctx->battlemon[defender1].ability, BattleItemDataGet(ctx, ctx->battlemon[defender1].item, 1), ctx->battlemon[defender1].type1, ctx->battlemon[defender1].type2, ctx->battlemon[defender1].type3, &effectiveness);
             }
 
             if ((effectiveness & MOVE_STATUS_NO_EFFECT) == FALSE) {
@@ -596,7 +599,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
 
             effectiveness = 0;
             if (ctx->battlemon[defender2].hp) {
-                AITypeCalc(ctx, move, type, ctx->battlemon[battler].ability, ctx->battlemon[defender2].ability, BattleItemDataGet(ctx, ctx->battlemon[defender2].item, 1), ctx->battlemon[defender2].type1, ctx->battlemon[defender2].type2, &effectiveness);
+                BattleSystem_ApplyTypeChart(ctx, move, type, ctx->battlemon[battler].ability, ctx->battlemon[defender2].ability, BattleItemDataGet(ctx, ctx->battlemon[defender2].item, 1), ctx->battlemon[defender2].type1, ctx->battlemon[defender2].type2, ctx->battlemon[defender1].type3, &effectiveness);
             }
 
             if ((effectiveness & MOVE_STATUS_NO_EFFECT) == FALSE) {
@@ -637,7 +640,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
 
                     u32 effectiveness = 0;
                     if (ctx->battlemon[defender1].hp) {
-                        AITypeCalc(ctx,
+                        BattleSystem_ApplyTypeChart(ctx,
                             move,
                             type,
                             GetMonData(mon, MON_DATA_ABILITY, NULL),
@@ -645,6 +648,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
                             BattleItemDataGet(ctx, ctx->battlemon[defender1].item, 1),
                             ctx->battlemon[defender1].type1,
                             ctx->battlemon[defender1].type2,
+                            ctx->battlemon[defender1].type3,
                             &effectiveness);
                     }
                     if ((effectiveness & MOVE_STATUS_SUPER_EFFECTIVE) && BattleRand(battleSystem) % 3 < 2) {
@@ -654,7 +658,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
 
                     effectiveness = 0;
                     if (ctx->battlemon[defender2].hp) {
-                        AITypeCalc(ctx,
+                        BattleSystem_ApplyTypeChart(ctx,
                             move,
                             type,
                             GetMonData(mon, MON_DATA_ABILITY, NULL),
@@ -662,6 +666,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
                             BattleItemDataGet(ctx, ctx->battlemon[defender2].item, 1),
                             ctx->battlemon[defender2].type1,
                             ctx->battlemon[defender2].type2,
+                            ctx->battlemon[defender2].type3,
                             &effectiveness);
                     }
                     if ((effectiveness & MOVE_STATUS_SUPER_EFFECTIVE) && BattleRand(battleSystem) % 3 < 2) {
@@ -694,7 +699,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
                 if (move && ctx->moveTbl[move].power) {
                     u32 effectiveness = 0;
                     if (ctx->battlemon[defender1].hp) {
-                        AITypeCalc(ctx,
+                        BattleSystem_ApplyTypeChart(ctx,
                             move,
                             type,
                             GetMonData(mon, MON_DATA_ABILITY, NULL),
@@ -702,6 +707,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
                             BattleItemDataGet(ctx, ctx->battlemon[defender1].item, 1),
                             ctx->battlemon[defender1].type1,
                             ctx->battlemon[defender1].type2,
+                            ctx->battlemon[defender1].type3,
                             &effectiveness);
                     }
 
@@ -712,7 +718,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
 
                     effectiveness = 0;
                     if (ctx->battlemon[defender2].hp) {
-                        AITypeCalc(ctx,
+                        BattleSystem_ApplyTypeChart(ctx,
                             move,
                             type,
                             GetMonData(mon, MON_DATA_ABILITY, NULL),
@@ -720,6 +726,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
                             BattleItemDataGet(ctx, ctx->battlemon[defender2].item, 1),
                             ctx->battlemon[defender2].type1,
                             ctx->battlemon[defender2].type2,
+                            ctx->battlemon[defender2].type3,
                             &effectiveness);
                     }
 
@@ -921,7 +928,7 @@ BOOL AI_HasSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleSt
         if (move) {
             u32 effectiveness = 0;
 
-            AITypeCalc(ctx,
+            BattleSystem_ApplyTypeChart(ctx,
                 move,
                 ctx->moveTbl[move].type, // TrainerAI_MoveType?
                 ctx->battlemon[battler].ability,
@@ -929,6 +936,7 @@ BOOL AI_HasSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleSt
                 BattleItemDataGet(ctx, ctx->battlemon[defender].item, 1),
                 ctx->battlemon[defender].type1,
                 ctx->battlemon[defender].type2,
+                ctx->battlemon[defender].type3,
                 &effectiveness);
 
             // If the defending mon is weak to our move, return TRUE 90-100% of the time.
@@ -950,7 +958,7 @@ BOOL AI_HasSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleSt
         if (move) {
             u32 effectiveness = 0;
 
-            AITypeCalc(ctx,
+            BattleSystem_ApplyTypeChart(ctx,
                 move,
                 ctx->moveTbl[move].type,
                 ctx->battlemon[battler].ability,
@@ -958,6 +966,7 @@ BOOL AI_HasSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleSt
                 BattleItemDataGet(ctx, ctx->battlemon[defender].item, 1),
                 ctx->battlemon[defender].type1,
                 ctx->battlemon[defender].type2,
+                ctx->battlemon[defender].type3,
                 &effectiveness);
 
             // If the defending mon is weak to our move, return TRUE 90-100% of the time.
@@ -1036,7 +1045,7 @@ BOOL AI_HasPartyMemberWithSuperEffectiveMove(struct BattleSystem *battleSystem, 
             && partySlot != ctx->aiSwitchedPartySlot[aiSlot2]) {
             u32 effectiveness = 0;
 
-            AITypeCalc(ctx,
+            BattleSystem_ApplyTypeChart(ctx,
                 ctx->waza_no_hit[battler],
                 ctx->moveTbl[ctx->waza_no_hit[battler]].type,
                 GetMonData(mon, MON_DATA_ABILITY, 0),
@@ -1044,6 +1053,7 @@ BOOL AI_HasPartyMemberWithSuperEffectiveMove(struct BattleSystem *battleSystem, 
                 BattleItemDataGet(ctx, GetMonData(mon, MON_DATA_HELD_ITEM, 0), 1),
                 GetMonData(mon, MON_DATA_TYPE_1, 0),
                 GetMonData(mon, MON_DATA_TYPE_2, 0),
+                ctx->battlemon[ctx->waza_no_hit_client[battler]].type3,
                 &effectiveness);
 
             if (effectiveness & checkEffectiveness) {
@@ -1053,7 +1063,7 @@ BOOL AI_HasPartyMemberWithSuperEffectiveMove(struct BattleSystem *battleSystem, 
                     if (move) {
                         effectiveness = 0;
 
-                        AITypeCalc(ctx,
+                        BattleSystem_ApplyTypeChart(ctx,
                             move,
                             ctx->moveTbl[move].type,
                             GetMonData(mon, MON_DATA_ABILITY, 0),
@@ -1061,6 +1071,7 @@ BOOL AI_HasPartyMemberWithSuperEffectiveMove(struct BattleSystem *battleSystem, 
                             BattleItemDataGet(ctx, GetMonData(mon, MON_DATA_HELD_ITEM, 0), 1),
                             GetMonData(mon, MON_DATA_TYPE_1, 0),
                             GetMonData(mon, MON_DATA_TYPE_2, 0),
+                            ctx->battlemon[ctx->waza_no_hit_client[battler]].type3,
                             &effectiveness);
 
                         if ((effectiveness & MOVE_STATUS_SUPER_EFFECTIVE)

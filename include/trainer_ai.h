@@ -100,7 +100,7 @@ BOOL IsDesirableAbility(u32 ability);
 BOOL LONG_CALL BattlerMovesFirstDoubles(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int mainBattler, int flag);
 BOOL LONG_CALL IsInList(u32 moveEffect, const u16 list[], u16 length);
 
-void LONG_CALL AITypeCalc(struct BattleStruct *battleSystem, u32 move, u32 type, int atkAbility, int defAbility, int held_effect, int type1, int type2, u32 *flag);
+void LONG_CALL BattleSystem_ApplyTypeChart(struct BattleStruct *battleSystem, u32 move, u32 type, int atkAbility, int defAbility, int held_effect, int type1, int type2, int type3, u32 *flag);
 
 enum AIActionChoice {
     AI_ENEMY_ATTACK_1,

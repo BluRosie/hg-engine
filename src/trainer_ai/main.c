@@ -89,7 +89,7 @@ enum AIActionChoice __attribute__((section(".init"))) TrainerAI_Main(struct Batt
     // The highest score among them determines the target.
     if (BattleTypeGet(battleSystem) & (BATTLE_TYPE_MULTI | BATTLE_TYPE_DOUBLES | BATTLE_TYPE_TAG)) {
         // ALWAYS turn on tag strategy in double battles. Prevents user errors. Otherwise targeting and scoring will be incorrect.
-        battleSystem->trainers[ai->attacker.id].aibit |= AI_FLAG_TAG_STRATEGY; // TODO: Do we actually want to hardcode this?
+        battleSystem->trainers[ai->attacker.id].aibit |= AI_FLAG_TAG_STRATEGY; // DISCUSS: Do we actually want to hardcode this?
         for (int battlerID = 0; battlerID < CLIENT_MAX; battlerID++) {
             ai->target.id = battlerID;
 #ifdef DEBUG_TRAINER_AI
@@ -110,8 +110,7 @@ enum AIActionChoice __attribute__((section(".init"))) TrainerAI_Main(struct Batt
                     ai->moveEffectiveness = 0;
                     ai->moveType = ctx->moveTbl[ai->move].type;
                     ai->movePP = ctx->battlemon[ai->attacker.id].pp[moveSlot];
-                    // TODO: This ain't it, chief.
-                    AITypeCalc(ctx, ai->move, ai->moveType, ai->attacker.ability, ai->target.ability, ai->target.itemHoldEffect, ctx->battlemon[target].type1, ctx->battlemon[target].type2, &ai->moveEffectiveness);
+                    BattleSystem_ApplyTypeChart(ctx, ai->move, ai->moveType, ai->attacker.ability, ai->target.ability, ai->target.itemHoldEffect, ctx->battlemon[target].type1, ctx->battlemon[target].type2, ctx->battlemon[target].type3, &ai->moveEffectiveness);
 
                     for (u32 evaluatorID = 0; evaluatorID < sizeof(moveEvaluators) / sizeof(moveEvaluators[0]); evaluatorID++) {
                         if ((BattleTypeGet(battleSystem) & BATTLE_TYPE_DOUBLES) && !(BattleTypeGet(battleSystem) & BATTLE_TYPE_TAG)) {
@@ -176,8 +175,7 @@ enum AIActionChoice __attribute__((section(".init"))) TrainerAI_Main(struct Batt
             ai->moveEffectiveness = 0;
             ai->moveType = ctx->moveTbl[ai->move].type;
             ai->movePP = ctx->battlemon[ai->attacker.id].pp[moveSlot];
-            // TODO: Fix this
-            AITypeCalc(ctx, ai->move, ai->moveType, ai->attacker.ability, ai->target.ability, ai->target.itemHoldEffect, ctx->battlemon[target].type1, ctx->battlemon[target].type2, &ai->moveEffectiveness);
+            BattleSystem_ApplyTypeChart(ctx, ai->move, ai->moveType, ai->attacker.ability, ai->target.ability, ai->target.itemHoldEffect, ctx->battlemon[target].type1, ctx->battlemon[target].type2, ctx->battlemon[target].type3, &ai->moveEffectiveness);
 
             for (u32 evaluatorID = 0; evaluatorID < sizeof(moveEvaluators) / sizeof(moveEvaluators[0]); evaluatorID++) {
                 if (battleSystem->trainers[ai->attacker.id].aibit & moveEvaluators[evaluatorID].flag) {
@@ -946,8 +944,7 @@ int TagStrategyFlag(struct BattleSystem *battleSystem, int moveSlot, AIContext *
                 moveScore += 1;
             }
         } else if (ai->moveType == TYPE_ELECTRIC && ctx->moveTbl[ai->move].target == RANGE_ALL_ADJACENT) { // Electric-type spread moves:
-            // TODO: Investigate this function...
-            AITypeCalc(ctx, ai->move, TYPE_ELECTRIC, ai->attacker.ability, ai->partnerAbility, BattleItemDataGet(ctx, ai->partnerItem, 1), ctx->battlemon[ai->partner].type1, ctx->battlemon[ai->partner].type2, &effectivenessOnPartner);
+            BattleSystem_ApplyTypeChart(ctx, ai->move, TYPE_ELECTRIC, ai->attacker.ability, ai->partnerAbility, BattleItemDataGet(ctx, ai->partnerItem, 1), ctx->battlemon[ai->partner].type1, ctx->battlemon[ai->partner].type2, ctx->battlemon[ai->partner].type3, &effectivenessOnPartner);
 
             if (ai->partnerAbility == ABILITY_MOTOR_DRIVE
                 || ai->partnerAbility == ABILITY_VOLT_ABSORB
@@ -968,7 +965,7 @@ int TagStrategyFlag(struct BattleSystem *battleSystem, int moveSlot, AIContext *
                 moveScore -= 10;
             }
         } else if (ai->moveType == TYPE_FIRE && ctx->moveTbl[ai->move].target == RANGE_ALL_ADJACENT) { // Fire-type spread moves:
-            AITypeCalc(ctx, ai->move, TYPE_FIRE, ai->attacker.ability, ai->partnerAbility, BattleItemDataGet(ctx, ai->partnerItem, 1), ctx->battlemon[ai->partner].type1, ctx->battlemon[ai->partner].type2, &effectivenessOnPartner);
+            BattleSystem_ApplyTypeChart(ctx, ai->move, TYPE_FIRE, ai->attacker.ability, ai->partnerAbility, BattleItemDataGet(ctx, ai->partnerItem, 1), ctx->battlemon[ai->partner].type1, ctx->battlemon[ai->partner].type2, ctx->battlemon[ai->partner].type3, &effectivenessOnPartner);
 
             if (ctx->battlemon[ai->target.id].moveeffect.flashFire == TRUE) {
                 moveScore += 1; // this is kinda weird to add this instead of subtracting
@@ -986,7 +983,7 @@ int TagStrategyFlag(struct BattleSystem *battleSystem, int moveSlot, AIContext *
                 moveScore -= 3; // TODO: this might want to be excluded...
             }
         } else if (ai->moveType == TYPE_WATER && ctx->moveTbl[ai->move].target == RANGE_ALL_ADJACENT) { // Water-type spread moves:
-            AITypeCalc(ctx, MOVE_SURF, TYPE_WATER, ai->attacker.ability, ai->partnerAbility, BattleItemDataGet(ctx, ai->partnerItem, 1), ctx->battlemon[ai->partner].type1, ctx->battlemon[ai->partner].type2, &effectivenessOnPartner);
+            BattleSystem_ApplyTypeChart(ctx, MOVE_SURF, TYPE_WATER, ai->attacker.ability, ai->partnerAbility, BattleItemDataGet(ctx, ai->partnerItem, 1), ctx->battlemon[ai->partner].type1, ctx->battlemon[ai->partner].type2, ctx->battlemon[ai->partner].type3, &effectivenessOnPartner);
 
             if (ai->partnerAbility == ABILITY_DRY_SKIN || ai->partnerAbility == ABILITY_WATER_ABSORB) {
                 moveScore += 3;
@@ -1003,7 +1000,7 @@ int TagStrategyFlag(struct BattleSystem *battleSystem, int moveSlot, AIContext *
                 moveScore -= 10;
             }
         } else if (ai->moveType == TYPE_GRASS && ctx->moveTbl[ai->move].target == RANGE_ALL_ADJACENT) { // Grass-type spread moves:
-            AITypeCalc(ctx, ai->move, TYPE_GRASS, ai->attacker.ability, ai->partnerAbility, BattleItemDataGet(ctx, ai->partnerItem, 1), ctx->battlemon[ai->partner].type1, ctx->battlemon[ai->partner].type2, &effectivenessOnPartner);
+            BattleSystem_ApplyTypeChart(ctx, ai->move, TYPE_GRASS, ai->attacker.ability, ai->partnerAbility, BattleItemDataGet(ctx, ai->partnerItem, 1), ctx->battlemon[ai->partner].type1, ctx->battlemon[ai->partner].type2, ctx->battlemon[ai->partner].type3, &effectivenessOnPartner);
 
             if (ai->partnerAbility == ABILITY_SAP_SIPPER) {
                 moveScore += 3;
@@ -1489,7 +1486,7 @@ static void SetupTargetStateVariables(struct BattleSystem *battleSystem, struct 
         }
 
         ai->moveEffectiveness = 0;
-        AITypeCalc(ctx, move, moveType, ai->attacker.ability, ai->target.ability, ai->target.itemHoldEffect, ctx->battlemon[target].type1, ctx->battlemon[target].type2, &ai->moveEffectiveness);
+        BattleSystem_ApplyTypeChart(ctx, move, moveType, ai->attacker.ability, ai->target.ability, ai->target.itemHoldEffect, ctx->battlemon[target].type1, ctx->battlemon[target].type2, ctx->battlemon[target].type3, &ai->moveEffectiveness);
         if (ai->moveEffectiveness == MOVE_STATUS_SUPER_EFFECTIVE) {
             ai->attackerHasSupereffectiveMove = TRUE;
         }
