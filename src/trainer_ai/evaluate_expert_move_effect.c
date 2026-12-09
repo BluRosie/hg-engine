@@ -559,6 +559,9 @@ static MoveEffectEvaluator sExpertMoveEffectEvaluators[MAX_BASE_MOVE_EFFECT_NUM 
     MoveEffectEvaluator_Expert_None,
     MoveEffectEvaluator_Expert_None,
     [MOVE_EFFECT_STEEL_BEAM] = MoveEffectEvaluator_Expert_None,
+    [MOVE_EFFECT_OCTOLOCK] = MoveEffectEvaluator_Expert_None,
+    [MOVE_EFFECT_SYRUP_BOMB] = MoveEffectEvaluator_Expert_None,
+    [MOVE_EFFECT_SPEED_SWAP] = MoveEffectEvaluator_Expert_None,
 };
 
 const u16 MirrorMoveList[] = {

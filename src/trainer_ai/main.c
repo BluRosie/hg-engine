@@ -94,7 +94,7 @@ enum AIActionChoice __attribute__((section(".init"))) TrainerAI_Main(struct Batt
 #ifdef DEBUG_TRAINER_AI
             debug_printf("\nfor Attacker: %d, Target: %d\n", ai->attacker.id, ai->target.id);
 #endif
-            SetupStateVariables(battleSystem, ai->attacker.id, ai->target.id, ai); // Reset the AI vars for each potential target.
+            SetupStateVariables(battleSystem, ai->attacker.id, ai->target.id, ai); // Reset the AI vars for each potential target. TODO: We really don't need to reset the attacker vars.
 
             if (battlerID == attacker || ctx->battlemon[ai->target.id].hp == 0) { // Edge case for doubles when only one mon remains alive. Not including this causes incorrect scoring.
                 for (int moveSlot = 0; moveSlot < 4; moveSlot++) {
@@ -1422,22 +1422,44 @@ static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker,
         || ctx->scw[ai->target.side].toxicSpikesLayers >= 1
         || ctx->side_condition[ai->target.side] & SIDE_STATUS_STICKY_WEB);
 
-    ai->targetImmuneToPoison = (HasType(ctx, target, TYPE_POISON) || // TODO: need to consider corrosion
-                                   HasType(ctx, target, TYPE_STEEL) || ctx->battlemon[target].condition & STATUS_ALL || ctx->side_condition[ai->target.side] & SIDE_STATUS_SAFEGUARD || ai->target.ability == ABILITY_MAGIC_GUARD || ai->target.ability == ABILITY_IMMUNITY || ai->target.ability == ABILITY_POISON_HEAL || (ai->target.ability == ABILITY_LEAF_GUARD && ctx->field_condition & FIELD_CONDITION_SUN_ALL) || (ai->target.ability == ABILITY_HYDRATION && ctx->field_condition & FIELD_CONDITION_RAIN_ALL))
+    // TODO: need to consider corrosion
+    ai->targetImmuneToPoison = HasType(ctx, target, TYPE_POISON) || HasType(ctx, target, TYPE_STEEL)
+        || ctx->battlemon[target].condition & STATUS_ALL
+        || ctx->side_condition[ai->target.side] & SIDE_STATUS_SAFEGUARD
+        || ai->target.ability == ABILITY_MAGIC_GUARD
+        || ai->target.ability == ABILITY_IMMUNITY
+        || ai->target.ability == ABILITY_POISON_HEAL
+        || (ai->target.ability == ABILITY_LEAF_GUARD && ctx->field_condition & FIELD_CONDITION_SUN_ALL)
+        || (ai->target.ability == ABILITY_HYDRATION && ctx->field_condition & FIELD_CONDITION_RAIN_ALL)
         || (IsClientGrounded(ctx, ai->target.id) && ctx->terrainOverlay.type == MISTY_TERRAIN);
 
-    ai->targetImmuneToParalysis = (HasType(ctx, target, TYPE_ELECTRIC) || ctx->battlemon[target].condition & STATUS_ALL || ctx->side_condition[ai->target.side] & SIDE_STATUS_SAFEGUARD || ai->target.ability == ABILITY_LIMBER || (ai->target.ability == ABILITY_LEAF_GUARD && ctx->field_condition & FIELD_CONDITION_SUN_ALL) || (ai->target.ability == ABILITY_HYDRATION && ctx->field_condition & FIELD_CONDITION_RAIN_ALL) || (ai->target.ability == ABILITY_MAGIC_GUARD && ctx->battlemon[attacker].speed > ctx->battlemon[target].speed)) || (IsClientGrounded(ctx, target) && ctx->terrainOverlay.type == MISTY_TERRAIN);
+    ai->targetImmuneToParalysis = HasType(ctx, target, TYPE_ELECTRIC)
+        || ctx->battlemon[target].condition & STATUS_ALL
+        || ctx->side_condition[ai->target.side] & SIDE_STATUS_SAFEGUARD
+        || ai->target.ability == ABILITY_LIMBER
+        || (ai->target.ability == ABILITY_LEAF_GUARD && ctx->field_condition & FIELD_CONDITION_SUN_ALL)
+        || (ai->target.ability == ABILITY_HYDRATION && ctx->field_condition & FIELD_CONDITION_RAIN_ALL)
+        || (ai->target.ability == ABILITY_MAGIC_GUARD && ctx->battlemon[attacker].speed > ctx->battlemon[target].speed)
+        || (IsClientGrounded(ctx, target) && ctx->terrainOverlay.type == MISTY_TERRAIN);
 
-    ai->targetImmuneToBurn = (HasType(ctx, target, TYPE_FIRE) || ctx->battlemon[target].condition & STATUS_ALL || ctx->side_condition[ai->target.side] & SIDE_STATUS_SAFEGUARD || ai->target.ability == ABILITY_MAGIC_GUARD || ai->target.ability == ABILITY_WATER_VEIL || ai->target.ability == ABILITY_THERMAL_EXCHANGE) || (ai->target.ability == ABILITY_LEAF_GUARD && ctx->field_condition & FIELD_CONDITION_SUN_ALL) || (ai->target.ability == ABILITY_HYDRATION && ctx->field_condition & FIELD_CONDITION_RAIN_ALL) || (IsClientGrounded(ctx, target) && ctx->terrainOverlay.type == MISTY_TERRAIN);
+    ai->targetImmuneToBurn = HasType(ctx, target, TYPE_FIRE)
+        || ctx->battlemon[target].condition & STATUS_ALL
+        || ctx->side_condition[ai->target.side] & SIDE_STATUS_SAFEGUARD
+        || ai->target.ability == ABILITY_MAGIC_GUARD
+        || ai->target.ability == ABILITY_WATER_VEIL
+        || ai->target.ability == ABILITY_THERMAL_EXCHANGE
+        || (ai->target.ability == ABILITY_LEAF_GUARD && ctx->field_condition & FIELD_CONDITION_SUN_ALL)
+        || (ai->target.ability == ABILITY_HYDRATION && ctx->field_condition & FIELD_CONDITION_RAIN_ALL)
+        || (IsClientGrounded(ctx, target) && ctx->terrainOverlay.type == MISTY_TERRAIN);
 
-    ai->targetImmuneToSleep = (ctx->battlemon[target].condition & STATUS_ALL
+    ai->targetImmuneToSleep = ctx->battlemon[target].condition & STATUS_ALL
         || ctx->side_condition[ai->target.side] & SIDE_STATUS_SAFEGUARD
         || ai->target.ability == ABILITY_VITAL_SPIRIT
         || ai->target.ability == ABILITY_INSOMNIA
         || (ai->target.ability == ABILITY_LEAF_GUARD && ctx->field_condition & FIELD_CONDITION_SUN_ALL)
         || (ai->target.ability == ABILITY_HYDRATION && ctx->field_condition & FIELD_CONDITION_RAIN_ALL)
         || (ai->target.ability == ABILITY_MAGIC_GUARD && ctx->battlemon[attacker].speed > ctx->battlemon[target].speed)
-        || (IsClientGrounded(ctx, target) && (ctx->terrainOverlay.type == ELECTRIC_TERRAIN || ctx->terrainOverlay.type == MISTY_TERRAIN)));
+        || (IsClientGrounded(ctx, target) && (ctx->terrainOverlay.type == ELECTRIC_TERRAIN || ctx->terrainOverlay.type == MISTY_TERRAIN));
 
     ai->moveEffectiveness = 0;
 
@@ -1511,11 +1533,11 @@ static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker,
         // if flat damage moves, set to level (even for psywave)
         else if (moveEffect == MOVE_EFFECT_LEVEL_DAMAGE_FLAT || move == MOVE_EFFECT_RANDOM_DAMAGE_1_TO_150_LEVEL) {
             ai->maxRollMoveDamages[i] = ai->attacker.level;
-        } else if (moveEffect == MOVE_EFFECT_20_DAMAGE_FLAT) { // this is misnamed in hg-engine (sonicboom)
+        } else if (moveEffect == MOVE_EFFECT_20_DAMAGE_FLAT) { // Sonic Boom
             ai->maxRollMoveDamages[i] = 20;
-        } else if (moveEffect == MOVE_EFFECT_40_DAMAGE_FLAT) { // dragon rage
+        } else if (moveEffect == MOVE_EFFECT_40_DAMAGE_FLAT) { // Dragon Rage
             ai->maxRollMoveDamages[i] = 40;
-        } else if (moveEffect == MOVE_EFFECT_POISON_MULTI_HIT || moveEffect == MOVE_EFFECT_HIT_TWICE) { // twineedle
+        } else if (moveEffect == MOVE_EFFECT_POISON_MULTI_HIT || moveEffect == MOVE_EFFECT_HIT_TWICE) { // Twinneedle / Double Hit / Dual Chop
             ai->maxRollMoveDamages[i] = ai->maxRollMoveDamages[i] * 2;
         }
 

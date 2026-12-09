@@ -440,6 +440,9 @@ static MoveEffectEvaluator sTagMoveEffectEvaluators[MAX_BASE_MOVE_EFFECT_NUM + 1
     MoveEffectEvaluator_Tag_None,
     MoveEffectEvaluator_Tag_None,
     [MOVE_EFFECT_STEEL_BEAM] = MoveEffectEvaluator_Tag_None,
+    [MOVE_EFFECT_OCTOLOCK] = MoveEffectEvaluator_Tag_None,
+    [MOVE_EFFECT_SYRUP_BOMB] = MoveEffectEvaluator_Tag_None,
+    [MOVE_EFFECT_SPEED_SWAP] = MoveEffectEvaluator_Tag_None,
 };
 
 int MoveEffectEvaluator_EvaluateTag(AIContext *ai, struct BattleSystem *battleSystem)

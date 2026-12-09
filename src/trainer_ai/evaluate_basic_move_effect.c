@@ -142,6 +142,7 @@ static int MoveEffectEvaluator_Basic_Powder(AIContext *ai, struct BattleSystem *
 static int MoveEffectEvaluator_Basic_LaserFocus(AIContext *ai, struct BattleSystem *battleSystem);
 static int MoveEffectEvaluator_Basic_Bestow(AIContext *ai, UNUSED struct BattleSystem *battleSystem_unused);
 static int MoveEffectEvaluator_Basic_MagicRoom(UNUSED AIContext *ai_unused, struct BattleSystem *battleSystem);
+static int MoveEffectEvaluator_Basic_SpeedSwap(AIContext *ai, struct BattleSystem *battleSystem);
 
 static MoveEffectEvaluator sBasicMoveEffectEvaluators[MAX_BASE_MOVE_EFFECT_NUM + 1] = {
     [MOVE_EFFECT_HIT] = MoveEffectEvaluator_Basic_None,
@@ -553,6 +554,9 @@ static MoveEffectEvaluator sBasicMoveEffectEvaluators[MAX_BASE_MOVE_EFFECT_NUM +
     [MOVE_EFFECT_SMACK_DOWN] = MoveEffectEvaluator_Basic_None,
     [MOVE_EFFECT_MAGIC_ROOM] = MoveEffectEvaluator_Basic_MagicRoom,
     [MOVE_EFFECT_STEEL_BEAM] = MoveEffectEvaluator_Basic_None,
+    [MOVE_EFFECT_OCTOLOCK] = MoveEffectEvaluator_Basic_None,
+    [MOVE_EFFECT_SYRUP_BOMB] = MoveEffectEvaluator_Basic_None,
+    [MOVE_EFFECT_SPEED_SWAP] = MoveEffectEvaluator_Basic_SpeedSwap,
 };
 
 int MoveEffectEvaluator_EvaluateBasic(AIContext *ai, struct BattleSystem *battleSystem)
@@ -1866,6 +1870,20 @@ static int MoveEffectEvaluator_Basic_MagicRoom(UNUSED AIContext *ai_unused, stru
     struct BattleStruct *ctx = battleSystem->sp;
 
     if ((ctx->field_condition2 & FIELD_CONDITION_2_MAGIC_ROOM) && ctx->magicRoomCounter) {
+        return -10;
+    }
+    return 0;
+}
+
+static int MoveEffectEvaluator_Basic_SpeedSwap(AIContext *ai, struct BattleSystem *battleSystem)
+{
+    struct BattleStruct *ctx = battleSystem->sp;
+
+    if (ctx->field_condition & FIELD_CONDITION_TRICK_ROOM) {
+        if (ctx->battlemon[ai->attacker.id].states[STAT_SPEED] <= ctx->battlemon[ai->target.id].states[STAT_SPEED]) {
+            return -10;
+        }
+    } else if (ctx->battlemon[ai->attacker.id].states[STAT_SPEED] >= ctx->battlemon[ai->target.id].states[STAT_SPEED]) {
         return -10;
     }
     return 0;
