@@ -32,7 +32,7 @@ BEGIN_TEST
             .form = 0,
             .ability = ABILITY_SHEER_FORCE,
             .item = ITEM_NONE,
-            .moves = { MOVE_SLEEP_TALK, MOVE_NONE, MOVE_NONE, MOVE_NONE },
+            .moves = { MOVE_SPLASH, MOVE_NONE, MOVE_NONE, MOVE_NONE },
             .hp = FULL_HP,
             .status = STATUS_SLEEP,
             .condition2 = 0,
