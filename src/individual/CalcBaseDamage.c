@@ -295,7 +295,7 @@ int UNUSED CalcBaseDamageInternal(struct BattleSystem *bw, struct BattleStruct *
         break;
     case MOVE_PAYBACK:
         // TODO: Check correctness
-        if (IsMovingAfterClient(sp, defender) == TRUE) { // as of Gen5 no longer doubles on switching
+        if (IsMovingAfterClient(sp, defender) == TRUE && sp->playerActions[defender][3] != CONTROLLER_COMMAND_40) { // as of Gen5 no longer doubles on switching
             movepower *= 2;
         }
         break;
