@@ -666,3 +666,4 @@ arm9 ScrCmd_CreateRoamer 02045264 1
 0024 BugContest_Judge 02259940
 
 0012 TrainerAI_PickCommand_hook 0225E10C 0
+0012 BattleAI_PostKOSwitchIn 02258800

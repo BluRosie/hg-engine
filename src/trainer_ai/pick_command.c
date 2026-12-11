@@ -11,7 +11,7 @@
 #include "../../include/types.h"
 
 BOOL TrainerAI_ShouldSwitch(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int attacker);
-int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int battler);
+int LONG_CALL BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int battler);
 BOOL TrainerAI_ShouldUseItem(struct BattleSystem *battleSystem, int battler);
 
 BOOL AI_PerishSongKO(struct BattleStruct *ctx, int battler);
@@ -156,7 +156,7 @@ BOOL TrainerAI_ShouldSwitch(struct BattleSystem *battleSystem, struct BattleStru
     return FALSE;
 }
 
-int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int attacker)
+int LONG_CALL BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int attacker)
 {
 #ifdef DEBUG_BATTLE_SCENARIOS
     return TestBattle_PostKOSwitchIn(battleSystem, attacker);
