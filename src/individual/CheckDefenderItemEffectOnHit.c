@@ -60,6 +60,10 @@ BOOL CheckDefenderItemEffectOnHit(void *bw UNUSED, struct BattleStruct *sp, int 
             && (sp->waza_status_flag & MOVE_STATUS_SUPER_EFFECTIVE)) {
             sp->battlerIdTemp = sp->defence_client;
             sp->item_work = sp->battlemon[sp->defence_client].item;
+            sp->hp_calc_work = BattleDamageDivide(sp->battlemon[sp->defence_client].maxhp, 4);
+            if (GetBattlerAbility(sp, sp->defence_client) == ABILITY_RIPEN) {
+                sp->hp_calc_work *= 2;
+            }
             seq_no[0] = BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE;
             ret = TRUE;
         }
@@ -145,6 +149,7 @@ BOOL CheckDefenderItemEffectOnHit(void *bw UNUSED, struct BattleStruct *sp, int 
                 || ((MoldBreakerAbilityCheck(sp, sp->attack_client, sp->defence_client, ABILITY_CONTRARY))
                     && (sp->battlemon[sp->defence_client].states[STAT_SPECIAL_DEFENSE] > 0)))) {
             sp->state_client = sp->defence_client;
+            sp->item_work = sp->battlemon[sp->defence_client].item;
             seq_no[0] = BATTLE_SUBSCRIPT_HANDLE_RAISE_SPECIAL_DEFENSE_ON_HIT;
             ret = TRUE;
         }

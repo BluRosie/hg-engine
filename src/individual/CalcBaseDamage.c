@@ -576,12 +576,12 @@ int UNUSED CalcBaseDamageInternal(struct BattleSystem *bw, struct BattleStruct *
     }
 
     // handle Mud Sport
-    if ((movetype == TYPE_ELECTRIC) && (CheckFieldMoveEffect(bw, sp, MOVE_EFFECT_FLAG_MUD_SPORT))) {
+    if ((movetype == TYPE_ELECTRIC) && (sp->field_condition2 & FIELD_CONDITION_2_MUD_SPORT)) {
         basePowerModifier = QMul_RoundUp(basePowerModifier, UQ412__0_33);
     }
 
     // handle Water Sport
-    if ((movetype == TYPE_FIRE) && (CheckFieldMoveEffect(bw, sp, MOVE_EFFECT_FLAG_WATER_SPORT))) {
+    if ((movetype == TYPE_FIRE) && (sp->field_condition2 & FIELD_CONDITION_2_WATER_SPORT)) {
         basePowerModifier = QMul_RoundUp(basePowerModifier, UQ412__0_33);
     }
 
@@ -768,7 +768,7 @@ int UNUSED CalcBaseDamageInternal(struct BattleSystem *bw, struct BattleStruct *
             if ((AttackingMon.ability == ABILITY_TOXIC_BOOST)
                 && (AttackingMon.condition & (STATUS_BAD_POISON | STATUS_POISON))
                 && (movesplit == SPLIT_PHYSICAL)) {
-                basePowerModifier = QMul_RoundUp(basePowerModifier, UQ412__1_5);
+                basePowerModifier = QMul_RoundUp(basePowerModifier, UQ412__2_0);
                 continue;
             }
 

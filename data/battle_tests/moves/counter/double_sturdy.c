@@ -34,7 +34,7 @@ BEGIN_TEST
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
-        { .species = SPECIES_NONE }
+        { .species = SPECIES_NONE },
     },
     .enemyParty = { {
                         .species = SPECIES_ARON,
@@ -64,16 +64,17 @@ BEGIN_TEST
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE } },
-    .playerScript = { {
-                          { ACTION_MOVE_SLOT_1, BATTLER_ENEMY_FIRST },
-                          { ACTION_MOVE_SLOT_2, BATTLER_ENEMY_FIRST },
-                          { ACTION_NONE, 0 },
-                          { ACTION_NONE, 0 },
-                          { ACTION_NONE, 0 },
-                          { ACTION_NONE, 0 },
-                          { ACTION_NONE, 0 },
-                          { ACTION_NONE, 0 },
-                      },
+    .playerScript = {
+        {
+            { ACTION_MOVE_SLOT_1, BATTLER_ENEMY_FIRST },
+            { ACTION_MOVE_SLOT_2, BATTLER_ENEMY_FIRST },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+        },
         {
             { ACTION_MOVE_SLOT_1, BATTLER_ENEMY_SECOND },
             { ACTION_NONE, 0 },
@@ -83,17 +84,19 @@ BEGIN_TEST
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
-        } },
-    .enemyScript = { {
-                         { ACTION_MOVE_SLOT_1, BATTLER_PLAYER_FIRST },
-                         { ACTION_MOVE_SLOT_1, BATTLER_PLAYER_FIRST },
-                         { ACTION_NONE, 0 },
-                         { ACTION_NONE, 0 },
-                         { ACTION_NONE, 0 },
-                         { ACTION_NONE, 0 },
-                         { ACTION_NONE, 0 },
-                         { ACTION_NONE, 0 },
-                     },
+        },
+    },
+    .enemyScript = {
+        {
+            { ACTION_MOVE_SLOT_1, BATTLER_PLAYER_FIRST },
+            { ACTION_MOVE_SLOT_1, BATTLER_PLAYER_FIRST },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+        },
         {
             { ACTION_MOVE_SLOT_1, BATTLER_PLAYER_SECOND },
             { ACTION_MOVE_SLOT_1, BATTLER_PLAYER_SECOND },
@@ -103,7 +106,8 @@ BEGIN_TEST
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
-        } },
+        },
+    },
     .expectations = {
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Blissey used Final Gambit!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Aron's Sturdy" },
@@ -115,6 +119,9 @@ BEGIN_TEST
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Aron used Counter!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "But it failed!" },
         { .expectationType = EXPECTATION_CURRENT_HP, .battlerIDOrPartySlot = 0, .expectationValue.currentHP = 443 }, // 641-((100-1)*2) = 641 - 198
+        // TODO: Verify when Custap Berry is available
+        // Interpolated from Quick Claw
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Aron's Custap Berry" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Aron can act faster than normal, thanks to its Custap Berry!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "But it failed!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "But it failed!" },

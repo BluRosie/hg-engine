@@ -931,6 +931,11 @@ int LONG_CALL Activate_Rowap_Jaboca(void *bsys UNUSED, struct BattleStruct *ctx)
             int itemHoldEffect = HeldItemHoldEffectGet(ctx, client_no);
             int itemPower = HeldItemAtkGet(ctx, client_no, 0);
 
+            if ((itemHoldEffect == HOLD_EFFECT_RECOIL_PHYSICAL || itemHoldEffect == HOLD_EFFECT_RECOIL_SPECIAL)
+                && GetBattlerAbility(ctx, client_no) == ABILITY_RIPEN) {
+                itemPower /= 2;
+            }
+
             switch (itemHoldEffect) {
             case HOLD_EFFECT_RECOIL_PHYSICAL: // Jaboca Berry
                 // Attacker is alive after the attack
@@ -1284,6 +1289,7 @@ int LONG_CALL ThawTarget_FromFireMove_Scald(void *bsys UNUSED, struct BattleStru
                 || (IsElementInArray(gMovesThatThawFrozenMons, &currMove, NELEMS(gMovesThatThawFrozenMons), sizeof(u16)) // scald can also melt opponents as of gen 6
                     && !(GetBattlerAbility(ctx, ctx->attack_client) == ABILITY_SHEER_FORCE && ctx->battlemon[ctx->attack_client].sheer_force_flag == 1)))
             && ctx->oneTurnFlag[ctx->attack_client].parental_bond_flag == 0) {
+            ctx->battlemon[ctx->defence_client].condition &= ~STATUS_FREEZE_COUNT;
             ctx->battlerIdTemp = ctx->defence_client;
             LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_THAW_OUT);
             ctx->next_server_seq_no = ctx->server_seq_no;
@@ -1348,25 +1354,12 @@ int LONG_CALL Activate_ThroatSpray_BlunderPolicy(void *bsys, struct BattleStruct
 {
     if (ctx->attack_client != BATTLER_NONE && ctx->battlemon[ctx->attack_client].hp) {
         int itemHeldEffect = HeldItemHoldEffectGet(ctx, ctx->attack_client);
-        int boost = HeldItemAtkGet(ctx, ctx->attack_client, ATK_CHECK_NORMAL);
         switch (itemHeldEffect) {
-        case HOLD_EFFECT_PP_RESTORE: // leppa berry //TODO refactor leppa into separate function
-        {
-            int index;
-            for (index = 0; index < CLIENT_MAX; index++) {
-                if (ctx->battlemon[ctx->attack_client].move[index] && !ctx->battlemon[ctx->attack_client].pp[index]) {
-                    break;
-                }
-            }
-            if (index != CLIENT_MAX) {
-                BattleMon_AddVar(&ctx->battlemon[ctx->attack_client], MON_DATA_MOVE1PP + index, boost);
-                CopyBattleMonToPartyMon(bsys, ctx, ctx->attack_client);
-                ctx->waza_work = ctx->battlemon[ctx->attack_client].move[index];
-                LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_HELD_ITEM_PP_RESTORE);
+        case HOLD_EFFECT_PP_RESTORE: // leppa berry
+            if (TryUseHeldItem(bsys, ctx, ctx->attack_client, HELD_ITEM_USE_CHANGE_PP) == TRUE) {
                 return TRUE;
             }
             break;
-        }
         case HOLD_EFFECT_BOOST_SPATK_ON_SOUND_MOVE: // throat spray
         {
             if (IsMoveSoundBased(ctx->current_move_index)) {
@@ -1780,6 +1773,7 @@ int LONG_CALL Activate_KeeMarangaBerry_RedCard_EjectButton(void *bsys, struct Ba
                     || ((MoldBreakerAbilityCheck(ctx, ctx->attack_client, client_no, ABILITY_CONTRARY))
                         && (ctx->battlemon[client_no].states[STAT_DEFENSE] > 0)))) {
                 ctx->state_client = client_no;
+                ctx->item_work = ctx->battlemon[client_no].item;
 
                 LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_HANDLE_RAISE_DEFENSE_ON_HIT);
                 ctx->next_server_seq_no = ctx->server_seq_no;
@@ -1797,6 +1791,7 @@ int LONG_CALL Activate_KeeMarangaBerry_RedCard_EjectButton(void *bsys, struct Ba
                     || ((MoldBreakerAbilityCheck(ctx, ctx->attack_client, client_no, ABILITY_CONTRARY))
                         && (ctx->battlemon[client_no].states[STAT_SPECIAL_DEFENSE] > 0)))) {
                 ctx->state_client = client_no;
+                ctx->item_work = ctx->battlemon[client_no].item;
 
                 LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_HANDLE_RAISE_SPECIAL_DEFENSE_ON_HIT);
                 ctx->next_server_seq_no = ctx->server_seq_no;

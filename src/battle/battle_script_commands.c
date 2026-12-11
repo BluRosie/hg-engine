@@ -15,10 +15,12 @@
 #include "constants/weather_numbers.h"
 
 #include "battle.h"
+#include "level_cap.h"
 #include "mega.h"
 #include "message.h"
 #include "nitro.h"
 #include "overlay.h"
+#include "party_menu.h"
 #include "pokemon.h"
 #include "q412.h"
 #include "save.h"
@@ -120,7 +122,7 @@ BOOL btl_scr_cmd_112_HandleBurnUp(void *bsys UNUSED, struct BattleStruct *ctx);
 BOOL btl_scr_cmd_113_HandleDoubleShock(void *bsys UNUSED, struct BattleStruct *ctx);
 BOOL btl_scr_cmd_114_stuffCheeks(void *bsys, struct BattleStruct *ctx);
 BOOL btl_scr_cmd_115_setMoveConditionFlag(void *bsys, struct BattleStruct *ctx);
-BOOL btl_scr_cmd_116_abilitypopup(void *bsys, struct BattleStruct *sp);
+BOOL btl_scr_cmd_116_popup(void *bsys, struct BattleStruct *sp);
 BOOL btl_scr_cmd_117_activateparadoxability(void *bsys, struct BattleStruct *ctx);
 BOOL btl_scr_cmd_118_resetparadoxability(void *bsys, struct BattleStruct *ctx);
 BOOL btl_scr_cmd_119_SetCurrentMoveDoneSwitchingFlag(void *bsys UNUSED, struct BattleStruct *ctx);
@@ -561,7 +563,7 @@ const btl_scr_cmd_func NewBattleScriptCmdTable[] = {
     [0x113 - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_113_HandleDoubleShock,
     [0x114 - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_114_stuffCheeks,
     [0x115 - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_115_setMoveConditionFlag,
-    [0x116 - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_116_abilitypopup,
+    [0x116 - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_116_popup,
     [0x117 - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_117_activateparadoxability,
     [0x118 - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_118_resetparadoxability,
     [0x119 - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_119_SetCurrentMoveDoneSwitchingFlag,
@@ -4848,7 +4850,7 @@ BOOL BtlCmd_CheckToxicSpikes(struct BattleSystem *bsys, struct BattleStruct *ctx
     return FALSE;
 }
 
-BOOL btl_scr_cmd_116_abilitypopup(void *bw, struct BattleStruct *sp)
+BOOL btl_scr_cmd_116_popup(void *bw, struct BattleStruct *sp)
 {
 #ifdef DEBUG_ABILITY_POPUP
     debug_printf("btl_scr_cmd abilitypopup %d\n", sp->battle_progress_flag);
@@ -4934,7 +4936,7 @@ BOOL btl_scr_cmd_114_stuffCheeks(void *bsys, struct BattleStruct *ctx)
             }
         }
         if (index != CLIENT_MAX) {
-            BattleMon_AddVar(&ctx->battlemon[ctx->attack_client], MON_DATA_MOVE1PP + index, boost);
+            BattleMon_AddVar(&ctx->battlemon[ctx->attack_client], BMON_DATA_CUR_PP_1 + index, boost);
             CopyBattleMonToPartyMon(bsys, ctx, ctx->attack_client);
             ctx->waza_work = ctx->battlemon[ctx->attack_client].move[index];
             script = BATTLE_SUBSCRIPT_HELD_ITEM_PP_RESTORE;
@@ -5875,6 +5877,12 @@ BOOL btl_scr_cmd_129_SetFieldCondition2(void *bsys UNUSED, struct BattleStruct *
         case FIELD_CONDITION_2_MAGIC_ROOM:
             ctx->magicRoomCounter = 5;
             break;
+        case FIELD_CONDITION_2_MUD_SPORT:
+            ctx->mudSportCounter = 5;
+            break;
+        case FIELD_CONDITION_2_WATER_SPORT:
+            ctx->waterSportCounter = 5;
+            break;
         default:
             break;
         }
@@ -5885,6 +5893,12 @@ BOOL btl_scr_cmd_129_SetFieldCondition2(void *bsys UNUSED, struct BattleStruct *
         switch (fieldCondition2) {
         case FIELD_CONDITION_2_MAGIC_ROOM:
             ctx->magicRoomCounter = 0;
+            break;
+        case FIELD_CONDITION_2_MUD_SPORT:
+            ctx->mudSportCounter = 0;
+            break;
+        case FIELD_CONDITION_2_WATER_SPORT:
+            ctx->waterSportCounter = 0;
             break;
         default:
             break;

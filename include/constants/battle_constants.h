@@ -275,8 +275,10 @@ typedef enum BattleBg {
 #define FIELD_CONDITION_GRAVITY_SHIFT    12
 #define FIELD_CONDITION_TRICK_ROOM_SHIFT 16
 
-#define FIELD_CONDITION_2_NONE       0x0
-#define FIELD_CONDITION_2_MAGIC_ROOM 0x1
+#define FIELD_CONDITION_2_NONE        0x0
+#define FIELD_CONDITION_2_MAGIC_ROOM  0x1
+#define FIELD_CONDITION_2_MUD_SPORT   0x2
+#define FIELD_CONDITION_2_WATER_SPORT 0x4
 
 #define TERRAIN_TURNS_INFINITE 255
 
@@ -492,8 +494,8 @@ typedef enum BattleBg {
 #define MOVE_EFFECT_FLAG_IMPRISON               0x2000
 #define MOVE_EFFECT_FLAG_GRUDGE                 0x4000
 #define MOVE_EFFECT_FLAG_NO_CRITICAL            0x8000
-#define MOVE_EFFECT_FLAG_MUD_SPORT              0x10000
-#define MOVE_EFFECT_FLAG_WATER_SPORT            0x20000
+#define MOVE_EFFECT_FLAG_MUD_SPORT              0x10000 // unused
+#define MOVE_EFFECT_FLAG_WATER_SPORT            0x20000 // unused
 #define MOVE_EFFECT_FLAG_DIVE                   0x40000
 #define MOVE_EFFECT_FLAG_UNUSED_19              0x80000
 #define MOVE_EFFECT_FLAG_UNUSED_20              0x100000
@@ -1138,5 +1140,8 @@ enum ForceExecutionOrder {
 #define HELD_ITEM_USE_RESTORE_STAT_CHANGES (1 << 3) // White Herb
 #define HELD_ITEM_USE_COPY_STAT_CHANGES    (1 << 4) // Mirror Herb
 #define HELD_ITEM_USE_PINCH_BERRY          (1 << 5) // pinch
+
+#define POPUP_TYPE_ABILITY 0
+#define POPUP_TYPE_ITEM    1
 
 #endif // GUARD_BATTLE_CONSTANTS

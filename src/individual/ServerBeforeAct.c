@@ -48,6 +48,8 @@ void __attribute__((section(".init"))) ServerBeforeActInternal(struct BattleSyst
     int tempMoveStatusFlag = sp->waza_status_flag;
     int script;
     int command;
+    int i;
+    int executionIndex;
 
 #ifdef DEBUG_BEFORE_MOVE_LOGIC
     debug_printf("In ServerBeforeActInternal\n");
@@ -207,37 +209,32 @@ void __attribute__((section(".init"))) ServerBeforeActInternal(struct BattleSyst
                 return;
             }
 
-            if (sp->sba_work >= client_set_max) {
+            for (i = 0; i < client_set_max; i++) {
+                if (sp->playerActions[sp->executionOrder[i]][3] == SELECT_POKEMON_COMMAND) {
+                    break;
+                }
+            }
+            // TODO: check if bug contest still works
+            if (i >= client_set_max || (BattleTypeGet(bw) & (BATTLE_TYPE_SAFARI | BATTLE_TYPE_BUG_CONTEST | BATTLE_TYPE_PAL_PARK))) {
                 sp->sba_seq_no++;
                 sp->sba_work = 0;
                 break;
             }
 
-            client_no = sp->executionOrder[sp->sba_work];
-
-            sp->sba_work++;
-
-            command = sp->playerActions[client_no][3];
-
-            switch (command) {
-            case SELECT_POKEMON_COMMAND:
-                // Try switching first, then handle Mega Evolution
-                // 先切換，然後才處理超級進化
-
-                // debug_printf("client %d: SELECT_POKEMON_COMMAND\n", client_no);
-                if ((BattleTypeGet(bw) & (BATTLE_TYPE_SAFARI | BATTLE_TYPE_BUG_CONTEST | BATTLE_TYPE_PAL_PARK)) == 0) {
-                    BattleControllerPlayer_PokemonInput(bw, sp);
-                    sp->next_server_seq_no = tempSequenceNumber;
-                    sp->waza_status_flag = tempMoveStatusFlag;
-                    sp->playerActions[client_no][3] = CONTROLLER_COMMAND_40;
-                    sp->playerActions[client_no][0] = CONTROLLER_COMMAND_40;
-                }
-                return;
-            default:
-                break;
-            }
-
-            break;
+            // Try switching first, then handle Mega Evolution
+            // 先切換，然後才處理超級進化
+            // debug_printf("executionIndex %d: SELECT_POKEMON_COMMAND\n", sp->executionIndex);
+            client_no = sp->executionOrder[i];
+            executionIndex = sp->executionIndex;
+            sp->executionIndex = i;
+            // debug_printf("client %d: SELECT_POKEMON_COMMAND\n", client_no);
+            BattleControllerPlayer_PokemonInput(bw, sp);
+            sp->executionIndex = executionIndex;
+            sp->next_server_seq_no = tempSequenceNumber;
+            sp->waza_status_flag = tempMoveStatusFlag;
+            sp->playerActions[client_no][3] = CONTROLLER_COMMAND_40;
+            sp->playerActions[client_no][0] = CONTROLLER_COMMAND_40;
+            return;
         }
         case SBA_ROTATING: {
             // debug_printf("In SBA_ROTATING\n");
@@ -259,39 +256,33 @@ void __attribute__((section(".init"))) ServerBeforeActInternal(struct BattleSyst
                 return;
             }
 
-            if (sp->sba_work >= client_set_max) {
+            for (i = 0; i < client_set_max; i++) {
+                if (sp->playerActions[sp->executionOrder[i]][3] == SELECT_ITEM_COMMAND) {
+                    break;
+                }
+            }
+
+            if (i >= client_set_max || (BattleTypeGet(bw) & (BATTLE_TYPE_SAFARI | BATTLE_TYPE_BUG_CONTEST | BATTLE_TYPE_PAL_PARK))) {
                 sp->sba_seq_no++;
                 sp->sba_work = 0;
                 break;
             }
 
-            client_no = sp->executionOrder[sp->sba_work];
-
-            sp->sba_work++;
-
-            command = sp->playerActions[client_no][3];
-
-            switch (command) {
-            case SELECT_ITEM_COMMAND:
-                // Use item first, then handle Mega Evolution
-                // 先使用道具，然後才處理超級進化
-
-                // debug_printf("client %d: SELECT_ITEM_COMMAND\n", client_no);
-                if ((BattleTypeGet(bw) & (BATTLE_TYPE_SAFARI | BATTLE_TYPE_BUG_CONTEST | BATTLE_TYPE_PAL_PARK)) == 0) {
-                    BattleControllerPlayer_ItemInput(bw, sp);
-                    sp->next_server_seq_no = tempSequenceNumber;
-                    sp->waza_status_flag = tempMoveStatusFlag;
-                    // CONTROLLER_COMMAND_40 makes the client not take an action, taken from BtlCmd_TryPursuit
-                    // 參考 BtlCmd_TryPursuit ，令寶可夢不會行動
-                    sp->playerActions[client_no][3] = CONTROLLER_COMMAND_40;
-                    sp->playerActions[client_no][0] = CONTROLLER_COMMAND_40;
-                }
-                return;
-            default:
-                break;
-            }
-
-            break;
+            // Use item first, then handle Mega Evolution
+            // 先使用道具，然後才處理超級進化
+            client_no = sp->executionOrder[i];
+            executionIndex = sp->executionIndex;
+            sp->executionIndex = i;
+            // debug_printf("client %d: SELECT_ITEM_COMMAND\n", client_no);
+            BattleControllerPlayer_ItemInput(bw, sp);
+            sp->executionIndex = executionIndex;
+            sp->next_server_seq_no = tempSequenceNumber;
+            sp->waza_status_flag = tempMoveStatusFlag;
+            // CONTROLLER_COMMAND_40 makes the client not take an action, taken from BtlCmd_TryPursuit
+            // 參考 BtlCmd_TryPursuit ，令寶可夢不會行動
+            sp->playerActions[client_no][3] = CONTROLLER_COMMAND_40;
+            sp->playerActions[client_no][0] = CONTROLLER_COMMAND_40;
+            return;
         }
         case SBA_MEGA_EVOLUTION_ULTRA_BURST: {
             // debug_printf("In SBA_MEGA_EVOLUTION_ULTRA_BURST\n");

@@ -1,6 +1,7 @@
 // Test: Mental Herb - cures infatuation right away
 #include "../../battle_tests.h"
-BEGIN_TEST {
+BEGIN_TEST
+{
     .battleType = BATTLE_TYPE_TRAINER,
     .weather = FIELD_CONDITION_NONE,
     .fieldCondition = 0,
@@ -90,7 +91,9 @@ BEGIN_TEST {
     .expectations = {
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Nidoqueen used Attract!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Nidoking fell in love!" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Nidoking's Mental Herb" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Nidoking cured its infatuation status using its Mental Herb!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Nidoking used Swords Dance!" },
-    },
-} END_TEST
+    }
+}
+END_TEST

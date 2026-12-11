@@ -543,8 +543,10 @@
 #define BATTLE_SUBSCRIPT_SYRUP_BOMB_START                       (534)
 #define BATTLE_SUBSCRIPT_SYRUP_BOMB_END_TURN                    (535)
 #define BATTLE_SUBSCRIPT_SPEED_SWAP                             (536)
+#define BATTLE_SUBSCRIPT_MUD_SPORT_END                          (537)
+#define BATTLE_SUBSCRIPT_WATER_SPORT_END                        (538)
 
-#define MAX_BASE_SUBSCRIPT_NUM 536
+#define MAX_BASE_SUBSCRIPT_NUM 538
 
 // define your custom subscripts below like this
 // #define MOVE_SUBSCRIPT_CUSTOM_1 (MAX_BASE_SUBSCRIPT_NUM + 1)

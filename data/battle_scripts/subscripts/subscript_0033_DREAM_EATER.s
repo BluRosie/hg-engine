@@ -22,17 +22,17 @@ _037:
     Call BATTLE_SUBSCRIPT_UPDATE_HP
     // {0}’s dream was eaten!
     PrintMessage 139, TAG_NICKNAME, BATTLER_CATEGORY_DEFENDER
-    Wait 
+    Wait
     WaitButtonABTime 30
-    End 
+    End
 
 _DamageInstead:
     CheckAbility CHECK_OPCODE_HAVE, BATTLER_CATEGORY_ATTACKER, ABILITY_MAGIC_GUARD, _End
-    AbilityPopup BATTLER_CATEGORY_DEFENDER
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_DEFENDER
     Call BATTLE_SUBSCRIPT_UPDATE_HP
     // It sucked up the liquid ooze!
     PrintMessage 720, TAG_NONE
-    Wait 
+    Wait
     WaitButtonABTime 30
 
 _End:
