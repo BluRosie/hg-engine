@@ -110,7 +110,7 @@ enum AIActionChoice __attribute__((section(".init"))) TrainerAI_Main(struct Batt
                     ai->moveEffectiveness = 0;
                     ai->moveType = ctx->moveTbl[ai->move].type;
                     ai->movePP = ctx->battlemon[ai->attacker.id].pp[moveSlot];
-                    BattleSystem_ApplyTypeChart(ctx, ai->move, ai->moveType, ai->attacker.ability, ai->target.ability, ai->target.itemHoldEffect, ctx->battlemon[target].type1, ctx->battlemon[target].type2, ctx->battlemon[target].type3, &ai->moveEffectiveness);
+                    BattleSystem_ApplyTypeChart(ctx, ai->move, ai->moveType, ai->attacker.ability, ai->target.ability, ai->target.itemHoldEffect, ctx->battlemon[ai->target.id].type1, ctx->battlemon[ai->target.id].type2, ctx->battlemon[ai->target.id].type3, &ai->moveEffectiveness);
 
                     for (u32 evaluatorID = 0; evaluatorID < sizeof(moveEvaluators) / sizeof(moveEvaluators[0]); evaluatorID++) {
                         if ((BattleTypeGet(battleSystem) & BATTLE_TYPE_DOUBLES) && !(BattleTypeGet(battleSystem) & BATTLE_TYPE_TAG)) {
@@ -631,7 +631,7 @@ int EvaluateAttackFlag(struct BattleSystem *battleSystem, int moveSlot, AIContex
         } else {
             moveScore += 4;
         }
-    } else if (isCurrentMoveStrongest == FALSE) { // Slightly penalize weaker moves that do not see a KO.
+    } else if (!isCurrentMoveStrongest) { // Slightly penalize weaker moves that do not see a KO.
         for (int moveSlotToCompare = 0; moveSlotToCompare < 4; moveSlotToCompare++) {
             if (ai->maxRollMoveDamages[moveSlotToCompare] > ai->maxRollMoveDamages[moveSlot]) { // For each move that is stronger than this one...
                 moveScore--; // Avoids the use of a random move when highest power move cannot be used.
@@ -782,8 +782,7 @@ int TagStrategyFlag(struct BattleSystem *battleSystem, int moveSlot, AIContext *
 
     moveScore += MoveEffectEvaluator_EvaluateTag(ai, battleSystem);
 
-    /*This section of the flag only contributes to move score if attacker has a living partner
-    and they are the target of certain moves.*/
+    // This section of the flag only contributes to move score if attacker has a living partner and they are the target of certain moves.
     if (ai->target.id == ai->partner) {
         if (ctx->battlemon[ai->partner].hp == 0) { // If the AI's partner has been KO'd, severely disincentivize any move that would target them.
             moveScore -= 30;
@@ -841,7 +840,7 @@ int TagStrategyFlag(struct BattleSystem *battleSystem, int moveSlot, AIContext *
                 }
                 break;
             case TYPE_FIRE:
-                if (ai->partnerAbility == ABILITY_WELL_BAKED_BODY) {
+                if (ai->partnerAbility == ABILITY_FLASH_FIRE) {
                     if (BattleRand(battleSystem) % 10 < 4) { // 40% of the time.
                         if (ctx->battlemon[ai->partner].moveeffect.flashFire) {
                             moveScore -= 30;
@@ -967,7 +966,7 @@ int TagStrategyFlag(struct BattleSystem *battleSystem, int moveSlot, AIContext *
         } else if (ai->moveType == TYPE_FIRE && ctx->moveTbl[ai->move].target == RANGE_ALL_ADJACENT) { // Fire-type spread moves:
             BattleSystem_ApplyTypeChart(ctx, ai->move, TYPE_FIRE, ai->attacker.ability, ai->partnerAbility, BattleItemDataGet(ctx, ai->partnerItem, 1), ctx->battlemon[ai->partner].type1, ctx->battlemon[ai->partner].type2, ctx->battlemon[ai->partner].type3, &effectivenessOnPartner);
 
-            if (ctx->battlemon[ai->target.id].moveeffect.flashFire == TRUE) {
+            if (ctx->battlemon[ai->target.id].moveeffect.flashFire) {
                 moveScore += 1; // this is kinda weird to add this instead of subtracting
             }
 
@@ -1349,6 +1348,8 @@ static void SetupTargetStateVariables(struct BattleSystem *battleSystem, struct 
     ai->target.percentHP = ai->target.hp * 100 / ai->target.maxHP;
 
     ai->target.speed = ctx->battlemon[target].speed;
+    // Evaluates to SPEEDCALC_ATTACKER_MOVES_FIRST, SPEEDCALC_TARGET_MOVES_FIRST or SPEEDCALC_TIE.
+    ai->speedCalc = CalcSpeed(battleSystem, ctx, ai->target.id, attacker, CALCSPEED_FLAG_NO_PRIORITY); // Checks actual turn order with field state considered.
 
     ai->target.partyIndex = ctx->sel_mons_no[target];
     ai->target.turnsOnField = ctx->total_turn - ctx->battlemon[target].moveeffect.fakeOutCount;
@@ -1376,10 +1377,10 @@ static void SetupTargetStateVariables(struct BattleSystem *battleSystem, struct 
     }
 
     // Check if target or user has stat change.
-    ai->hasStatChange = 0;
-    for (int i = 0; i < STAT_MAX; i++) {
-        if (ctx->battlemon[attacker].states[i] != 0
-            || ctx->battlemon[target].states[i] != 0) {
+    ai->hasStatChange = FALSE;
+    for (int i = STAT_ATTACK; i < STAT_MAX; i++) {
+        if (ctx->battlemon[attacker].states[i] != 6
+            || ctx->battlemon[target].states[i] != 6) {
             ai->hasStatChange = TRUE;
             break;
         }
@@ -1498,8 +1499,6 @@ static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker,
 {
     struct BattleStruct *ctx = battleSystem->sp;
 
-    SetupTargetStateVariables(battleSystem, ctx, attacker, target, ai);
-
     ai->attacker.id = attacker;
     ai->attacker.side = BATTLER_IS_ENEMY(ai->attacker.id);
     ai->attacker.level = ctx->battlemon[attacker].level;
@@ -1517,9 +1516,6 @@ static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker,
     ai->attacker.turnsOnField = ctx->total_turn - ctx->battlemon[attacker].moveeffect.fakeOutCount;
 
     ai->flingPower = BattleItemDataGet(ctx, ai->attacker.item, ITEM_PARAM_FLING_POWER);
-
-    // Evaluates to SPEEDCALC_ATTACKER_MOVES_FIRST, SPEEDCALC_TARGET_MOVES_FIRST or SPEEDCALC_TIE.
-    ai->speedCalc = CalcSpeed(battleSystem, ctx, ai->target.id, attacker, CALCSPEED_FLAG_NO_PRIORITY); // Checks actual turn order with field state considered.
 
     ai->trickRoomActive = ctx->field_condition & FIELD_CONDITION_TRICK_ROOM;
 
@@ -1543,7 +1539,7 @@ static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker,
                 || GetMonData(currentMon, MON_DATA_SPECIES_OR_EGG, 0) == SPECIES_EGG)) {
             ai->attacker.livingPartySize++;
 
-            if (!(GetMonData(currentMon, MON_DATA_STATUS, NULL) & STATUS_NONE)) {
+            if (GetMonData(currentMon, MON_DATA_STATUS, NULL) != STATUS_NONE) {
                 ai->attackerStatusedMons++;
             }
         }
@@ -1558,4 +1554,6 @@ static void SetupStateVariables(struct BattleSystem *battleSystem, u32 attacker,
             break;
         }
     }
+
+    SetupTargetStateVariables(battleSystem, ctx, attacker, target, ai);
 }

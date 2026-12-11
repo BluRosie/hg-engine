@@ -676,7 +676,7 @@ static int MoveEffectEvaluator_Tag_Status_Burn(AIContext *ai, struct BattleSyste
 
     if (ai->target.id == ai->partner && ctx->battlemon[ai->partner].hp > 0) {
         if (ai->partnerAbility == ABILITY_FLASH_FIRE) {
-            if (ctx->battlemon[ai->partner].moveeffect.flashFire == FALSE) {
+            if (!ctx->battlemon[ai->partner].moveeffect.flashFire) {
                 return 3;
             } else {
                 return -30;

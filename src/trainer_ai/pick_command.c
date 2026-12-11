@@ -177,8 +177,7 @@ int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int attacker)
     // offensive type-matchup against the chosen defender which also has a super-effective
     // move against that defender. Choose the Pokemon with the highest such score, breaking
     // ties by party-order. If no such Pokemon exists, proceed to Stage 2.
-    //
-    // Mono-type Pokemon are regarded as being dual-type of the same type.
+
     while (battlersDisregarded != 0x3F) {
         maxScore = 0;
         picked = 6;
@@ -191,7 +190,7 @@ int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int attacker)
             if (monSpecies != SPECIES_NONE
                 && monSpecies != SPECIES_EGG
                 && GetMonData(mon, MON_DATA_HP, 0)
-                && (battlersDisregarded & No2Bit(partySlot)) == FALSE
+                && !(battlersDisregarded & No2Bit(partySlot))
                 && partySlot != ctx->sel_mons_no[battler1]
                 && partySlot != ctx->sel_mons_no[battler2]
                 && partySlot != ctx->aiSwitchedPartySlot[battler1]
@@ -216,17 +215,16 @@ int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int attacker)
 
         if (picked != 6) {
             // Determine if this mon has any super-effective moves against the defender
-            struct PartyPokemon *mon = Battle_GetClientPartyMon(battleSystem, attacker, partySlot);
+            struct PartyPokemon *mon = Battle_GetClientPartyMon(battleSystem, attacker, picked);
 
             for (int moveSlot = 0; moveSlot < CLIENT_MAX; moveSlot++) {
                 u16 move = GetMonData(mon, MON_DATA_MOVE1 + moveSlot, NULL);
-                int moveType = ctx->moveTbl[move].effect;
                 if (move) {
                     u32 moveStatusFlags = 0;
 
                     BattleSystem_ApplyTypeChart(ctx,
                         move,
-                        moveType,
+                        ctx->moveTbl[move].type,
                         GetMonData(mon, MON_DATA_ABILITY, 0),
                         ctx->battlemon[defender].ability,
                         BattleItemDataGet(ctx, GetMonData(mon, MON_DATA_HELD_ITEM, 0), 1),
@@ -259,8 +257,7 @@ int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int attacker)
 
     // Stage 2: Loop through all the party slots and score them by how much damage would be done
     // by the maximum non-critical roll of each of their moves if it were used by the battler
-    // which just fainted. Choose the Pokemon with the highest such score, breaking ties by
-    // party-order.
+    // which just fainted. Choose the Pokemon with the highest such score, breaking ties by party-order.
     for (int partySlot = 0; partySlot < partySize; partySlot++) {
         struct PartyPokemon *mon = Battle_GetClientPartyMon(battleSystem, attacker, partySlot);
         u16 monSpecies = GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0);
@@ -268,7 +265,7 @@ int BattleAI_PostKOSwitchIn(struct BattleSystem *battleSystem, int attacker)
         if (monSpecies != SPECIES_NONE
             && monSpecies != SPECIES_EGG
             && GetMonData(mon, MON_DATA_HP, 0)
-            && (battlersDisregarded & No2Bit(partySlot)) == FALSE
+            && !(battlersDisregarded & No2Bit(partySlot))
             && partySlot != ctx->sel_mons_no[battler1]
             && partySlot != ctx->sel_mons_no[battler2]
             && partySlot != ctx->aiSwitchedPartySlot[battler1]
@@ -320,21 +317,21 @@ BOOL TrainerAI_ShouldUseItem(struct BattleSystem *battleSystem, int battler)
 
     int battleType = BattleTypeGet(battleSystem);
     ctx->trainerAIData.usedItemCondition[battler >> 1] = 0;
-    BOOL result = FALSE;
+    BOOL shouldUseItem = FALSE;
 
     if (battleType & (BATTLE_TYPE_DOUBLES | BATTLE_TYPE_MULTI | BATTLE_TYPE_TAG)) {
-        return result;
+        return shouldUseItem;
     }
 
     // Don't let the AI partners ever use items in battle against trainers.
     if (battleType & (BATTLE_TYPE_DOUBLES | BATTLE_TYPE_MULTI | BATTLE_TYPE_TAG)
         && battler == BATTLER_PLAYER2) {
-        return result;
+        return shouldUseItem;
     }
 
     // Don't try to use items if it's illegal to do so.
     if (ctx->battlemon[battler].effect_of_moves & MOVE_EFFECT_FLAG_EMBARGO) {
-        return result;
+        return shouldUseItem;
     }
 
     u8 aliveMons = 0;
@@ -359,7 +356,7 @@ BOOL TrainerAI_ShouldUseItem(struct BattleSystem *battleSystem, int battler)
                 if (ctx->battlemon[battler].hp < (s32)(ctx->battlemon[battler].maxhp / 4)
                     && ctx->battlemon[battler].hp) {
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_FULL_RESTORE;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 }
             } else if (GetItemVar(ctx, item, ITEM_PARAM_HP_RECOVERY)) {
                 u8 hpRestore = GetItemVar(ctx, item, ITEM_PARAM_HP_RECOVERY_POINT);
@@ -371,89 +368,90 @@ BOOL TrainerAI_ShouldUseItem(struct BattleSystem *battleSystem, int battler)
                         && (ctx->battlemon[battler].hp < (s32)(ctx->battlemon[battler].maxhp / 4)
                             || (ctx->battlemon[battler].maxhp - ctx->battlemon[battler].hp) > hpRestore)) {
                         ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_RECOVER_HP;
-                        result = TRUE;
+                        shouldUseItem = TRUE;
                     }
                 }
             } else if (GetItemVar(ctx, item, ITEM_PARAM_SLEEP_RECOVERY)) {
                 if (ctx->battlemon[battler].condition & STATUS_SLEEP) {
                     ctx->trainerAIData.usedItemCondition[battler >> 1] |= No2Bit(5);
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_RECOVER_STATUS;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 }
             } else if (GetItemVar(ctx, item, ITEM_PARAM_POISON_RECOVERY)) {
                 if ((ctx->battlemon[battler].condition & STATUS_POISON)
                     || (ctx->battlemon[battler].condition & STATUS_BAD_POISON)) {
                     ctx->trainerAIData.usedItemCondition[battler >> 1] |= No2Bit(4);
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_RECOVER_STATUS;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 }
             } else if (GetItemVar(ctx, item, ITEM_PARAM_BURN_RECOVERY)) {
                 if (ctx->battlemon[battler].condition & STATUS_BURN) {
                     ctx->trainerAIData.usedItemCondition[battler >> 1] |= No2Bit(3);
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_RECOVER_STATUS;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 }
             } else if (GetItemVar(ctx, item, ITEM_PARAM_FREEZE_RECOVERY)) {
                 if (ctx->battlemon[battler].condition & STATUS_FREEZE) {
                     ctx->trainerAIData.usedItemCondition[battler >> 1] |= No2Bit(2);
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_RECOVER_STATUS;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 }
             } else if (GetItemVar(ctx, item, ITEM_PARAM_PARALYZE_RECOVERY)) {
                 if (ctx->battlemon[battler].condition & STATUS_PARALYSIS) {
                     ctx->trainerAIData.usedItemCondition[battler >> 1] |= No2Bit(1);
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_RECOVER_STATUS;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 }
             } else if (GetItemVar(ctx, item, ITEM_PARAM_CONFUSION_RECOVERY)) {
                 if (ctx->battlemon[battler].condition2 & STATUS2_CONFUSION) {
                     ctx->trainerAIData.usedItemCondition[battler >> 1] |= No2Bit(0);
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_RECOVER_STATUS;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 }
                 // Don't try to use any of these until after the first turn that a mon is in play.
             } else if ((ctx->battlemon[battler].moveeffect.fakeOutCount - ctx->total_turn) >= 0) {
                 if (GetItemVar(ctx, item, ITEM_PARAM_ATTACK_UP)) {
                     ctx->trainerAIData.usedItemCondition[battler >> 1] = STAT_ATTACK;
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_STAT_BOOSTER;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 } else if (GetItemVar(ctx, item, ITEM_PARAM_DEFENSE_UP)) {
                     ctx->trainerAIData.usedItemCondition[battler >> 1] = STAT_DEFENSE;
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_STAT_BOOSTER;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 } else if (GetItemVar(ctx, item, ITEM_PARAM_SP_ATTACK_UP)) {
                     ctx->trainerAIData.usedItemCondition[battler >> 1] = STAT_SPECIAL_ATTACK;
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_STAT_BOOSTER;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 } else if (GetItemVar(ctx, item, ITEM_PARAM_SP_DEFENSE_UP)) {
                     ctx->trainerAIData.usedItemCondition[battler >> 1] = STAT_SPECIAL_DEFENSE;
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_STAT_BOOSTER;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 } else if (GetItemVar(ctx, item, ITEM_PARAM_SPEED_UP)) {
                     ctx->trainerAIData.usedItemCondition[battler >> 1] = STAT_SPEED;
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_STAT_BOOSTER;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 } else if (GetItemVar(ctx, item, ITEM_PARAM_ACCURACY_UP)) {
                     ctx->trainerAIData.usedItemCondition[battler >> 1] = STAT_ACCURACY;
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_STAT_BOOSTER;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 } else if (GetItemVar(ctx, item, ITEM_PARAM_CRITICAL_UP)
-                    && (ctx->side_condition[1] & SIDE_CONDITION_MIST) == FALSE) {
+                    && !(ctx->side_condition[1] & SIDE_CONDITION_MIST)) {
                     ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_GUARD_SPEC;
-                    result = TRUE;
+                    shouldUseItem = TRUE;
                 }
             } else {
                 // Unrecognized item type
                 ctx->trainerAIData.usedItemType[battler >> 1] = ITEM_AI_CATEGORY_MAX;
             }
 
-            if (result == TRUE) {
+            if (shouldUseItem) {
                 ctx->trainerAIData.usedItem[battler >> 1] = item;
                 ctx->trainerAIData.trainerItems[battler >> 1][itemSlot] = 0;
+                break;
             }
         }
     }
-    return result;
+    return shouldUseItem;
 }
 
 /**
@@ -593,7 +591,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
                 BattleSystem_ApplyTypeChart(ctx, move, type, ctx->battlemon[battler].ability, ctx->battlemon[defender1].ability, BattleItemDataGet(ctx, ctx->battlemon[defender1].item, 1), ctx->battlemon[defender1].type1, ctx->battlemon[defender1].type2, ctx->battlemon[defender1].type3, &effectiveness);
             }
 
-            if ((effectiveness & MOVE_STATUS_NO_EFFECT) == FALSE) {
+            if (!(effectiveness & MOVE_STATUS_NO_EFFECT)) {
                 return FALSE;
             }
 
@@ -602,7 +600,7 @@ BOOL AI_OnlyIneffectiveMoves(struct BattleSystem *battleSystem, struct BattleStr
                 BattleSystem_ApplyTypeChart(ctx, move, type, ctx->battlemon[battler].ability, ctx->battlemon[defender2].ability, BattleItemDataGet(ctx, ctx->battlemon[defender2].item, 1), ctx->battlemon[defender2].type1, ctx->battlemon[defender2].type2, ctx->battlemon[defender1].type3, &effectiveness);
             }
 
-            if ((effectiveness & MOVE_STATUS_NO_EFFECT) == FALSE) {
+            if (!(effectiveness & MOVE_STATUS_NO_EFFECT)) {
                 return FALSE;
             }
         }
@@ -862,7 +860,7 @@ BOOL AI_HasAbsorbAbilityInParty(struct BattleSystem *battleSystem, struct Battle
 BOOL AI_IsAsleepWithNaturalCure(struct BattleSystem *battleSystem, struct BattleStruct *ctx, int battler)
 {
     // Don't switch if we aren't asleep, don't have Natural Cure, or are below 50% HP.
-    if ((ctx->battlemon[battler].condition & STATUS_SLEEP) == FALSE
+    if (!(ctx->battlemon[battler].condition & STATUS_SLEEP)
         || ctx->battlemon[battler].ability != ABILITY_NATURAL_CURE
         || ctx->battlemon[battler].hp < (s32)(ctx->battlemon[battler].maxhp / 2)) {
         return FALSE;
@@ -948,7 +946,7 @@ BOOL AI_HasSuperEffectiveMove(struct BattleSystem *battleSystem, struct BattleSt
     }
 
     // Check the defender's partner the same way as above.
-    if ((BattleTypeGet(battleSystem) & BATTLE_TYPE_DOUBLES) == FALSE) {
+    if (!(BattleTypeGet(battleSystem) & BATTLE_TYPE_DOUBLES)) {
         return FALSE;
     }
     defender = BATTLER_ALLY(defender);
