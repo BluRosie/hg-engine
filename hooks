@@ -363,7 +363,7 @@ arm9 GrabCryNumSpeciesForm 02006A0C 2
 
 # need another hook for this one yeah yeah
 0012 ShouldUseNormalTypeEffCalc 02251C74
-0012 AITypeCalc 02252054
+0012 BattleSystem_ApplyTypeChart 02252054
 0012 GrabMoveTypeForConversion2 0224DD7C 2
 
 # pokewalker grab sprite
@@ -515,9 +515,6 @@ arm9 GF_AssertFail 0202551C 0
 0012 BattleController_LoopMultiHit 0224CF14 3
 0012 ov12_02252D14 02252D14 3
 
-# fix trainer ai being able to switch illegally when binded
-0010 ai_switch_ban_for_bind_hook 022203B4 2
-
 0012 GetDynamicMoveType 02258688 4
 
 0012 StruggleCheck 022517EC
@@ -603,9 +600,6 @@ arm9 ScrCmd_WildBattle 02043E5C 1
 0012 ov12_0225BFC2_SkipInvalid 0225BFC2 2
 
 #ifdef DEBUG_BATTLE_SCENARIOS
-0010 TestBattle_AISelectMove 0221BEF4 2
-0010 TestBattle_AIPickCommand 022205BC 2
-0012 TestBattle_PostKOSwitchIn 02258800 2
 0012 CheckTrainerMessage 02250D4C 2
 0012 BattleMessage_ExpandPlaceholders 0223CEF4
 #endif
@@ -670,3 +664,6 @@ arm9 ScrCmd_CreateRoamer 02045264 1
 0012 PlayerTrainerVictoryBGM_hook 0224DA9E 3
 
 0024 BugContest_Judge 02259940
+
+0012 TrainerAI_PickCommand_hook 0225E10C 0
+0012 BattleAI_PostKOSwitchIn 02258800
