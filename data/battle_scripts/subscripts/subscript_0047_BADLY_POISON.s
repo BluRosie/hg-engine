@@ -144,7 +144,7 @@ _BypassSafeguard:
 
 _CheckForItemAnimation:
     CompareVarToValue OPCODE_NEQ, BSCRIPT_VAR_SIDE_EFFECT_TYPE, SIDE_EFFECT_TYPE_HELD_ITEM, _SetBadPoison
-    PlayBattleAnimation BATTLER_CATEGORY_SIDE_EFFECT_MON, BATTLE_ANIMATION_HELD_ITEM
+    Popup POPUP_TYPE_ITEM, BATTLER_CATEGORY_SIDE_EFFECT_MON
     Wait
     WaitButtonABTime 15
 
@@ -159,7 +159,7 @@ _SetBadPoison:
     GoTo _AfterMessage
 
 _AbilityMessage:
-    AbilityPopup BATTLER_CATEGORY_MSG_BATTLER_TEMP
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_MSG_BATTLER_TEMP
     // {0} was badly poisoned!
     PrintMessage 79, TAG_NICKNAME, BATTLER_CATEGORY_SIDE_EFFECT_MON
     GoTo _AfterMessage

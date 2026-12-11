@@ -1,6 +1,7 @@
 // Test: Mental Herb - cures Encore right away
 #include "../../battle_tests.h"
-BEGIN_TEST {
+BEGIN_TEST
+{
     .battleType = BATTLE_TYPE_TRAINER,
     .weather = FIELD_CONDITION_NONE,
     .fieldCondition = 0,
@@ -91,7 +92,9 @@ BEGIN_TEST {
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Squirtle used Splash!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Mew used Encore!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Squirtle must do an encore!" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Squirtle's Mental Herb" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Squirtle ended its encore!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Squirtle used Swords Dance!" },
-    },
-} END_TEST
+    }
+}
+END_TEST

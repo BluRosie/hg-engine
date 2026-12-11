@@ -16,6 +16,7 @@
 #include "battle.h"
 #include "item.h"
 #include "mega.h"
+#include "party_menu.h"
 #include "pokemon.h"
 
 /********************************************************************************************************************/
@@ -1275,14 +1276,22 @@ void BattleController_CheckSleepOrFrozen(struct BattleSystem *bsys, struct Battl
     }
 
     if (ctx->battlemon[ctx->attack_client].condition & STATUS_FREEZE) {
-        ctx->battlemon[ctx->attack_client].condition += 1 << STATUS_FREEZE_COUNT_SHIFT;
+        BOOL stayFrozen;
+#if FREEZE_GENERATION > 9
+        if ((ctx->battlemon[ctx->attack_client].condition & STATUS_FREEZE_COUNT) != STATUS_FREEZE_COUNT) {
+            ctx->battlemon[ctx->attack_client].condition += 1 << STATUS_FREEZE_COUNT_SHIFT;
+        }
         u32 totalFreezeTurns = (ctx->battlemon[ctx->attack_client].condition & STATUS_FREEZE_COUNT) >> STATUS_FREEZE_COUNT_SHIFT;
-        if (totalFreezeTurns < 3
-#ifdef DEBUG_BATTLE_SCENARIOS
-            || FALSE) {
-#else
-            || BattleRand(bsys) % 4 != 0) {
 #endif
+
+#if FREEZE_GENERATION <= 9
+        stayFrozen = BattleRand(bsys) % 5 != 0;
+#elif defined(DEBUG_BATTLE_SCENARIOS)
+        stayFrozen = totalFreezeTurns < 3;
+#else
+        stayFrozen = (totalFreezeTurns < 3) || (BattleRand(bsys) % 4 != 0);
+#endif
+        if (stayFrozen) {
             if (effect != MOVE_EFFECT_THAW_AND_BURN_HIT && effect != MOVE_EFFECT_RECOIL_BURN_HIT && effect != MOVE_EFFECT_RECOVER_HALF_DAMAGE_DEALT_BURN_HIT) {
                 LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_FROZEN);
                 ctx->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
@@ -1531,7 +1540,8 @@ void BattleController_CheckConfusion(struct BattleSystem *bsys, struct BattleStr
 void BattleController_CheckParalysis(struct BattleSystem *bsys, struct BattleStruct *ctx)
 {
     if (ctx->battlemon[ctx->attack_client].condition & STATUS_PARALYSIS) {
-        if (BattleRand(bsys) % 4 == 0) {
+        // 12.5%
+        if (BattleRand(bsys) % 8 == 0) {
             ctx->moveOutCheck[ctx->attack_client].stoppedFromParalysis = TRUE;
             LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_FULLY_PARALYZED);
             ctx->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
@@ -4557,6 +4567,18 @@ BOOL BattleController_CheckMoveFailures4_SingleTarget(struct BattleSystem *bsys 
         }
         break;
     }
+    case MOVE_MUD_SPORT: {
+        if (ctx->field_condition2 & FIELD_CONDITION_2_MUD_SPORT) {
+            butItFailedFlag = TRUE;
+        }
+        break;
+    }
+    case MOVE_WATER_SPORT: {
+        if (ctx->field_condition2 & FIELD_CONDITION_2_WATER_SPORT) {
+            butItFailedFlag = TRUE;
+        }
+        break;
+    }
     case MOVE_PSYCHO_SHIFT: {
         if (!(ctx->battlemon[ctx->attack_client].condition & STATUS_ALL)
             || ctx->battlemon[ctx->attack_client].condition == ctx->battlemon[ctx->defence_client].condition
@@ -4783,11 +4805,11 @@ BOOL BattleController_CheckMoveFailures3(struct BattleSystem *bsys UNUSED, struc
         // Leech Seed when target already has Leech Seed
         || (moveEffect == MOVE_EFFECT_STATUS_LEECH_SEED && ctx->battlemon[defender].effect_of_moves & MOVE_EFFECT_FLAG_LEECH_SEED)
         // Status move into target that already has another major status condition (but not the same one)
-        || ((moveEffect == MOVE_EFFECT_STATUS_SLEEP || moveEffect == MOVE_EFFECT_STATUS_SLEEP_NEXT_TURN || moveEffect == MOVE_EFFECT_STATUS_PARALYZE || moveEffect == MOVE_EFFECT_STATUS_POISON || moveEffect == MOVE_EFFECT_STATUS_BADLY_POISON || moveEffect == MOVE_EFFECT_STATUS_BURN) && ctx->battlemon[defender].condition)
+        || ((moveEffect == MOVE_EFFECT_STATUS_SLEEP || moveEffect == MOVE_EFFECT_STATUS_SLEEP_NEXT_TURN || moveEffect == MOVE_EFFECT_STATUS_PARALYZE || moveEffect == MOVE_EFFECT_STATUS_POISON || moveEffect == MOVE_EFFECT_STATUS_BADLY_POISON || moveEffect == MOVE_EFFECT_STATUS_BURN) && (ctx->battlemon[defender].condition & STATUS_ALL))
         // Torment when target already has Torment
-        || (moveEffect == MOVE_EFFECT_TORMENT && ctx->battlemon[defender].effect_of_moves & MOVE_EFFECT_FLAG_EMBARGO)
+        || (moveEffect == MOVE_EFFECT_TORMENT && ctx->battlemon[defender].condition2 & STATUS2_TORMENT)
         // Yawn into target with status condition / already has Yawn
-        || (moveEffect == MOVE_EFFECT_STATUS_SLEEP_NEXT_TURN && (ctx->battlemon[defender].effect_of_moves & MOVE_EFFECT_FLAG_YAWN || ctx->battlemon[defender].condition))
+        || (moveEffect == MOVE_EFFECT_STATUS_SLEEP_NEXT_TURN && (ctx->battlemon[defender].effect_of_moves & MOVE_EFFECT_FLAG_YAWN || (ctx->battlemon[defender].condition & STATUS_ALL)))
         // Worry Seed when target has Insomnia / Truant
         || (moveEffect == MOVE_EFFECT_SET_ABILITY_TO_INSOMNIA && (GetBattlerAbility(ctx, ctx->defence_client) == ABILITY_INSOMNIA || GetBattlerAbility(ctx, ctx->defence_client) == ABILITY_TRUANT))
         // Coaching in singles or when there is no ally target available in doubles

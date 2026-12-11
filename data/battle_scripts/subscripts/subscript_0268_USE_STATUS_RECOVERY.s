@@ -8,7 +8,7 @@ _000:
     PlaySound BATTLER_CATEGORY_ATTACKER, 1516
     // {0} {1} used one {2}!
     PrintMessage 858, TAG_TRCLASS_TRNAME_ITEM, BATTLER_CATEGORY_ATTACKER, BATTLER_CATEGORY_ATTACKER, BATTLER_CATEGORY_MSG_TEMP
-    Wait 
+    Wait
     WaitButtonABTime 30
     UseBagItem BATTLER_CATEGORY_ATTACKER
     CompareVarToValue OPCODE_EQU, BSCRIPT_VAR_MESSAGE, 0, _052
@@ -43,7 +43,7 @@ _078:
     GoTo _099
 
 _085:
-    // {0}’s {1} cured its poison!
+    // {0}’s {1} cured its poisoning!
     PrintMessage 878, TAG_NICKNAME_ITEM, BATTLER_CATEGORY_ATTACKER, BATTLER_CATEGORY_MSG_TEMP
     GoTo _099
 
@@ -56,7 +56,7 @@ _099:
     UpdateMonData OPCODE_SET, BATTLER_CATEGORY_ATTACKER, BMON_DATA_STATUS, STATUS_NONE
 
 _104:
-    Wait 
+    Wait
     SetHealthbarStatus BATTLER_CATEGORY_ATTACKER, BATTLE_ANIMATION_NONE
     WaitButtonABTime 30
-    End 
+    End

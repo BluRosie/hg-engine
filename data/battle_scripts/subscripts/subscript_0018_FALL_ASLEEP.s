@@ -97,7 +97,7 @@ _182:
     UpdateVar OPCODE_SET, BSCRIPT_VAR_CALC_TEMP, 3
 _lowerThanThreeTurns:
 #endif
-#else 
+#else
     Random 3, 2
 #endif
 
@@ -108,7 +108,7 @@ _lowerThanThreeTurns:
     GoTo _211
 
 _205:
-    AbilityPopup BATTLER_CATEGORY_MSG_BATTLER_TEMP
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_MSG_BATTLER_TEMP
     // {0} fell asleep!
     PrintMessage 47, TAG_NICKNAME, BATTLER_CATEGORY_SIDE_EFFECT_MON
 

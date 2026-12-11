@@ -101,6 +101,7 @@ BEGIN_TEST
     },
     .expectations = {
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Wobbuffet used Scratch!" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Sneasel's Red Card" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Sneasel held up its Red Card against Wobbuffet!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Wynaut was dragged out!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Wobbuffet had its Potion stolen!" },

@@ -1523,10 +1523,11 @@
     .long \arg_1
     .endm
 
-    .macro AbilityPopup arg_0:req, arg_1=-1
+    .macro Popup arg_0:req, arg_1:req, arg_2=-1
     .long 278
     .long \arg_0
     .long \arg_1
+    .long \arg_2
     .endm
 
     .macro ActivateParadoxAbility arg_0

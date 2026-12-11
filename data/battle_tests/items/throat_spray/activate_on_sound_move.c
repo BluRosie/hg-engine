@@ -93,8 +93,10 @@ const struct TestBattleScenario BattleTests[] = {
             } },
         .expectations = {
             { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Wyrdeer used Tackle!" },
-            { .expectationType = EXPECTATION_TYPE_NOT_MESSAGE, .expectationValue.message = "The Throat Spray boosted the opposing Wyrdeer's Sp. Atk!" },
-            { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The Throat Spray boosted Farigiraf's Sp. Atk!" },
+            // TODO: verify correctness when Throat Spray is added to Champions
+            // Interpolated from Weakness Policy
+            { .expectationType = EXPECTATION_TYPE_NOT_MESSAGE, .expectationValue.message = "The opposing Wyrdeer's Sp. Atk rose!" },
+            { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Farigiraf's Sp. Atk rose!" },
         },
 }
 ,

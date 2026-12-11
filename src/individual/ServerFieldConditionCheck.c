@@ -534,7 +534,7 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
                         if ((sp->battlemon[BATTLER_ALLY(battlerId)].condition & STATUS_ANY_PERSISTENT) // if the partner of the client has a status condition
                             && (sp->battlemon[battlerId].hp)
                             && (sp->battlemon[BATTLER_ALLY(battlerId)].hp)
-                            && (BattleRand(bw) % 10 < 3)) // 30% chance
+                            && (BattleRand(bw) % 10 < 5)) // 50% chance
                         {
                             sp->state_client = battlerId;
                             battlerId = BATTLER_ALLY(battlerId);
@@ -1507,7 +1507,7 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
                             sp->waza_work = MOVE_AURORA_VEIL;
                             LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_MOVE_EFFECT_END);
                             sp->next_server_seq_no = sp->server_seq_no;
-                            sp->server_seq_no = 22;
+                            sp->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
                             sp->battlerIdTemp = ST_ServerDir2ClientNoGet(bw, sp, side);
                             ret = 1;
                         }
@@ -1567,30 +1567,44 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
                 if ((sp->field_condition & FIELD_CONDITION_GRAVITY) == 0) {
                     LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_GRAVITY_END);
                     sp->next_server_seq_no = sp->server_seq_no;
-                    sp->server_seq_no = 22;
+                    sp->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
                     ret = 1;
                 }
             }
             sp->fcc_seq_no++;
             break;
         }
-        // TODO
         case ENDTURN_WATER_SPORT_DISSIPATING: {
 #ifdef DEBUG_ENDTURN_LOGIC
             debug_printf("In ENDTURN_WATER_SPORT_DISSIPATING\n");
 
 #endif
-
+            if (sp->field_condition2 & FIELD_CONDITION_2_WATER_SPORT) {
+                --sp->waterSportCounter;
+                if (sp->waterSportCounter == 0) {
+                    LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_WATER_SPORT_END);
+                    sp->next_server_seq_no = sp->server_seq_no;
+                    sp->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
+                    ret = 1;
+                }
+            }
             sp->fcc_seq_no++;
             break;
         }
-        // TODO
         case ENDTURN_MUD_SPORT_DISSIPATING: {
 #ifdef DEBUG_ENDTURN_LOGIC
             debug_printf("In ENDTURN_MUD_SPORT_DISSIPATING\n");
 
 #endif
-
+            if (sp->field_condition2 & FIELD_CONDITION_2_MUD_SPORT) {
+                --sp->mudSportCounter;
+                if (sp->mudSportCounter == 0) {
+                    LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_MUD_SPORT_END);
+                    sp->next_server_seq_no = sp->server_seq_no;
+                    sp->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
+                    ret = 1;
+                }
+            }
             sp->fcc_seq_no++;
             break;
         }
@@ -1615,7 +1629,7 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
                 if (sp->magicRoomCounter == 0) {
                     LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_MAGIC_ROOM_END);
                     sp->next_server_seq_no = sp->server_seq_no;
-                    sp->server_seq_no = 22;
+                    sp->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
                     ret = 1;
                 }
             }

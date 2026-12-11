@@ -1,6 +1,7 @@
 #include "debug.h"
 #include "types.h"
 
+#include "constants/battle_constants.h"
 #include "constants/battle_message_constants.h"
 #include "constants/file.h"
 
@@ -24,6 +25,8 @@ enum {
     ABILITY_POPUP_DESTROY,
     ABILITY_POPUP_FINISH,
 };
+
+#define NUM_OF_ARGUMENTS (4) // man change this if anyone adds more arguments in the future
 
 // originally wrote this to be like some kind of task but it was best done through the script command itself
 
@@ -105,10 +108,15 @@ static void AbilityPopup_SlideIn(void *data)
 
         BattleMessage mp;
         mp.id = BATTLE_MSG_ABILITY_POPUP;
-        mp.tag = TAG_NICKNAME_ABILITY;
         mp.param[0] = CreateNicknameTag(sp, work->battler);
-        mp.param[1] = work->ability;
         mp.battlerId = work->battler;
+        mp.param[1] = work->abilityOrItem;
+
+        if (work->popupType == POPUP_TYPE_ABILITY) {
+            mp.tag = TAG_NICKNAME_ABILITY;
+        } else {
+            mp.tag = TAG_NICKNAME_ITEM;
+        }
 
         BattleSystem_BufferMessage(bsys, &mp);
         BattleMessage_ExpandPlaceholders(bsys, bsys->msgData, &mp);
@@ -210,37 +218,41 @@ static void AbilityPopup_SlideIn(void *data)
     }
 }
 
-BOOL btl_scr_cmd_116_abilitypopup(void *bw, struct BattleStruct *sp)
+BOOL btl_scr_cmd_116_popup(void *bw, struct BattleStruct *sp)
 {
     if (sp->abilityPopupWork == NULL) {
         IncrementBattleScriptPtr(sp, 1);
         {
             struct ABILITY_POPUP_WORK *work = sys_AllocMemory(HEAPID_BATTLE_HEAP, sizeof(struct ABILITY_POPUP_WORK));
+            int popupType = read_battle_script_param(sp);
             int battler = GrabClientFromBattleScriptParam(bw, sp, read_battle_script_param(sp));
             int side = IsClientEnemy(bw, battler);
-            int ability = read_battle_script_param(sp);
+            int abilityOrItem = read_battle_script_param(sp);
 
-            sp->skill_seq_no -= 3; // reset position to current command so script does not continue
+            sp->skill_seq_no -= NUM_OF_ARGUMENTS; // reset position to current command so script does not continue
 
-            if (ability == -1) {
-                ability = sp->battlemon[battler].ability;
+            if (sp->oneSelfFlag[battler].status_flag & SELF_TURN_FLAG_PLUCK_BERRY) {
+                abilityOrItem = sp->item_work;
+            } else if (abilityOrItem == -1) {
+                abilityOrItem = popupType == POPUP_TYPE_ABILITY ? sp->battlemon[battler].ability : sp->battlemon[battler].item;
             }
 
             sp->abilityPopupWork = work;
             work->bsys = bw;
-            work->ability = ability;
+            work->abilityOrItem = abilityOrItem;
             work->battler = battler;
             work->side = side;
             work->frames = 0;
             work->step = ABILITY_POPUP_INIT_PALETTE;
             work->icon = NULL;
             work->iconResourcesLoaded = FALSE;
+            work->popupType = popupType;
             sp->battle_progress_flag = 1;
         }
     } else if (sp->abilityPopupWork != NULL && sp->abilityPopupWork->step >= ABILITY_POPUP_FINISH) {
         sys_FreeMemoryEz(sp->abilityPopupWork);
         sp->abilityPopupWork = NULL;
-        IncrementBattleScriptPtr(sp, 3);
+        IncrementBattleScriptPtr(sp, NUM_OF_ARGUMENTS);
         sp->battle_progress_flag = 0;
 
 #ifdef DEBUG_ABILITY_POPUP
