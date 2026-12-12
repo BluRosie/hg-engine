@@ -6,7 +6,6 @@ BEGIN_TEST
     .weather = FIELD_CONDITION_NONE,
     .fieldCondition = 0,
     .terrain = TERRAIN_NONE,
-    .knownFailing = FALSE,
     .playerParty = {
         {
             .species = SPECIES_NYMBLE,
@@ -21,7 +20,6 @@ BEGIN_TEST
             .status = 0,
             .condition2 = 0,
             .moveEffectFlags = 0,
-            .furtherParams = { { 0, 0 } },
         },
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
@@ -43,7 +41,6 @@ BEGIN_TEST
             .status = 0,
             .condition2 = 0,
             .moveEffectFlags = 0,
-            .furtherParams = { { 0, 0 } },
         },
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
@@ -61,11 +58,31 @@ BEGIN_TEST
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
+        },
+        {
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
         }
     },
     .enemyScript = {
         {
             { ACTION_MOVE_SLOT_1, BATTLER_PLAYER_FIRST },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+        },
+        {
+            { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
