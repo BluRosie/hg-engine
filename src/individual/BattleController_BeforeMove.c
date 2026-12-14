@@ -232,6 +232,7 @@ void __attribute__((section(".init"))) BattleController_BeforeMove(struct Battle
         debug_printf("In BEFORE_MOVE_START\n");
 #endif
         if (IsAttackerOnField(ctx)) {
+            ctx->moveUserPartySlot[ctx->attack_client] = ctx->sel_mons_no[ctx->attack_client];
             ctx->battlemon[ctx->attack_client].condition2 &= ~STATUS2_DESTINY_BOND;
             ctx->battlemon[ctx->attack_client].effect_of_moves &= ~MOVE_EFFECT_FLAG_GRUDGE;
             ctx->battlemon[ctx->attack_client].sheer_force_flag = 0;

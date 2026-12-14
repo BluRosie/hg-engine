@@ -1823,3 +1823,6 @@ The wild {STRVAR_1 1, 0, 0} switched\nSpeed with its target!
 The opposing {STRVAR_1 1, 0, 0} switched\nSpeed with its target!
 The effects of Mud Sport have faded.
 The effects of Water Sport have faded.
+The Sticky Barb attached itself\nto {STRVAR_1 1, 0, 0}!
+The Sticky Barb attached itself\nto the wild {STRVAR_1 1, 0, 0}!
+The Sticky Barb attached itself\nto the opposing {STRVAR_1 1, 0, 0}!

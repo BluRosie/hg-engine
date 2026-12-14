@@ -4406,6 +4406,12 @@ BOOL LONG_CALL IsAttackerOnField(struct BattleStruct *ctx)
     return TRUE;
 }
 
+BOOL LONG_CALL IsAttackerOriginalMon(struct BattleStruct *ctx)
+{
+    return IsAttackerOnField(ctx)
+        && ctx->sel_mons_no[ctx->attack_client] == ctx->moveUserPartySlot[ctx->attack_client];
+}
+
 BOOL LONG_CALL CanIgnoreRedirection(struct BattleStruct *ctx, int attacker, int side)
 {
     int user = ctx->scw[side].battlerIdFollowMe;
