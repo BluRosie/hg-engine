@@ -448,7 +448,7 @@ BOOL CheckMegaButton(struct BI_PARAM *bip, int tp_ret)
     OAM_LoadResourceCharArc(csp, crp, ARC_BATTLE_GFX, iconindex, 0, NNS_G2D_VRAM_TYPE_2DSUB, MEGA_BUTTON_SPRITE_TAG);
     OAM_LoadResourcePlttWorkArc(pfd, FADE_SUB_OBJ, csp, crp, ARC_BATTLE_GFX, palindex, 0, 1, NNS_G2D_VRAM_TYPE_2DSUB, MEGA_BUTTON_PAL_TAG);
     OAM_ObjectUpdate(newBS.MegaButton->act);
-    Snd_SePlay(1501);
+    PlaySE(1501);
     EffectTCB_Add(EFFECT_MegaTouch, bip); // 315c4
     bip->scrn_offset = MoveSelectScreenOffsets[0];
     bip->scrn_range = &MoveSelectButtonScreenRectangle[0];
