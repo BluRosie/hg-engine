@@ -51,6 +51,8 @@ void LONG_CALL MSG_PrintInit(void);
 void LONG_CALL SystemFontPaletteLoad(u32 type, u32 offs, u32 heap);
 void LONG_CALL FillWindowPixelBuffer(void *, u8);
 void LONG_CALL CopyWindowToVram(void *);
+void LONG_CALL DrawFrameAndWindow2(void *window, BOOL dont_copy_to_vram, u16 baseTile, u8 palette_num);
+void LONG_CALL AddWindowParameterized(void *bgConfig, void *window, u8 bgId, u8 x, u8 y, u8 width, u8 height, u8 paletteNum, u16 baseTile);
 void LONG_CALL ConvertNumToString(void *, u32 msg_id, u32 num, u8 keta, u8 type);
 void LONG_CALL StringPut(void *wk, void *win, u32 col, u32 mode);
 void LONG_CALL LoadRectToBgTilemapRect(void *bgConfig, u8 bgId, const void *buffer, u8 destX, u8 destY, u8 width, u8 height);

@@ -11,6 +11,7 @@
 #include "mega.h"
 #include "pokemon.h"
 #include "pokemon_icon.h"
+#include "sound.h"
 #include "sprite.h"
 
 // function declarations for this file

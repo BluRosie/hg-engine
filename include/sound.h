@@ -165,6 +165,7 @@ void LONG_CALL SND_AssignWaveArc(SNDBankData *bank, int index, SNDWaveArc *waveA
 
 void LONG_CALL PlayCry(u16 species, u8 forme);
 void LONG_CALL PlaySE(u32 se);
+void LONG_CALL Snd_SePlay(int);
 
 // defined in src/sound.c
 BOOL LONG_CALL GF_Snd_LoadSeq(int seqNo);

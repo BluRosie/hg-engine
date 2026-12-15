@@ -5,10 +5,8 @@
 
 #include "struct_decls.h"
 
-enum {
-    ICON_EGG = 494,
-    ICON_MANAPHY_EGG = 495,
-};
+#define ICON_EGG         494
+#define ICON_MANAPHY_EGG 495
 
 /**
  *  @brief grab index in ARC_POKEICON from original species, egg status, and form number
