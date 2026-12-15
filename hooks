@@ -22,8 +22,8 @@
 arm9 GetMonSpriteCharAndPlttNarcIdsEx 020701E4
 arm9 GetMonPicHeightBySpeciesGenderForm 020708D8
 arm9 PokeOtherFormMonsNoGet 08072634 2
-arm9 PokeIconIndexGetByMonsNumber 080741BC 3
-arm9 PokeIconCgxPatternGet 080742CC 1
+arm9 PokeIconSpriteIndex 080741BC 3
+arm9 BoxPokemon_IconFormOffset 080742CC 1
 arm9 IconPalGet 08074364 2
 arm9 ItemDataTableLoad 08078138 1
 arm9 CreateBoxMonData 0206DED0
@@ -45,7 +45,7 @@ arm9 GetItemNarcData 08077CE8 3
 
 #mon expansion
 arm9 GetPokemonOwNum 0206A304 1
-arm9 GetMonIconPalette 02074364 3
+arm9 PokeIconPaletteIndex 02074364 3
 arm9 sub_02097F6C 02097F6C 3
 arm9 GetSwarmInfoFromRand 02097F9C 3
 

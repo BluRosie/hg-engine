@@ -6,7 +6,7 @@
 .global IconPalGet
 IconPalGet:
 push {r3}
-bl PokeIconPalNumGet
+bl PokeIconPaletteTableIndex
 pop {r3}
 ldr r1, =0x020743F8 + 1
 bx r1

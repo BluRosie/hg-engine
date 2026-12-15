@@ -187,21 +187,15 @@ BattleWorkCATS_SYS_PTRGet = 0x3024 + 0x022378C1;
 BattleWorkCATS_RES_PTRGet = 0x302C + 0x022378C1;
 BGCallback_CommandSelect = 0x2F6C4 + 0x022378C1;
 BattleWorkPfdGet = 0x3078 + 0x022378C1;
-PokeIconPalArcIndexGet = 0x02074490 | 1;
-PokeIconAnmCellArcIndexGet = 0x02074498 | 1;
-PokeIconAnmCellAnmArcIndexGet = 0x020744A4 | 1;
+PokeIconPalettesFileIndex = 0x02074490 | 1;
+PokeIcon32KCellsFileIndex = 0x02074498 | 1;
+PokeIcon32KAnimationFileIndex = 0x020744A4 | 1;
 
 EffectTCB_Delete = 0x315F8 + 0x022378C1;
 Sub_TouchEndDelete = 0x314C8 + 0x022378C1;
 Sub_ScrnOffsetRewrite = 0x31624 + 0x022378C1;
 EffectTCB_Add = 0x315C4 + 0x022378C1;
 BattleWorkGF_BGL_INIGet = 0x0223A7D4 | 1;
-
-Snd_SePlay = 0x0200604C | 1;
-
-
-
-
 
 /* new battle engine */
 //GetBattlerAbility = 0x022527CC | 1;

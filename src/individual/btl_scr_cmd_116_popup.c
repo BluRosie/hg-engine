@@ -9,6 +9,7 @@
 #include "message.h"
 #include "nitro.h"
 #include "pokemon.h"
+#include "pokemon_icon.h"
 #include "system.h"
 #include "window.h"
 
@@ -140,7 +141,7 @@ static void AbilityPopup_SlideIn(void *data)
                     0,
                     0,
                     100,
-                    GetMonIconPalette(battleMon->species, battleMon->form_no, battleMon->is_egg),
+                    PokeIconPaletteIndex(battleMon->species, battleMon->form_no, battleMon->is_egg),
                     NNS_G2D_VRAM_TYPE_2DMAIN,
                     {
                         ABILITY_POPUP_ICON_CHAR_TAG,
@@ -153,9 +154,9 @@ static void AbilityPopup_SlideIn(void *data)
                     0,
                     0,
                 };
-                u32 iconIndex = PokeIconIndexGetByMonsNumber(battleMon->species, battleMon->is_egg, battleMon->form_no);
+                u32 iconIndex = PokeIconSpriteIndex(battleMon->species, battleMon->is_egg, battleMon->form_no);
 
-                OAM_LoadResourcePlttWorkArc(pfd, FADE_MAIN_OBJ, csp, crp, ARC_POKEICON, PokeIconPalArcIndexGet(), FALSE, 3, NNS_G2D_VRAM_TYPE_2DMAIN, ABILITY_POPUP_ICON_PLTT_TAG);
+                OAM_LoadResourcePlttWorkArc(pfd, FADE_MAIN_OBJ, csp, crp, ARC_POKEICON, PokeIconPalettesFileIndex(), FALSE, 3, NNS_G2D_VRAM_TYPE_2DMAIN, ABILITY_POPUP_ICON_PLTT_TAG);
                 OAM_LoadResourceCellArc(csp, crp, ARC_POKEICON, 6, FALSE, ABILITY_POPUP_ICON_CELL_TAG);
                 OAM_LoadResourceCellAnmArc(csp, crp, ARC_POKEICON, 5, FALSE, ABILITY_POPUP_ICON_CELL_ANIM_TAG);
                 work->iconResourcesLoaded = TRUE;

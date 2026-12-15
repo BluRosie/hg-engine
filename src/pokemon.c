@@ -158,39 +158,6 @@ u16 LONG_CALL GetFormFromAdjustedForm(u32 mons_no)
     return ret;
 }
 
-/**
- *  @brief grab index in ARC_POKEICON from original species, egg status, and form number
- *
- *  @param mons base species index
- *  @param egg TRUE if pokémon is an egg; FALSE otherwise
- *  @param form_no form number
- *  @return icon index in ARC_POKEICON
- */
-u32 LONG_CALL PokeIconIndexGetByMonsNumber(u32 mons, u32 egg, u32 form_no)
-{
-    u32 pat = 7 + mons;
-
-    if (egg == 1) {
-        if (mons == SPECIES_MANAPHY) {
-            return 502; // manaphy egg icon
-        } else {
-            return 501; // normal egg icon
-        }
-    }
-
-    // pat is now treated as the return value.  is initially set as the mons+7, but is adjusted as necessary below
-    if (form_no != 0) {
-        u16 newSpecies;
-        ReadFromNarcMemberByIdPair(&newSpecies, ARC_CODE_ADDONS, CODE_ADDON_FORM_DATA, sizeof(u16) * (32 * mons + form_no - 1), sizeof(u16));
-        newSpecies &= ~(NEEDS_REVERSION);
-        if (newSpecies != 0) {
-            mons = newSpecies;
-        }
-    }
-    pat = (7 + mons);
-    return pat;
-}
-
 void LONG_CALL GetMonSpriteCharAndPlttNarcIdsEx(MON_PIC *picdata, u16 species, u8 gender, u8 whichFacing, u8 shiny, u8 form, u32 personality)
 {
     if (species == SPECIES_EGG || species == SPECIES_BAD_EGG) {
@@ -228,73 +195,6 @@ u8 LONG_CALL GetMonPicHeightBySpeciesGenderForm(u16 species, u8 gender, u8 which
     }
 
     ReadWholeNarcMemberByIdPair(&ret, ARC_MON_PIC_HEIGHT, species * 4 + whichFacing + (gender != MON_FEMALE ? 1 : 0));
-    return ret;
-}
-
-/**
- *  @brief grab form if necessary for icons from BoxPokemon structure
- *
- *  @param ppp BoxPokemon structure to grab form for icon
- *  @return form if applicable; 0 otherwise
- */
-u16 LONG_CALL PokeIconCgxPatternGet(struct BoxPokemon *ppp)
-{
-    u32 monsno;
-    u32 ret = 0;
-
-    monsno = GetBoxMonData(ppp, MON_DATA_SPECIES_OR_EGG, NULL);
-    // here we check if the mon at all has any forms--if so we assume its form id is valid and return it
-    u16 newSpecies;
-    ReadFromNarcMemberByIdPair(&newSpecies, ARC_CODE_ADDONS, CODE_ADDON_FORM_DATA, sizeof(u16) * (32 * monsno + 1 - 1), sizeof(u16));
-    newSpecies &= ~(NEEDS_REVERSION);
-    if (newSpecies != 0) {
-        ret = GetBoxMonData(ppp, MON_DATA_FORM, NULL);
-    }
-    return ret;
-}
-
-/**
- *  @brief grab index for pal number for the icon that is loaded
- *
- *  @param mons species index
- *  @param form form number
- *  @param isegg TRUE if is egg
- *  @return index for palette number for the icon to load
- */
-u32 LONG_CALL PokeIconPalNumGet(u32 mons, u32 form, u32 isegg)
-{
-    if (isegg) {
-        if (mons == SPECIES_MANAPHY) {
-            mons = 495;
-        } else {
-            mons = 494;
-        }
-        return mons;
-    }
-
-    if (form != 0) {
-        u16 newSpecies;
-        ReadFromNarcMemberByIdPair(&newSpecies, ARC_CODE_ADDONS, CODE_ADDON_FORM_DATA, sizeof(u16) * (32 * mons + form - 1), sizeof(u16));
-        newSpecies &= ~(NEEDS_REVERSION);
-        if (newSpecies != 0) {
-            mons = newSpecies;
-        }
-    }
-    return mons;
-}
-
-/**
- *  @brief grab mon icon palette number, 0-2
- *
- *  @param mons species index
- *  @param form form number
- *  @param isegg TRUE if pokémon is in an egg
- *  @return palette number 0-2
- */
-u32 LONG_CALL GetMonIconPalette(u32 mons, u32 form, u32 isegg)
-{
-    u32 ret = 0;
-    ReadFromNarcMemberByIdPair(&ret, ARC_CODE_ADDONS, CODE_ADDON_ICON_PALETTES, PokeIconPalNumGet(mons, form, isegg), sizeof(u8));
     return ret;
 }
 
