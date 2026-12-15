@@ -1423,44 +1423,6 @@ u16 LONG_CALL GetBaseSpeciesFromAdjustedForm(u32 mons_no);
 u16 LONG_CALL GetFormFromAdjustedForm(u32 mons_no);
 
 /**
- *  @brief grab index in ARC_POKEICON from original species, egg status, and form number
- *
- *  @param mons base species index
- *  @param egg TRUE if pokémon is an egg; FALSE otherwise
- *  @param form_no form number
- *  @return icon index in ARC_POKEICON
- */
-u32 LONG_CALL PokeIconIndexGetByMonsNumber(u32 mons, u32 egg, u32 form_no);
-
-/**
- *  @brief grab form if necessary for icons from BoxPokemon structure
- *
- *  @param ppp BoxPokemon structure to grab form for icon
- *  @return form if applicable; 0 otherwise
- */
-u16 LONG_CALL PokeIconCgxPatternGet(struct BoxPokemon *ppp);
-
-/**
- *  @brief grab index for pal number for the icon that is loaded
- *
- *  @param mons species index
- *  @param form form number
- *  @param isegg TRUE if is egg
- *  @return index for palette number for the icon to load
- */
-u32 LONG_CALL PokeIconPalNumGet(u32 mons, u32 form, u32 isegg);
-
-/**
- *  @brief grab mon icon palette number, 0-2
- *
- *  @param mons species index
- *  @param form form number
- *  @param isegg TRUE if pokémon is in an egg
- *  @return palette number 0-2
- */
-u32 LONG_CALL GetMonIconPalette(u32 mons, u32 form, u32 isegg);
-
-/**
  *  @brief grab pokémon overworld number
  *
  *  @param species base species

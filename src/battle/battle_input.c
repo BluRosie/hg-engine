@@ -10,6 +10,7 @@
 #include "battle.h"
 #include "mega.h"
 #include "pokemon.h"
+#include "pokemon_icon.h"
 #include "sprite.h"
 
 // function declarations for this file
@@ -177,11 +178,11 @@ void Sub_PokeIconResourceLoad(struct BI_PARAM *bip)
     crp = BattleWorkCATS_RES_PTRGet(bip->bw);
     pfd = BattleWorkPfdGet(bip->bw);
 
-    OAM_LoadResourcePlttWorkArc(pfd, FADE_SUB_OBJ, csp, crp, ARC_POKEICON, PokeIconPalArcIndexGet(), 0, 3, NNS_G2D_VRAM_TYPE_2DSUB, 20022);
+    OAM_LoadResourcePlttWorkArc(pfd, FADE_SUB_OBJ, csp, crp, ARC_POKEICON, PokeIconPalettesFileIndex(), 0, 3, NNS_G2D_VRAM_TYPE_2DSUB, 20022);
 
-    OAM_LoadResourceCellArc(csp, crp, ARC_POKEICON, PokeIconAnmCellArcIndexGet(), 0, 20021);
+    OAM_LoadResourceCellArc(csp, crp, ARC_POKEICON, PokeIcon32KCellsFileIndex(), 0, 20021);
 
-    OAM_LoadResourceCellAnmArc(csp, crp, ARC_POKEICON, PokeIconAnmCellAnmArcIndexGet(), 0, 20021);
+    OAM_LoadResourceCellAnmArc(csp, crp, ARC_POKEICON, PokeIcon32KAnimationFileIndex(), 0, 20021);
 
     if (bip->client_no < CLIENT_MAX) // when in the fight screen, the client_no gets set to a crazy value.  do not load a different palette until the next mon is selected and client_no has returned to a sane value
     {
