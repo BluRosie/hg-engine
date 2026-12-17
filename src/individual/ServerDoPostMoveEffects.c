@@ -1242,6 +1242,7 @@ int LONG_CALL Activate_SparklingAria(void *bsys, struct BattleStruct *ctx)
 int LONG_CALL Activate_SmackDown(void *bsys UNUSED, struct BattleStruct *ctx)
 {
     if (ctx->attack_client != BATTLER_NONE
+        && ctx->battlemon[ctx->defence_client].hp != 0
         && (CheckSubstitute(ctx, ctx->defence_client) == FALSE)
         && !IsClientGrounded(ctx, ctx->defence_client)) {
 
@@ -1909,8 +1910,9 @@ int LONG_CALL Activate_Pickpocket(void *bsys, struct BattleStruct *sp)
         return FALSE;
     }
 
-    BOOL attackerInBattle = sp->sel_mons_no[sp->attack_client] == sp->pickpocketAttackerSlot;
-    struct PartyPokemon *attacker = Battle_GetClientPartyMon(bsys, sp->attack_client, sp->pickpocketAttackerSlot);
+    u8 attackerSlot = sp->moveUserPartySlot[sp->attack_client];
+    BOOL attackerInBattle = IsAttackerOriginalMon(sp);
+    struct PartyPokemon *attacker = Battle_GetClientPartyMon(bsys, sp->attack_client, attackerSlot);
     u16 attackerItem = attackerInBattle ? sp->battlemon[sp->attack_client].item : GetMonData(attacker, MON_DATA_HELD_ITEM, NULL);
     u16 attackerAbility = attackerInBattle ? GetBattlerAbility(sp, sp->attack_client) : GetMonData(attacker, MON_DATA_ABILITY, NULL);
 
@@ -1946,7 +1948,7 @@ int LONG_CALL Activate_Pickpocket(void *bsys, struct BattleStruct *sp)
 
             sp->mp.id = BATTLE_MSG_PICKPOCKET;
             sp->mp.tag = TAG_NICKNAME_ITEM;
-            sp->mp.param[0] = (sp->pickpocketAttackerSlot << 8) | sp->attack_client;
+            sp->mp.param[0] = (attackerSlot << 8) | sp->attack_client;
             sp->mp.param[1] = attackerItem;
             sp->battlerIdTemp = client_no;
 

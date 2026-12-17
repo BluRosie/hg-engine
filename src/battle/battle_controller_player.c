@@ -171,35 +171,37 @@ BOOL LONG_CALL BattleContext_ShouldPrintFollowupMessage(struct BattleSystem *bat
 
 void LONG_CALL ov12_0224D23C(struct BattleSystem *bsys, struct BattleStruct *ctx)
 {
-    u8 item = HeldItemHoldEffectGet(ctx, ctx->attack_client);
-    if (ctx->server_status_flag & BATTLE_STATUS_CHARGE_TURN || ctx->server_status_flag2 & BATTLE_STATUS2_DISPLAY_ATTACK_MESSAGE) {
-        if (item == HOLD_EFFECT_CHOICE_ATK || item == HOLD_EFFECT_CHOICE_SPEED || item == HOLD_EFFECT_CHOICE_SPATK) {
-            if (!(ctx->moveNoTemp == MOVE_STRUGGLE || (ctx->moveNoTemp == MOVE_U_TURN && ctx->server_status_flag2 & BATTLE_STATUS2_UTURN) || (ctx->moveNoTemp == MOVE_BATON_PASS && ctx->server_status_flag2 & BATTLE_STATUS2_MOVE_SUCCEEDED))) {
-                ctx->battlemon[ctx->attack_client].moveeffect.moveNoChoice = ctx->moveNoTemp;
+    if (IsAttackerOriginalMon(ctx)) {
+        u8 item = HeldItemHoldEffectGet(ctx, ctx->attack_client);
+        if (ctx->server_status_flag & BATTLE_STATUS_CHARGE_TURN || ctx->server_status_flag2 & BATTLE_STATUS2_DISPLAY_ATTACK_MESSAGE) {
+            if (item == HOLD_EFFECT_CHOICE_ATK || item == HOLD_EFFECT_CHOICE_SPEED || item == HOLD_EFFECT_CHOICE_SPATK) {
+                if (ctx->moveNoTemp != MOVE_STRUGGLE) {
+                    ctx->battlemon[ctx->attack_client].moveeffect.moveNoChoice = ctx->moveNoTemp;
+                }
+            } else {
+                ctx->battlemon[ctx->attack_client].moveeffect.moveNoChoice = MOVE_NONE;
             }
-        } else {
-            ctx->battlemon[ctx->attack_client].moveeffect.moveNoChoice = MOVE_NONE;
         }
-    }
 
-    if (!(ctx->server_status_flag & BATTLE_STATUS_NO_MOVE_SET)) {
+        if (!(ctx->server_status_flag & BATTLE_STATUS_NO_MOVE_SET)) {
+            if (ctx->server_status_flag2 & BATTLE_STATUS2_DISPLAY_ATTACK_MESSAGE) {
+                ctx->moveProtect[ctx->attack_client] = ctx->current_move_index;
+                // ctx->lastSuccessfulMove = ctx->moveNoTemp; // we overwrite the previous move in MoveEnd only if successful (gen5+)
+            } else {
+                ctx->moveProtect[ctx->attack_client] = MOVE_NONE;
+                // ctx->lastSuccessfulMove = MOVE_NONE;
+            }
+            if (ctx->server_status_flag2 & BATTLE_STATUS2_MOVE_SUCCEEDED) {
+                ctx->waza_no_old[ctx->attack_client] = ctx->moveNoTemp;
+            } else {
+                ctx->waza_no_old[ctx->attack_client] = MOVE_NONE;
+            }
+        }
+
         if (ctx->server_status_flag2 & BATTLE_STATUS2_DISPLAY_ATTACK_MESSAGE) {
-            ctx->moveProtect[ctx->attack_client] = ctx->current_move_index;
-            // ctx->lastSuccessfulMove = ctx->moveNoTemp; // we overwrite the previous move in MoveEnd only if successful (gen5+)
-        } else {
-            ctx->moveProtect[ctx->attack_client] = MOVE_NONE;
-            // ctx->lastSuccessfulMove = MOVE_NONE;
+            ctx->waza_no_sketch[ctx->attack_client] = ctx->moveNoTemp;
+            ctx->lastClientMoveType[ctx->attack_client] = GetAdjustedMoveType(ctx, ctx->attack_client, ctx->moveNoTemp);
         }
-        if (ctx->server_status_flag2 & BATTLE_STATUS2_MOVE_SUCCEEDED) {
-            ctx->waza_no_old[ctx->attack_client] = ctx->moveNoTemp;
-        } else {
-            ctx->waza_no_old[ctx->attack_client] = MOVE_NONE;
-        }
-    }
-
-    if (ctx->server_status_flag2 & BATTLE_STATUS2_DISPLAY_ATTACK_MESSAGE) {
-        ctx->waza_no_sketch[ctx->attack_client] = ctx->moveNoTemp;
-        ctx->lastClientMoveType[ctx->attack_client] = GetAdjustedMoveType(ctx, ctx->attack_client, ctx->moveNoTemp);
     }
 
     ov12_0224DD74(bsys, ctx);
