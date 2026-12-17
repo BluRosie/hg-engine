@@ -166,6 +166,7 @@ BOOL BtlCmd_TryPluck(void *bw, struct BattleStruct *sp);
 BOOL BtlCmd_TryFling(void *bw, struct BattleStruct *sp);
 BOOL BtlCmd_PlayFaintAnimation(struct BattleSystem *bsys, struct BattleStruct *sp);
 BOOL BtlCmd_TryBreakScreens(struct BattleSystem *bsys, struct BattleStruct *ctx);
+BOOL BtlCmd_TryMeFirst(struct BattleSystem *bsys, struct BattleStruct *ctx);
 BOOL BtlCmd_ResetAllStatChanges(struct BattleSystem *bsys, struct BattleStruct *ctx);
 BOOL BtlCmd_CheckToxicSpikes(struct BattleSystem *bsys, struct BattleStruct *ctx);
 BOOL BtlCmd_TryConversion2(struct BattleSystem *bsys, struct BattleStruct *ctx);
@@ -5735,6 +5736,52 @@ BOOL BtlCmd_Metronome(struct BattleSystem *bsys, struct BattleStruct *ctx)
 
         break;
     }
+
+    return FALSE;
+}
+
+const u16 sMeFirstBannedMoves[] = {
+    MOVE_BEAK_BLAST,
+    MOVE_BELCH,
+    MOVE_CHATTER,
+    MOVE_COUNTER,
+    MOVE_COVET,
+    MOVE_FOCUS_PUNCH,
+    MOVE_METAL_BURST,
+    MOVE_MIRROR_COAT,
+    MOVE_SHELL_TRAP,
+    MOVE_STRUGGLE,
+    MOVE_THIEF,
+};
+
+BOOL BtlCmd_TryMeFirst(struct BattleSystem *bsys UNUSED, struct BattleStruct *ctx)
+{
+    IncrementBattleScriptPtr(ctx, 1);
+    int adrs = read_battle_script_param(ctx);
+
+    u16 move = ctx->battlemon[ctx->defence_client].moveeffect.encoredMove;
+    if (move == MOVE_NONE || move != ctx->battlemon[ctx->defence_client].move[ctx->battlemon[ctx->defence_client].moveeffect.encoredMoveIndex]) {
+        move = GetBattlerSelectedMove(ctx, ctx->defence_client);
+    }
+
+    BOOL banned = FALSE;
+    for (u32 i = 0; i < NELEMS(sMeFirstBannedMoves); i++) {
+        if (move == sMeFirstBannedMoves[i]) {
+            banned = TRUE;
+            break;
+        }
+    }
+
+    if (ctx->playerActions[ctx->defence_client][0] == CONTROLLER_COMMAND_40
+        || ctx->oneTurnFlag[ctx->defence_client].struggle_flag
+        || banned
+        || ctx->moveTbl[move].power == 0) {
+        IncrementBattleScriptPtr(ctx, adrs);
+        return FALSE;
+    }
+
+    ctx->battlemon[ctx->attack_client].moveeffect.meFirstFlag = 1;
+    ctx->waza_work = move;
 
     return FALSE;
 }
