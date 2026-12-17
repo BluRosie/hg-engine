@@ -192,7 +192,9 @@ void LONG_CALL BattleController_MoveEndInternal(struct BattleSystem *bsys, struc
         ctx->executionIndex++;
     }
 
+    int savedFccSeqNo = ctx->fcc_seq_no;
     BattleStructureInit(ctx);
+    ctx->fcc_seq_no = savedFccSeqNo;
 
     ctx->server_seq_no = CONTROLLER_COMMAND_8;
 
