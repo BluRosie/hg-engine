@@ -439,7 +439,6 @@ BOOL __attribute__((section(".init"))) MoveHitDefenderAbilityCheckInternal(struc
             && sp->battlemon[sp->defence_client].hp
             && (IsMoveMakingContact(GetBattlerAbility(sp, sp->attack_client), HeldItemHoldEffectGet(sp, sp->attack_client), sp->current_move_index, sp->moveTbl[sp->current_move_index].flag))) {
             sp->pickpocketBattler |= No2Bit(sp->defence_client);
-            sp->pickpocketAttackerSlot = sp->sel_mons_no[sp->attack_client];
         }
     }
 
