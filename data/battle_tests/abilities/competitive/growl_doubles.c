@@ -1,4 +1,4 @@
-// Test: Competitive - Growl is not repeated for the second target
+// Test: Competitive - Move is not repeated for the second target
 #include "../../battle_tests.h"
 BEGIN_TEST
 {
