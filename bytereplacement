@@ -1,5 +1,7 @@
 #include "include/config.h"
 #include "include/debug.h"
+
+#include "include/constants/pokemon.h"
 #include "include/constants/save.h"
 
 #updating old moves
@@ -570,3 +572,6 @@ arm9 020701AC 08 E0
 
 # sub_02070854 always call GetMonPicHeightBySpeciesGenderForm
 arm9 020708B0 06 E0
+
+# party menu should allocate more characters for the nicknames displayed on the bottom screen
+arm9 02079C5C POKEMON_NAME_LENGTH_EXTENDED_TERMINATION
