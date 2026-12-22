@@ -295,7 +295,9 @@ int UNUSED CalcBaseDamageInternal(struct BattleSystem *bw, struct BattleStruct *
         break;
     case MOVE_PAYBACK:
         // TODO: Check correctness
-        if (IsMovingAfterClient(sp, defender) == TRUE && sp->playerActions[defender][3] != CONTROLLER_COMMAND_40) { // as of Gen5 no longer doubles on switching
+        if (IsMovingAfterClient(sp, defender) == TRUE
+            && sp->playerActions[defender][3] != CONTROLLER_COMMAND_40 // as of Gen5 no longer doubles on switching
+            && sp->moveConditionsFlags[defender].firstTurnOut != 2) {
             movepower *= 2;
         }
         break;
@@ -333,7 +335,9 @@ int UNUSED CalcBaseDamageInternal(struct BattleSystem *bw, struct BattleStruct *
     case MOVE_BOLT_BEAK:
     case MOVE_FISHIOUS_REND:
         // https://www.smogon.com/forums/threads/sword-shield-battle-mechanics-research.3655528/post-8433978
-        if (IsMovingAfterClient(sp, defender) == FALSE || sp->playerActions[defender][3] == CONTROLLER_COMMAND_40) {
+        if (IsMovingAfterClient(sp, defender) == FALSE
+            || sp->playerActions[defender][3] == CONTROLLER_COMMAND_40
+            || sp->moveConditionsFlags[defender].firstTurnOut == 2) {
             movepower *= 2;
         }
         break;
@@ -807,7 +811,8 @@ int UNUSED CalcBaseDamageInternal(struct BattleSystem *bw, struct BattleStruct *
 
             // handle Stakeout
             // TODO: confirm location
-            if (AttackingMon.ability == ABILITY_STAKEOUT && sp->playerActions[defender][3] == CONTROLLER_COMMAND_40) {
+            if (AttackingMon.ability == ABILITY_STAKEOUT
+                && (sp->playerActions[defender][3] == CONTROLLER_COMMAND_40 || sp->moveConditionsFlags[defender].firstTurnOut == 2)) {
                 basePowerModifier = QMul_RoundUp(basePowerModifier, UQ412__2_0);
             }
         }
