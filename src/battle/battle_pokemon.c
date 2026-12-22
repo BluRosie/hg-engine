@@ -1259,6 +1259,20 @@ void LONG_CALL ClearBattleMonFlags(struct BattleStruct *sp, int client)
 }
 
 /**
+ *  @brief any edits to BattleSystem_GetBattleMon can be done here.  will have to nop out modified parts in the original routine.
+ *         can also just eventually hook it.  it currently just overwrites the flag clearing parts,
+ *         https://github.com/pret/pokeheartgold/blob/da82c9d3c31ead534cc587721d8ab383fc608006/src/battle/overlay_12_0224E4FC.c#L81-L91
+ *
+ *  @param sp global battle structure
+ *  @param client battler who is being grabbed
+ */
+void LONG_CALL BattleSystem_GetBattleMon_edits(struct BattleStruct *ctx, struct PartyPokemon *mon, int battlerId)
+{
+    ClearBattleMonFlags(ctx, battlerId);
+    GetMonData(mon, MON_DATA_NICKNAME, ctx->clientNicknames[battlerId]);
+}
+
+/**
  *  @brief moves that soundproof blocks
  */
 u16 SoundBasedMoveList[] = {

@@ -575,3 +575,9 @@ arm9 020708B0 06 E0
 
 # party menu should allocate more characters for the nicknames displayed on the bottom screen
 arm9 02079C5C POKEMON_NAME_LENGTH_EXTENDED_TERMINATION
+# same for battles
+0008 0221DDEC POKEMON_NAME_LENGTH_EXTENDED_TERMINATION
+
+# battle pokemon need to store their nicknames to a new location--done in BattleSystem_GetBattleMon_edits now
+# i do not even think they need to be retrieved
+0012 0224E978 00 00 00 00 00 00 00 00 00 00 00 00 00 00

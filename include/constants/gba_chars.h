@@ -15,8 +15,11 @@ pc is good
 what about hall of fame?
 - may need to make this one specifically a "raw copy" as the save structure shouldn't be modified if it can be afforded.  the hof code will have to be modified to interpret the names properly on display
   - introduce MON_DATA_NICKNAME_RAW_COPY as a new constant (!)
+battle switch screen is NOT good
 
-there are several instances of BMON_DATA_NICKNAME gets that i don't believe are actually used.  i will nop out these cases
+there are several instances of BMON_DATA_NICKNAME gets that i don't believe are actually used.  i will nop out these cases?  nah
+
+https://github.com/pret/pokeheartgold/blob/master/src/font.c#L101-L104 - swap in thin font at load time based on text command?
 */
 
 #define POKEMON_NAME_EXTENDED_LENGTH_CONTROL_CHAR 0xFE

@@ -483,6 +483,7 @@ BOOL SetBoxMonData_EditedCases(struct BoxMonSubstructs *blocks, u32 field, void 
         break;
     }
     case MON_DATA_SPECIES_NAME:
+    case MON_DATA_NICKNAME_RAW_BYTES:
     case MON_DATA_NICKNAME_FLAT_COMPARE:
     case MON_DATA_NICKNAME_STRING_AND_FLAG:
     case MON_DATA_NICKNAME_STRING:
@@ -494,7 +495,7 @@ BOOL SetBoxMonData_EditedCases(struct BoxMonSubstructs *blocks, u32 field, void 
         String *srcString = NULL;
         if (field == MON_DATA_NICKNAME || field == MON_DATA_NICKNAME_FLAT_COMPARE) {
             src16 = (u16 *)data;
-        } else if (field == MON_DATA_SPECIES_NAME) {
+        } else if (field == MON_DATA_SPECIES_NAME || field == MON_DATA_NICKNAME_RAW_BYTES) { // fallback:  if setting raw bytes, just set species name
             GetSpeciesNameIntoArray(blockA->species, HEAPID_DEFAULT, nameBuf);
             src16 = &nameBuf[0];
         } else {
@@ -619,6 +620,19 @@ u32 GetBoxMonData_EditedCases(struct BoxMonSubstructs *blocks, u32 field, void *
         }
         if (field == MON_DATA_NICKNAME_STRING_AND_FLAG) {
             ret = blockB->isNicknamed;
+        }
+        *retBool = TRUE;
+        break;
+    }
+    case MON_DATA_NICKNAME_RAW_BYTES: {
+        // just copy the nickname bytes directly to the target buffer, return length of name
+        u8 *src8 = (u8 *)(&blockC->nickname[0]);
+        u8 *dest8 = (u8 *)data;
+        for (ret = 0; ret <= POKEMON_NAME_LENGTH_EXTENDED; ret++) {
+            dest8[ret] = src8[ret];
+            if (dest8[ret] == GBA_CHAR_EOS) {
+                break;
+            }
         }
         *retBool = TRUE;
         break;
