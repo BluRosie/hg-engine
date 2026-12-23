@@ -313,7 +313,7 @@ void LONG_CALL SetBoxMonAbility(struct BoxPokemon *boxmon) // actually takes box
 // other languages can do whatever they want
 u16 sGBACharToDSChars[][2] = {
     { GBA_CHAR_EOS, 0xFFFF },
-    { GBA_CHAR_SPACE, 0 /*0x01DE*/ },
+    { GBA_CHAR_SPACE, 0x01DE },
     { GBA_CHAR_E_ACUTE, 0x0168 }, // for flabébé
     { GBA_CHAR_e_GRAVE, 0x0188 },
 
