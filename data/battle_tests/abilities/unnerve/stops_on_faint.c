@@ -115,12 +115,12 @@ BEGIN_TEST
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing side is too nervous to eat Berries!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Pyroar's Unnerve" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Your side is too nervous to eat Berries!" },
-        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Corviknite's Unnerve" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Corviknight's Unnerve" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Haxorus's Mold Breaker" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Haxorus used Earthquake!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Pyroar fainted!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Aerodactyl's Lum Berry healed its burn!" },
-        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Corviknite's Oran Berry" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Corviknight's Oran Berry" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Haxorus lost some of its HP!" },
     }
 }

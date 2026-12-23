@@ -1,4 +1,4 @@
-// Test: Payback - power doesn't double against a Pokémon that switched in
+// Test: Payback - power doesn't double against a Pokemon that switched in
 #include "../../battle_tests.h"
 BEGIN_TEST
 {
