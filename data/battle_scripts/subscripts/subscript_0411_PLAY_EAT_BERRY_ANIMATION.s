@@ -5,8 +5,9 @@
 
 _000:
     PrintAttackMessage
-    Wait 
+    Wait
     WaitButtonABTime 30
+    Popup POPUP_TYPE_ITEM, BATTLER_CATEGORY_MSG_TEMP
     PlayBattleAnimation BATTLER_CATEGORY_MSG_TEMP, BATTLE_ANIMATION_EAT_BERRY
-    Wait 
+    Wait
     End

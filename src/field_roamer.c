@@ -120,7 +120,7 @@ void LONG_CALL Save_CreateRoamerByID(SaveData *saveData, u8 idx)
     profile = Sav2_PlayerData_GetProfileAddr(saveData);
     mon = AllocMonZeroed(4);
     ZeroMonData(mon);
-    PokeParaSet(mon, species, level, 32, FALSE, 0, OT_ID_PRESET, PlayerProfile_GetTrainerID_VisibleHalf(profile));
+    CreateMon(mon, species, level, 32, FALSE, 0, OT_ID_PRESET, PlayerProfile_GetTrainerID_VisibleHalf(profile));
     SetRoamerData(roamerStats, ROAMER_DATA_STATUS, 0);
     SetRoamerData(roamerStats, ROAMER_DATA_ACTIVE, TRUE);
     SetRoamerData(roamerStats, ROAMER_DATA_IVS, GetMonData(mon, MON_DATA_IVS_WORD, NULL));

@@ -16,12 +16,13 @@ _loop:
     GoTo _continue
 
 _printMessage:
+    Popup POPUP_TYPE_ITEM, BATTLER_CATEGORY_MSG_TEMP
     PlayBattleAnimation BATTLER_CATEGORY_MSG_TEMP, BATTLE_ANIMATION_HELD_ITEM
-    Wait 
+    Wait
     // {0} can act faster than normal, thanks to its {1}!
     UpdateVarFromVar OPCODE_SET, BSCRIPT_VAR_BATTLER_ATTACKER, BSCRIPT_VAR_MSG_BATTLER_TEMP
     PrintMessage 1254, TAG_NICKNAME_ITEM, BATTLER_CATEGORY_ATTACKER, BATTLER_CATEGORY_ATTACKER
-    Wait 
+    Wait
     WaitButtonABTime 30
     CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_MSG_TEMP, BMON_DATA_CUSTAP_FLAG, 1, _removeCustapBerry
 

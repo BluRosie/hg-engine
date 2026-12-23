@@ -22,18 +22,18 @@ DrainHealth:
     Call BATTLE_SUBSCRIPT_UPDATE_HP
     // {0} had its energy drained!
     PrintMessage 82, TAG_NICKNAME, BATTLER_CATEGORY_DEFENDER
-    Wait 
+    Wait
     WaitButtonABTime 30
-    End 
+    End
 
 DamageInstead:
     CheckAbility CHECK_OPCODE_HAVE, BATTLER_CATEGORY_ATTACKER, ABILITY_MAGIC_GUARD, EndScript
-    AbilityPopup BATTLER_CATEGORY_DEFENDER
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_DEFENDER
     Call BATTLE_SUBSCRIPT_UPDATE_HP
     // It sucked up the liquid ooze!
     PrintMessage 720, TAG_NONE
-    Wait 
+    Wait
     WaitButtonABTime 30
 
 EndScript:
-    End 
+    End

@@ -58,9 +58,9 @@ Save_MapObjects_Get = 0x0203B9D0 |1;
 GetFirstAliveMonInParty_CrashIfNone = 0x02054388 |1;
 MapObjectManager_RestoreFromSave = 0x0205E648 |1;
 SaveArray_Party_Get = 0x02074904 |1;
-PokeParaSet = 0x0206DE38 |1;
-PokeParaSetChr = 0x0206E108 |1;
-PokeParaSetSexChr = 0x0206E14C |1;
+CreateMon = 0x0206DE38 |1;
+CreateMonWithNature = 0x0206E108 |1;
+CreateMonWithGenderNatureLetter = 0x0206E14C |1;
 PokeCopyPPtoPP = 0x0207188C |1;
 GetMonData = 0x0206E540 |1;
 GetBoxMonData = 0x0206E640 |1;
@@ -187,21 +187,15 @@ BattleWorkCATS_SYS_PTRGet = 0x3024 + 0x022378C1;
 BattleWorkCATS_RES_PTRGet = 0x302C + 0x022378C1;
 BGCallback_CommandSelect = 0x2F6C4 + 0x022378C1;
 BattleWorkPfdGet = 0x3078 + 0x022378C1;
-PokeIconPalArcIndexGet = 0x02074490 | 1;
-PokeIconAnmCellArcIndexGet = 0x02074498 | 1;
-PokeIconAnmCellAnmArcIndexGet = 0x020744A4 | 1;
+PokeIconPalettesFileIndex = 0x02074490 | 1;
+PokeIcon32KCellsFileIndex = 0x02074498 | 1;
+PokeIcon32KAnimationFileIndex = 0x020744A4 | 1;
 
 EffectTCB_Delete = 0x315F8 + 0x022378C1;
 Sub_TouchEndDelete = 0x314C8 + 0x022378C1;
 Sub_ScrnOffsetRewrite = 0x31624 + 0x022378C1;
 EffectTCB_Add = 0x315C4 + 0x022378C1;
 BattleWorkGF_BGL_INIGet = 0x0223A7D4 | 1;
-
-Snd_SePlay = 0x0200604C | 1;
-
-
-
-
 
 /* new battle engine */
 //GetBattlerAbility = 0x022527CC | 1;
@@ -223,8 +217,6 @@ IsMovingAfterClient = 0x0225561C | 1;
 GetHeldItemFlingEffect = 0x022558D0 | 1;
 GetHeldItemFlingPower = 0x022558F8 | 1;
 GetHeldItemModifier = 0x02255844 | 1;
-GetNaturalGiftPower = 0x02255890 | 1;
-GetNaturalGiftType = 0x022558A4 | 1;
 CalculateTypeEffectiveness = 0x0225264C | 1;
 CanSwitchMon = 0x02252890 | 1;
 InitSwitchWork = 0x022510BC | 1;
@@ -448,8 +440,8 @@ WeatherBGAlphaDef = 0x021EB818 | 1;
 WeatherMoveReq = 0x021EB830 | 1;
 WeatherMoveMain = 0x021EB840 | 1;
 
-SetEncountData = 0x02247B64 | 1;
-SetEncountDataSwarm_maybe = 0x02247DA0 | 1;
+FieldSystem_GenerateRegularEncounter = 0x02247B64 | 1;
+FieldSystem_GenerateSafariEncounter = 0x02247DA0 | 1;
 
 gSafariBallRateTable = 0x0226C3CE;
 BattleWorkGroundIDGet = 0x0223AB40 | 1;
@@ -746,14 +738,33 @@ BattleControllerPlayer_RunInput = 0x0224AC94 | 1;
 BattleController_EmitHealthbarUpdate = 0x02263488 | 1;
 BattleController_EmitMonFlicker = 0x0226346C | 1;
 BattleMon_GetMoveIndex = 0x02251C60 | 1;
+IsMoveEncored = 0x02257DFC | 1;
+Battler_CanSelectAction = 0x022567A0 | 1;
+ov12_02261264 = 0x02261264 | 1;
+BattleController_EmitSetCommandSelectionMenu = 0x02262B80 | 1;
+BattleController_EmitStopGaugeAnimation = 0x02263CCC | 1;
+BattleController_EmitShowMoveSelectMenu = 0x02262F40 | 1;
+ov12_0223BFFC = 0x0223BFFC | 1;
+BattleController_TryEmitExitRecording = 0x022581BC | 1;
+ov12_0224DB64 = 0x0224DB64 | 1;
+BattleCommand_EmitShowTargetSelectMenu = 0x02262FFC | 1;
+BattleController_EmitShowBagMenu = 0x02263138 | 1;
+BattlerCanSwitch = 0x02255920 | 1;
+ov12_0223AB0C = 0x0223AB0C | 1;
+BattleController_EmitShowYesNoMenu = 0x0226337C | 1;
+BattleBuffer_Clear = 0x0224EDC0 | 1;
+BattleController_EmitClearTouchScreen = 0x02263E18 | 1;
+BattleController_EmitClearMessageBox = 0x022642F0 | 1;
+ov12_0224E414 = 0x0224E414 | 1;
+ov12_02237ED0 = 0x02237ED0 | 1;
 CheckTruant = 0x02252C40 | 1;
 CopyBattleMonToPartyMon = 0x02250C40 | 1;
 LowestFlagNo = 0x020726E0 | 1;
 Battler_GetRandomOpposingBattlerId = 0x02253DA0 | 1;
 GetBattlerLearnedMoveCount = 0x02252EA8 | 1;
-CanSwitchMon = 0x02252890 | 1;
 BattleMon_AddVar = 0x0224F7AC | 1;
 GetFlavorPreferenceFromPID = 0x020718E8 | 1;
+HealthBox_DrawLevelText = 0x022652D0 | 1;
 
 ov12_02261258 = 0x02261258 | 1;
 //ov12_02252D14 = 0x02252D14 | 1;

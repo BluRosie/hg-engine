@@ -4,10 +4,10 @@
 .data
 
 _000:
-    PrintAttackMessage 
-    Wait 
+    PrintAttackMessage
+    Wait
     PlayMoveAnimation BATTLER_CATEGORY_ATTACKER
-    Wait 
+    Wait
 
     StrengthSapCalc // prints num into hp calc work
 
@@ -27,19 +27,19 @@ _042:
 
     // liq ooze check
     CheckAbility CHECK_OPCODE_HAVE, BATTLER_CATEGORY_DEFENDER, ABILITY_LIQUID_OOZE, _088
-    
+
     UpdateVar OPCODE_MUL, BSCRIPT_VAR_HP_CALC, -1
     Call BATTLE_SUBSCRIPT_RECOVER_HP
-    End 
+    End
 
 _088:
     CheckAbility CHECK_OPCODE_HAVE, BATTLER_CATEGORY_ATTACKER, ABILITY_MAGIC_GUARD, _101
-    AbilityPopup BATTLER_CATEGORY_DEFENDER
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_DEFENDER
     Call BATTLE_SUBSCRIPT_UPDATE_HP
     // It sucked up the liquid ooze!
     PrintMessage 720, TAG_NONE
-    Wait 
+    Wait
     WaitButtonABTime 30
 
 _101:
-    End 
+    End

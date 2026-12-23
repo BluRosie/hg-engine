@@ -190,14 +190,39 @@ int CalcBaseDamage(void *bw, struct BattleStruct *sp, int moveno, u32 side_cond 
     return ret;
 }
 
-/**
- *  @brief grab a battler's item.  returns 0 if the battler is in embargo or can't hold an item for any other reason
- *
- *  @param sp global battle structure
- *  @param client_no battler to grab the item of
- *  @return item that the client_no is holding accounting for embargo and such
- */
+BOOL IsUnnerveActive(struct BattleStruct *sp, int client_no)
+{
+    return HasUnnerveAbility(sp, client_no)
+        && sp->battlemon[client_no].hp != 0
+        && !sp->switchInFlags[client_no].unnerveInactive;
+}
+
 u16 LONG_CALL GetBattleMonItem(struct BattleStruct *sp, int client_no)
+{
+    u16 item = GetBattleMonItemIgnoringUnnerve(sp, client_no);
+
+    if ((IsUnnerveActive(sp, BATTLER_OPPONENT(client_no)) || IsUnnerveActive(sp, BATTLER_ACROSS(client_no)))
+        && (IS_ITEM_BERRY(item))) {
+        return 0;
+    }
+
+    return item;
+}
+
+BOOL LONG_CALL HasUnnerveAbility(struct BattleStruct *sp, int client_no)
+{
+    switch (GetBattlerAbility(sp, client_no)) {
+    case ABILITY_UNNERVE:
+    case ABILITY_AS_ONE_GLASTRIER:
+    case ABILITY_AS_ONE_SPECTRIER:
+        return TRUE;
+    default:
+        break;
+    }
+    return FALSE;
+}
+
+u16 LONG_CALL GetBattleMonItemIgnoringUnnerve(struct BattleStruct *sp, int client_no)
 {
     if (client_no == BATTLER_NONE) {
         return 0;
@@ -208,13 +233,6 @@ u16 LONG_CALL GetBattleMonItem(struct BattleStruct *sp, int client_no)
     if (sp->battlemon[client_no].moveeffect.embargoFlag) {
         return 0;
     }
-    // handle unnerve:  if an opposing pokemon has unnerve and the item it is holding is a berry, then no item will be read.
-    if (((GetBattlerAbility(sp, BATTLER_OPPONENT(client_no)) == ABILITY_UNNERVE && sp->battlemon[BATTLER_OPPONENT(client_no)].hp != 0)
-            || (GetBattlerAbility(sp, BATTLER_ACROSS(client_no)) == ABILITY_UNNERVE && sp->battlemon[BATTLER_ACROSS(client_no)].hp != 0))
-        && (IS_ITEM_BERRY(sp->battlemon[client_no].item))) {
-        return 0;
-    }
-
     if ((sp->field_condition2 & FIELD_CONDITION_2_MAGIC_ROOM) && sp->magicRoomCounter) {
         return 0;
     }
@@ -684,10 +702,10 @@ void CalcDamageOverall(void *bw, struct BattleStruct *sp)
                 // 6.9.4 Tinted Lens
                 if ((sp->rawSpeedNonRNGClientOrder[i] == attacker)
                     && attackerAbility == ABILITY_TINTED_LENS) {
-                    finalModifier = QMul_RoundUp(finalModifier, UQ412__1_25);
+                    finalModifier = QMul_RoundUp(finalModifier, UQ412__2_0);
 #ifdef DEBUG_DAMAGE_CALC
                     debug_printf("\n=================\n");
-                    debug_printf("[CalcBaseDamage] 6.9.2 Neuroforce (client %d loop %d)\n", sp->rawSpeedNonRNGClientOrder[i], i);
+                    debug_printf("[CalcBaseDamage] 6.9.4 Tinted Lens (client %d loop %d)\n", sp->rawSpeedNonRNGClientOrder[i], i);
                     debug_printf("[CalcBaseDamage] finalModifier: %d\n", finalModifier);
 #endif
                 }
@@ -736,7 +754,7 @@ void CalcDamageOverall(void *bw, struct BattleStruct *sp)
         if ((sp->rawSpeedNonRNGClientOrder[i] == defender)
             && MoldBreakerAbilityCheck(sp, attacker, defender, ABILITY_FLUFFY)) {
             // 6.9.6 Fluffy (contact moves)
-            if (IsContactBeingMade(GetBattlerAbility(sp, sp->attack_client), attackerItemHeldEffect, HeldItemHoldEffectGet(sp, sp->defence_client), sp->current_move_index, sp->moveTbl[sp->current_move_index].flag)) {
+            if (IsMoveMakingContact(GetBattlerAbility(sp, sp->attack_client), attackerItemHeldEffect, sp->current_move_index, sp->moveTbl[sp->current_move_index].flag)) {
                 finalModifier = QMul_RoundUp(finalModifier, UQ412__0_5);
 #ifdef DEBUG_DAMAGE_CALC
                 debug_printf("\n=================\n");
@@ -808,7 +826,7 @@ void CalcDamageOverall(void *bw, struct BattleStruct *sp)
         if ((sp->rawSpeedNonRNGClientOrder[i] == defender)
             && MoldBreakerAbilityCheck(sp, attacker, defender, ABILITY_AURA_GUARD)) {
             // 6.9.17 Aura Guard (contact moves) //TODO: confirm location
-            if (IsContactBeingMade(GetBattlerAbility(sp, sp->attack_client), attackerItemHeldEffect, HeldItemHoldEffectGet(sp, sp->defence_client), sp->current_move_index, sp->moveTbl[sp->current_move_index].flag)) {
+            if (IsMoveMakingContact(GetBattlerAbility(sp, sp->attack_client), attackerItemHeldEffect, sp->current_move_index, sp->moveTbl[sp->current_move_index].flag)) {
                 finalModifier = QMul_RoundUp(finalModifier, UQ412__0_5);
 #ifdef DEBUG_DAMAGE_CALC
                 debug_printf("\n=================\n");
@@ -825,7 +843,7 @@ void CalcDamageOverall(void *bw, struct BattleStruct *sp)
         // 6.9.9 Metronome (item)
         if ((sp->rawSpeedNonRNGClientOrder[i] == attacker)
             && attackerItemHeldEffect == HOLD_EFFECT_BOOST_REPEATED) {
-            switch (sp->battlemon[attacker].moveeffect.metronomeTurns) {
+            switch ((sp->moveNumberMetronome[attacker] == moveno) ? sp->battlemon[attacker].moveeffect.metronomeTurns : 0) {
             case 0:
                 break;
             case 1:
@@ -881,7 +899,7 @@ void CalcDamageOverall(void *bw, struct BattleStruct *sp)
         if ((sp->rawSpeedNonRNGClientOrder[i] == defender)
             && typeToBerryMapping[type] == GetBattleMonItem(sp, defender)
             && ((type == TYPE_NORMAL) || (type != TYPE_NORMAL && moveEffectiveness >= TYPE_MUL_SUPER_EFFECTIVE))) {
-            finalModifier = QMul_RoundUp(finalModifier, UQ412__0_5);
+            finalModifier = QMul_RoundUp(finalModifier, GetBattlerAbility(sp, defender) == ABILITY_RIPEN ? UQ412__0_25 : UQ412__0_5);
 #ifdef DEBUG_DAMAGE_CALC
             debug_printf("\n=================\n");
             debug_printf("[CalcBaseDamage] 6.9.13 Resist Berries (client %d loop %d)\n", sp->rawSpeedNonRNGClientOrder[i], i);

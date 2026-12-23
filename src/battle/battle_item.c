@@ -17,111 +17,9 @@
 #include "pokemon.h"
 
 // this file's function declarations
-// u32 MoveHitUTurnHeldItemEffectCheck(void *bw, struct BattleStruct *sp, int *seq_no);
-u32 ServerWazaHitAfterCheckAct(void *bw, struct BattleStruct *sp);
+u32 ServerWazaHitAfterCheckAct(void *bw UNUSED, struct BattleStruct *sp);
 BOOL CheckDefenderItemEffectOnHit(void *bw, struct BattleStruct *sp, int *seq_no);
 BOOL CheckItemByThief(u16 item);
-
-/**
- *  @brief run an item effects that happen when u-turn is being used
- *         if you want to edit a defender's held item effect triggering after being hit, go to CheckDefenderItemEffectOnHit
- *         if you want to edit an attacker's held item effect triggering after hitting using a move, go to ServerWazaHitAfterCheckAct
- *
- *  @param bw battle work structure
- *  @param sp global battle structure
- *  @param seq_no subscript to load if TRUE is returned
- *  @return TRUE if there's an item effect to run in *seq_no; FALSE otherwise
- */
-u32 LONG_CALL MoveHitUTurnHeldItemEffectCheck(void *bw, struct BattleStruct *sp, int *seq_no)
-{
-    u32 ret;
-    int atk_hold_eff;
-    int atk_item_param;
-    int def_hold_eff;
-    int def_item_param;
-    int atk_side;
-
-    ret = FALSE;
-
-    atk_hold_eff = HeldItemHoldEffectGet(sp, sp->attack_client);
-    atk_item_param = HeldItemAtkGet(sp, sp->attack_client, ATK_CHECK_NORMAL);
-
-    def_hold_eff = HeldItemHoldEffectGet(sp, sp->defence_client);
-    def_item_param = HeldItemAtkGet(sp, sp->defence_client, ATK_CHECK_NORMAL);
-
-    atk_side = IsClientEnemy(bw, sp->attack_client);
-
-    if ((atk_hold_eff == HOLD_EFFECT_HP_RESTORE_ON_DMG) // shell bell
-        && (sp->server_status_flag & SERVER_STATUS_FLAG_MOVE_HIT)
-        && (sp->oneSelfFlag[sp->attack_client].shell_bell_damage)
-        && (sp->attack_client != sp->defence_client)
-        && (sp->battlemon[sp->attack_client].hp < (s32)sp->battlemon[sp->attack_client].maxhp)
-        && (sp->battlemon[sp->attack_client].hp)
-        && !(GetBattlerAbility(sp, sp->attack_client) == ABILITY_SHEER_FORCE && sp->battlemon[sp->attack_client].sheer_force_flag == 1)) // sheer force prevents shell bell from activating
-    {
-        sp->hp_calc_work = BattleDamageDivide(sp->oneSelfFlag[sp->attack_client].shell_bell_damage * -1, atk_item_param);
-        sp->battlerIdTemp = sp->attack_client;
-        seq_no[0] = BATTLE_SUBSCRIPT_RESTORE_A_LITTLE_HP;
-        ret = TRUE;
-    }
-
-    if ((atk_hold_eff == HOLD_EFFECT_HP_DRAIN_ON_ATK) // life orb
-        && (GetBattlerAbility(sp, sp->attack_client) != ABILITY_MAGIC_GUARD)
-        && (sp->server_status_flag & SERVER_STATUS_FLAG_MOVE_HIT)
-        && (GetMoveSplit(sp, sp->current_move_index) != SPLIT_STATUS)
-        && (sp->battlemon[sp->attack_client].hp)
-        && !(GetBattlerAbility(sp, sp->attack_client) == ABILITY_SHEER_FORCE && sp->battlemon[sp->attack_client].sheer_force_flag == 1)) // sheer force prevents life orb from activating
-    {
-        sp->hp_calc_work = BattleDamageDivide(sp->battlemon[sp->attack_client].maxhp * -1, 10);
-        sp->battlerIdTemp = sp->attack_client;
-        seq_no[0] = BATTLE_SUBSCRIPT_LOSE_HP_FROM_ITEM;
-        ret = TRUE;
-    }
-
-    if ((def_hold_eff == HOLD_EFFECT_RECOIL_PHYSICAL) // jaboca berry
-        && (sp->battlemon[sp->attack_client].hp)
-        && (GetBattlerAbility(sp, sp->attack_client) != ABILITY_MAGIC_GUARD)
-        && (sp->oneSelfFlag[sp->defence_client].physical_damage)) {
-        sp->hp_calc_work = BattleDamageDivide(sp->battlemon[sp->attack_client].maxhp * -1, def_item_param);
-        seq_no[0] = BATTLE_SUBSCRIPT_HELD_ITEM_RECOIL_WHEN_HIT;
-        ret = TRUE;
-    }
-
-    if ((def_hold_eff == HOLD_EFFECT_DAMAGE_ON_CONTACT) // Rocky Helmet
-        && (sp->battlemon[sp->attack_client].hp)
-        && (GetBattlerAbility(sp, sp->attack_client) != ABILITY_MAGIC_GUARD)
-        // Attacker is not holding an item that prevents contact effects, e.g. Protective Pads
-        && (HeldItemHoldEffectGet(sp, sp->attack_client) != HOLD_EFFECT_PREVENT_CONTACT_EFFECTS)
-        // Damage was dealt
-        && ((sp->oneSelfFlag[sp->defence_client].physical_damage)
-            || (sp->oneSelfFlag[sp->defence_client].special_damage))
-        // Attacker used a move that makes contact
-        && (IsContactBeingMade(GetBattlerAbility(sp, sp->attack_client), HeldItemHoldEffectGet(sp, sp->attack_client), HeldItemHoldEffectGet(sp, sp->defence_client), sp->current_move_index, sp->moveTbl[sp->current_move_index].flag))) {
-        sp->hp_calc_work = BattleDamageDivide(sp->battlemon[sp->attack_client].maxhp * -1, def_item_param);
-        seq_no[0] = BATTLE_SUBSCRIPT_HELD_ITEM_RECOIL_WHEN_HIT;
-        ret = TRUE;
-    }
-
-    if ((def_hold_eff == HOLD_EFFECT_DMG_USER_CONTACT_XFR) // sticky barb
-        && (sp->battlemon[sp->attack_client].hp)
-        && (sp->battlemon[sp->attack_client].item == 0)
-        && ((sp->scw[atk_side].knockoff_item & (1 << sp->sel_mons_no[sp->attack_client])) == 0)
-        && ((sp->oneSelfFlag[sp->defence_client].physical_damage)
-            || (sp->oneSelfFlag[sp->defence_client].special_damage))
-        && (IsContactBeingMade(GetBattlerAbility(sp, sp->attack_client), HeldItemHoldEffectGet(sp, sp->attack_client), HeldItemHoldEffectGet(sp, sp->defence_client), sp->current_move_index, sp->moveTbl[sp->current_move_index].flag))) {
-        seq_no[0] = BATTLE_SUBSCRIPT_TRANSFER_STICKY_BARB;
-        ret = TRUE;
-    }
-
-    return ret;
-}
-
-enum {
-    SWHAC_RAGE_ATTACK_CHECK = 0,
-    SWHAC_HELD_ITEM_SHELL_BELL,
-    SWHAC_HELD_ITEM_LIFE_ORB,
-    SWHAC_END
-};
 
 /**
  *  @brief handle item effects for an attacker's items on move hit.  loads the subscript and returns to parent
@@ -133,90 +31,12 @@ enum {
  */
 u32 LONG_CALL ServerWazaHitAfterCheckAct(void *bw UNUSED, struct BattleStruct *sp)
 {
-    /*
-    int ret;
-    int client_set_max UNUSED;
-    int hold_effect;
-    int hold_effect_param;
-
-    ret = 0;
-
-    client_set_max = BattleWorkClientSetMaxGet(bw);
-
-    hold_effect = HeldItemHoldEffectGet(sp, sp->attack_client);
-    hold_effect_param = HeldItemAtkGet(sp, sp->attack_client, ATK_CHECK_NORMAL);
-    */
     // TODO confirm?
     if (CheckIfAnyoneShouldFaint(sp, sp->server_seq_no, sp->server_seq_no, 1) == TRUE) {
         return TRUE;
     }
 
     return FALSE;
-    /* do
-       {
-           switch(sp->swhac_seq_no)
-           {
-           case SWHAC_RAGE_ATTACK_CHECK:
-               if ((sp->battlemon[sp->attack_client].condition2 & STATUS2_RAGE) && (sp->current_move_index != MOVE_RAGE))
-               {
-                   sp->battlemon[sp->attack_client].condition2 &= ~(STATUS2_RAGE);
-               }
-               sp->swhac_seq_no++;
-
-               if (GetBattlerAbility(sp,sp->attack_client) == ABILITY_SHEER_FORCE && sp->battlemon[sp->attack_client].sheer_force_flag == 1) // skip over shell bell and life orb if sheer force is active
-                   sp->swhac_seq_no = SWHAC_END;
-
-               break;
-
-           case SWHAC_HELD_ITEM_SHELL_BELL:
-               if(sp->defence_client != 0xFF)
-               {
-                   if ((hold_effect == HOLD_EFFECT_HP_RESTORE_ON_DMG)
-                    && ((sp->server_status_flag2 & SERVER_STATUS_FLAG2_U_TURN) == 0)
-                    && (sp->server_status_flag & SERVER_STATUS_FLAG_MOVE_HIT)
-                    && (sp->oneSelfFlag[sp->attack_client].shell_bell_damage)
-                    && (sp->attack_client != sp->defence_client)
-                    && (sp->battlemon[sp->attack_client].hp < (s32)sp->battlemon[sp->attack_client].maxhp)
-                    && (sp->battlemon[sp->attack_client].hp))
-                   {
-                       sp->hp_calc_work = BattleDamageDivide(sp->oneSelfFlag[sp->attack_client].shell_bell_damage * -1, hold_effect_param);
-                       sp->battlerIdTemp=sp->attack_client;
-                       LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_RESTORE_A_LITTLE_HP);
-                       sp->next_server_seq_no = sp->server_seq_no;
-                       sp->server_seq_no = 22;
-                       ret = 1;
-                   }
-               }
-               sp->swhac_seq_no++;
-               break;
-           case SWHAC_HELD_ITEM_LIFE_ORB:
-               if ((hold_effect == HOLD_EFFECT_HP_DRAIN_ON_ATK)
-                && (GetBattlerAbility(sp,sp->attack_client) != ABILITY_MAGIC_GUARD)
-                && ((sp->server_status_flag2 & SERVER_STATUS_FLAG2_U_TURN) == 0)
-                && (sp->server_status_flag & SERVER_STATUS_FLAG_MOVE_HIT)
-                && (GetMoveSplit(sp, sp->current_move_index) != SPLIT_STATUS)
-                && (sp->battlemon[sp->attack_client].hp))
-               {
-                   sp->hp_calc_work = BattleDamageDivide(sp->battlemon[sp->attack_client].maxhp * -1, 10);
-                   sp->battlerIdTemp = sp->attack_client;
-                   LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_LOSE_HP_FROM_ITEM);
-                   sp->next_server_seq_no = sp->server_seq_no;
-                   sp->server_seq_no = 22;
-                   ret = 1;
-               }
-               sp->swhac_seq_no++;
-               break;
-           case SWHAC_END:
-               sp->swhac_seq_no = 0;
-               sp->swhac_work = 0;
-               ret = 2;
-               break;
-           }
-       }
-       while (ret == 0);
-
-       return (ret == 1);
-       */
 }
 
 // thanks to Lhea for this function
@@ -290,7 +110,7 @@ BOOL LONG_CALL GetHeldItemStatusRecoverySubscript(struct BattleStruct *ctx, int 
         break;
     case HOLD_EFFECT_FRZ_RESTORE:
         if (ctx->battlemon[battlerId].condition & STATUS_FREEZE) {
-            *seq_no = BATTLE_SUBSCRIPT_HELD_ITEM_PRZ_RESTORE;
+            *seq_no = BATTLE_SUBSCRIPT_HELD_ITEM_FRZ_RESTORE;
         }
         break;
     case HOLD_EFFECT_CONFUSE_RESTORE:
@@ -313,7 +133,7 @@ BOOL LONG_CALL GetHeldItemStatusRecoverySubscript(struct BattleStruct *ctx, int 
                 *seq_no = BATTLE_SUBSCRIPT_HELD_ITEM_BRN_RESTORE;
             }
             if (ctx->battlemon[battlerId].condition & STATUS_FREEZE) {
-                *seq_no = BATTLE_SUBSCRIPT_HELD_ITEM_PRZ_RESTORE;
+                *seq_no = BATTLE_SUBSCRIPT_HELD_ITEM_FRZ_RESTORE;
             }
             if (ctx->battlemon[battlerId].condition2 & STATUS2_CONFUSION) {
                 *seq_no = BATTLE_SUBSCRIPT_HELD_ITEM_CNF_RESTORE;
@@ -330,7 +150,48 @@ BOOL LONG_CALL GetHeldItemStatusRecoverySubscript(struct BattleStruct *ctx, int 
     return *seq_no != 0;
 }
 
-BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int battlerId, int *seq_no)
+static u32 GetHeldItemUseCategory(int itemHeldEffect)
+{
+    switch (itemHeldEffect) {
+    case HOLD_EFFECT_HP_RESTORE: // oran berry, berry juice
+    case HOLD_EFFECT_HP_PCT_RESTORE: // sitrus berry
+    case HOLD_EFFECT_HP_RESTORE_SPICY: // figy berry
+    case HOLD_EFFECT_HP_RESTORE_DRY: // wiki berry
+    case HOLD_EFFECT_HP_RESTORE_SWEET: // mago berry
+    case HOLD_EFFECT_HP_RESTORE_BITTER: // aguav berry
+    case HOLD_EFFECT_HP_RESTORE_SOUR: // iapapa berry
+        return HELD_ITEM_USE_CHANGE_HP;
+    case HOLD_EFFECT_PP_RESTORE: // leppa berry
+        return HELD_ITEM_USE_CHANGE_PP;
+    case HOLD_EFFECT_PRZ_RESTORE:
+    case HOLD_EFFECT_SLP_RESTORE:
+    case HOLD_EFFECT_PSN_RESTORE:
+    case HOLD_EFFECT_BRN_RESTORE:
+    case HOLD_EFFECT_FRZ_RESTORE:
+    case HOLD_EFFECT_CONFUSE_RESTORE:
+    case HOLD_EFFECT_STATUS_RESTORE:
+    case HOLD_EFFECT_HEAL_MENTAL_CONDITIONS: // Mental Herb
+        return HELD_ITEM_USE_REMOVE_CONDITION;
+    case HOLD_EFFECT_PINCH_ATK_UP: // liechi berry
+    case HOLD_EFFECT_PINCH_DEF_UP: // ganlon berry
+    case HOLD_EFFECT_PINCH_SPEED_UP: // salac berry
+    case HOLD_EFFECT_PINCH_SPATK_UP: // petaya berry
+    case HOLD_EFFECT_PINCH_SPDEF_UP: // apicot berry
+    case HOLD_EFFECT_PINCH_CRITRATE_UP: // lansat berry
+    case HOLD_EFFECT_PINCH_RANDOM_UP: // starf berry
+    case HOLD_EFFECT_PINCH_ACC_UP: // micle berry
+        return HELD_ITEM_USE_PINCH_BERRY;
+    default:
+        return HELD_ITEM_USE_ANY;
+    }
+}
+
+static BOOL IsBerryRipened(struct BattleStruct *ctx, int battlerId, u16 item)
+{
+    return IS_ITEM_BERRY(item) && GetBattlerAbility(ctx, battlerId) == ABILITY_RIPEN;
+}
+
+BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int battlerId, int *seq_no, u32 filter)
 {
     BOOL ret = FALSE;
     int script = 0;
@@ -343,6 +204,9 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
     }
 
     itemHeldEffect = HeldItemHoldEffectGet(ctx, battlerId);
+    if (filter != HELD_ITEM_USE_ANY && !(filter & GetHeldItemUseCategory(itemHeldEffect))) {
+        return FALSE;
+    }
     boost = HeldItemAtkGet(ctx, battlerId, ATK_CHECK_NORMAL);
     BOOL hpLowerThan50 = (ctx->battlemon[battlerId].hp <= (s32)(ctx->battlemon[battlerId].maxhp) / 2);
 
@@ -371,7 +235,10 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
                 }
             }
             if (index != CLIENT_MAX) {
-                BattleMon_AddVar(&ctx->battlemon[battlerId], MON_DATA_MOVE1PP + index, boost);
+                if (IsBerryRipened(ctx, battlerId, GetBattleMonItem(ctx, battlerId))) {
+                    boost *= 2;
+                }
+                BattleMon_AddVar(&ctx->battlemon[battlerId], BMON_DATA_CUR_PP_1 + index, boost);
                 CopyBattleMonToPartyMon(bw, ctx, battlerId);
                 ctx->waza_work = ctx->battlemon[battlerId].move[index];
                 script = BATTLE_SUBSCRIPT_HELD_ITEM_PP_RESTORE;
@@ -452,8 +319,8 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
             if (GetBattlerAbility(ctx, battlerId) == ABILITY_GLUTTONY) {
                 boost /= 2;
             }
-            if (ctx->battlemon[battlerId].hp <= (s32)(ctx->battlemon[battlerId].maxhp) / boost && ctx->battlemon[battlerId].states[1] < BATTLE_SUBSCRIPT_UPDATE_STAT_STAGE) {
-                ctx->msg_work = 1;
+            if (ctx->battlemon[battlerId].hp <= (s32)(ctx->battlemon[battlerId].maxhp) / boost && ctx->battlemon[battlerId].states[STAT_ATTACK] < 12) {
+                ctx->msg_work = STAT_ATTACK;
                 script = BATTLE_SUBSCRIPT_HELD_ITEM_RAISE_STAT;
                 ret = TRUE;
             }
@@ -462,8 +329,8 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
             if (GetBattlerAbility(ctx, battlerId) == ABILITY_GLUTTONY) {
                 boost /= 2;
             }
-            if (ctx->battlemon[battlerId].hp <= (s32)(ctx->battlemon[battlerId].maxhp) / boost && ctx->battlemon[battlerId].states[2] < BATTLE_SUBSCRIPT_UPDATE_STAT_STAGE) {
-                ctx->msg_work = 2;
+            if (ctx->battlemon[battlerId].hp <= (s32)(ctx->battlemon[battlerId].maxhp) / boost && ctx->battlemon[battlerId].states[STAT_DEFENSE] < 12) {
+                ctx->msg_work = STAT_DEFENSE;
                 script = BATTLE_SUBSCRIPT_HELD_ITEM_RAISE_STAT;
                 ret = TRUE;
             }
@@ -472,8 +339,8 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
             if (GetBattlerAbility(ctx, battlerId) == ABILITY_GLUTTONY) {
                 boost /= 2;
             }
-            if (ctx->battlemon[battlerId].hp <= (s32)(ctx->battlemon[battlerId].maxhp) / boost && ctx->battlemon[battlerId].states[3] < BATTLE_SUBSCRIPT_UPDATE_STAT_STAGE) {
-                ctx->msg_work = 3;
+            if (ctx->battlemon[battlerId].hp <= (s32)(ctx->battlemon[battlerId].maxhp) / boost && ctx->battlemon[battlerId].states[STAT_SPEED] < 12) {
+                ctx->msg_work = STAT_SPEED;
                 script = BATTLE_SUBSCRIPT_HELD_ITEM_RAISE_STAT;
                 ret = TRUE;
             }
@@ -482,8 +349,8 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
             if (GetBattlerAbility(ctx, battlerId) == ABILITY_GLUTTONY) {
                 boost /= 2;
             }
-            if (ctx->battlemon[battlerId].hp <= (s32)(ctx->battlemon[battlerId].maxhp) / boost && ctx->battlemon[battlerId].states[4] < BATTLE_SUBSCRIPT_UPDATE_STAT_STAGE) {
-                ctx->msg_work = 4;
+            if (ctx->battlemon[battlerId].hp <= (s32)(ctx->battlemon[battlerId].maxhp) / boost && ctx->battlemon[battlerId].states[STAT_SPECIAL_ATTACK] < 12) {
+                ctx->msg_work = STAT_SPECIAL_ATTACK;
                 script = BATTLE_SUBSCRIPT_HELD_ITEM_RAISE_STAT;
                 ret = TRUE;
             }
@@ -492,8 +359,8 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
             if (GetBattlerAbility(ctx, battlerId) == ABILITY_GLUTTONY) {
                 boost /= 2;
             }
-            if (ctx->battlemon[battlerId].hp <= (s32)(ctx->battlemon[battlerId].maxhp) / boost && ctx->battlemon[battlerId].states[5] < BATTLE_SUBSCRIPT_UPDATE_STAT_STAGE) {
-                ctx->msg_work = 5;
+            if (ctx->battlemon[battlerId].hp <= (s32)(ctx->battlemon[battlerId].maxhp) / boost && ctx->battlemon[battlerId].states[STAT_SPECIAL_DEFENSE] < 12) {
+                ctx->msg_work = STAT_SPECIAL_DEFENSE;
                 script = BATTLE_SUBSCRIPT_HELD_ITEM_RAISE_STAT;
                 ret = TRUE;
             }
@@ -535,6 +402,7 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
                 || ctx->battlemon[battlerId].moveeffect.encoredTurns
                 || ctx->battlemon[battlerId].moveeffect.healBlockTurns
                 || ctx->battlemon[battlerId].moveeffect.disabledTurns) {
+                ctx->msg_work = 6;
                 script = BATTLE_SUBSCRIPT_HELD_ITEM_HEAL_MENTAL_CONDITIONS;
                 ret = TRUE;
             }
@@ -543,7 +411,9 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
             if (GetBattlerAbility(ctx, battlerId) == ABILITY_GLUTTONY) {
                 boost /= 2;
             }
-            if (ctx->battlemon[battlerId].hp <= ((s32)(ctx->battlemon[battlerId].maxhp) / boost)) {
+
+            if (ctx->battlemon[battlerId].hp <= ((s32)(ctx->battlemon[battlerId].maxhp) / boost)
+                && !ctx->battlemon[battlerId].moveeffect.boostedAccuracy) {
                 script = BATTLE_SUBSCRIPT_HELD_ITEM_TEMP_ACC_UP;
                 ret = TRUE;
             }
@@ -551,16 +421,21 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
         default:
             break;
         }
+
+        if ((script == BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE || script == BATTLE_SUBSCRIPT_HELD_ITEM_DISLIKE_FLAVOR)
+            && IsBerryRipened(ctx, battlerId, GetBattleMonItem(ctx, battlerId))) {
+            ctx->hp_calc_work *= 2;
+        }
     }
     *seq_no = script;
     return ret;
 }
 
-BOOL LONG_CALL TryUseHeldItem(void *bw, struct BattleStruct *ctx, int battlerId)
+BOOL LONG_CALL TryUseHeldItem(void *bw, struct BattleStruct *ctx, int battlerId, u32 filter)
 {
     int script = 0;
 
-    if (GetHeldItemUseSubscript(bw, ctx, battlerId, &script) == TRUE) {
+    if (GetHeldItemUseSubscript(bw, ctx, battlerId, &script, filter) == TRUE) {
         ctx->battlerIdTemp = battlerId;
         ctx->item_work = GetBattleMonItem(ctx, battlerId);
         LoadBattleSubSeqScript(ctx, ARC_BATTLE_SUB_SEQ, script);
@@ -575,8 +450,25 @@ BOOL LONG_CALL TryUseHeldItem(void *bw, struct BattleStruct *ctx, int battlerId)
     return FALSE;
 }
 
-void GetFlingOrPluckItemEffect(struct BattleSystem *bsys, struct BattleStruct *sp, int target, int effect, int mod)
+BOOL LONG_CALL TryUseHeldItem_Vanilla(void *bw, struct BattleStruct *ctx, int battlerId)
 {
+    return TryUseHeldItem(bw, ctx, battlerId, HELD_ITEM_USE_ANY);
+}
+
+int LONG_CALL GetNaturalGiftPower(struct BattleStruct *ctx, int battlerId)
+{
+    return BattleItemDataGet(ctx, GetBattleMonItemIgnoringUnnerve(ctx, battlerId), ITEM_PARAM_NATURAL_GIFT_POWER);
+}
+
+int LONG_CALL GetNaturalGiftType(struct BattleStruct *ctx, int battlerId)
+{
+    return BattleItemDataGet(ctx, GetBattleMonItemIgnoringUnnerve(ctx, battlerId), ITEM_PARAM_NATURAL_GIFT_TYPE);
+}
+
+void GetFlingOrPluckItemEffect(struct BattleSystem *bsys, struct BattleStruct *sp, int target, int effect, int mod, u16 item)
+{
+    BOOL ripened = IsBerryRipened(sp, target, item);
+
     sp->flingScript = 0;
     sp->flingData = 0;
 
@@ -644,6 +536,9 @@ void GetFlingOrPluckItemEffect(struct BattleSystem *bsys, struct BattleStruct *s
             }
         }
         if (index < 4) {
+            if (ripened) {
+                mod *= 2;
+            }
             if (mod > missingPP) {
                 mod = missingPP;
             }
@@ -833,8 +728,12 @@ void GetFlingOrPluckItemEffect(struct BattleSystem *bsys, struct BattleStruct *s
     default:
         break;
     }
+
+    if (ripened && (sp->flingScript == BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE || sp->flingScript == BATTLE_SUBSCRIPT_HELD_ITEM_DISLIKE_FLAVOR)) {
+        sp->flingData *= 2;
+    }
 }
-// TODO: ripen
+
 BOOL LONG_CALL TryFling(struct BattleSystem *bsys, struct BattleStruct *sp, int battlerId)
 {
     int item = GetHeldItemFlingEffect(sp, battlerId);
@@ -848,7 +747,7 @@ BOOL LONG_CALL TryFling(struct BattleSystem *bsys, struct BattleStruct *sp, int 
         return FALSE;
     }
 
-    GetFlingOrPluckItemEffect(bsys, sp, sp->defence_client, item, mod);
+    GetFlingOrPluckItemEffect(bsys, sp, sp->defence_client, item, mod, sp->battlemon[battlerId].item);
 
     if (sp->battlemon[sp->defence_client].effect_of_moves & MOVE_EFFECT_FLAG_EMBARGO) {
         sp->flingScript = 0;
@@ -863,13 +762,12 @@ BOOL LONG_CALL TryFling(struct BattleSystem *bsys, struct BattleStruct *sp, int 
     return TRUE;
 }
 
-// TODO: ripen
 // since Pluck and Fling are basically identical we can use the fling variables here as helpers
 BOOL LONG_CALL TryPluckBerry(struct BattleSystem *bsys, struct BattleStruct *sp, int battlerId)
 {
     u16 item = sp->battlemon[battlerId].item;
 
-    GetFlingOrPluckItemEffect(bsys, sp, sp->attack_client, GetItemData(item, ITEM_PARAM_PLUCK_EFFECT, 5), GetHeldItemModifier(sp, battlerId, 1));
+    GetFlingOrPluckItemEffect(bsys, sp, sp->attack_client, GetItemData(item, ITEM_PARAM_PLUCK_EFFECT, 5), GetHeldItemModifier(sp, battlerId, 1), item);
 
     sp->hp_calc_work = sp->flingData;
     sp->temp_work = sp->flingScript;

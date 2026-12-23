@@ -7,7 +7,7 @@
 
 #include "constants/pokemon.h"
 
-#include "party_menu.h"
+#include "struct_decls.h"
 #include "trainer_data.h"
 #include "window.h"
 
@@ -145,6 +145,11 @@
     || (species == SPECIES_ENAMORUS) || (species == SPECIES_TING_LU) || (species == SPECIES_CHIEN_PAO) || (species == SPECIES_WO_CHIEN)     \
     || (species == SPECIES_CHI_YU) || (species == SPECIES_OGERPON) || (species == SPECIES_OKIDOGI) || (species == SPECIES_MUNKIDORI)        \
     || (species == SPECIES_FEZANDIPITI))
+
+#define IS_SPECIES_TOTEM(species) ((species == SPECIES_RATICATE_ALOLAN_LARGE) || (species == SPECIES_MAROWAK_ALOLAN_LARGE) || (species == SPECIES_GUMSHOOS_LARGE)      \
+    || (species == SPECIES_VIKAVOLT_LARGE) || (species == SPECIES_RIBOMBEE_LARGE) || (species == SPECIES_ARAQUANID_LARGE) || (species == SPECIES_LURANTIS_LARGE)       \
+    || (species == SPECIES_SALAZZLE_LARGE) || (species == SPECIES_TOGEDEMARU_LARGE) || (species == SPECIES_MIMIKYU_LARGE) || (species == SPECIES_MIMIKYU_BUSTED_LARGE) \
+    || (species == SPECIES_KOMMO_O_LARGE))
 
 #define IS_SPECIES_ULTRA_BEAST(species) ((species == SPECIES_NIHILEGO) || (species == SPECIES_BUZZWOLE) || (species == SPECIES_PHEROMOSA) \
     || (species == SPECIES_XURKITREE) || (species == SPECIES_CELESTEELA) || (species == SPECIES_KARTANA) || (species == SPECIES_GUZZLORD) \
@@ -803,27 +808,27 @@ void LONG_CALL ZeroMonData(struct PartyPokemon *pokemon);
 /**
  *  @brief initialize PartyPokemon with specified parameters
  *
- *  @param pp PartyPokemon to initialize
- *  @param species species index
- *  @param level level to set
- *  @param ivs iv's to set to.  random if > 31
- *  @param chr nature?
+ *  @param mon PartyPokemon to initialize.
+ *  @param species Species index.
+ *  @param level Level to set.
+ *  @param fixedIv IVs to set to. random if > 31
+ *  @param nature Nature to set to.
  */
-void LONG_CALL PokeParaSetChr(struct PartyPokemon *pp, u16 species, u8 level, u8 ivs, u8 chr);
+void LONG_CALL CreateMonWithNature(struct PartyPokemon *mon, u16 species, u8 level, u8 fixedIv, u8 nature);
 
 /**
  *  @brief initialize PartyPokemon with specified parameters
  *
- *  @param pp PartyPokemon to initialize
- *  @param mons_no species index
- *  @param level level to set
- *  @param ivs iv's to set to.  random if > 31
- *  @param rndflag if TRUE set pid to rnd
- *  @param rnd if rndflag is TRUE, personality id
- *  @param idflag if TRUE set ot id to id
- *  @param id if idflag is TRUE, ot id
+ *  @param mon PartyPokemon to initialize.
+ *  @param species Species index.
+ *  @param level Level to set.
+ *  @param fixedIV IVs to set to. random if > 31
+ *  @param hasFixedPersonality if TRUE set pid to rnd
+ *  @param fixedPersonality if hasFixedPersonality is TRUE, personality id
+ *  @param otIdType if TRUE set ot id to id
+ *  @param fixedOtId if otIdType is TRUE, ot id
  */
-void LONG_CALL PokeParaSet(struct PartyPokemon *pp, int mons_no, int level, int ivs, int rndflag, u32 rnd, int idflag, u32 id);
+void LONG_CALL CreateMon(struct PartyPokemon *mon, int species, int level, int fixedIV, int hasFixedPersonality, u32 fixedPersonality, int otIdType, u32 fixedOtId);
 
 /**
  *  @brief set PartyPokemon as seen in the pokédex
@@ -866,15 +871,15 @@ void LONG_CALL ResetPartyPokemonAbility(void *pp);
 /**
  *  @brief initialize PartyPokemon with specified parameters
  *
- *  @param pp PartyPokemon to intialize
- *  @param pokeno species index
- *  @param level level to set to
- *  @param ivs iv's to set to.  random if > 31
- *  @param sex sex to aim for, specifically POKEMON_GENDER_* constant
- *  @param chr nature?
- *  @param unownLetter unown letter to set to
+ *  @param mon PartyPokemon to intialize.
+ *  @param species Species index.
+ *  @param level Level to set to.
+ *  @param fixedIv IVs to set to. random if > 31
+ *  @param gender Gender to aim for, specifically POKEMON_GENDER_* constant.
+ *  @param nature Nature to set to.
+ *  @param letter Unown letter to set to.
  */
-void LONG_CALL PokeParaSetSexChr(struct PartyPokemon *pp, u16 pokeno, u8 level, u8 ivs, u8 sex, u8 chr, u8 unownLetter);
+void LONG_CALL CreateMonWithGenderNatureLetter(struct PartyPokemon *mon, u16 species, u8 level, u8 fixedIv, u8 gender, u8 nature, u8 letter);
 
 /**
  *  @brief get specific field from an encrypted PartyPokemon
@@ -1209,14 +1214,6 @@ void LONG_CALL PokeParty_Init(struct Party *party, int max);
 void LONG_CALL TT_TrainerPokeDataGet(int tr_id, void *tpd);
 
 /**
- *  @brief grab trainer sex from trainer class read from ARC_TRAINER_DATA
- *
- *  @param trtype trainer class
- *  @return trainer sex; 1 if female, 0 if male
- */
-TrainerGender LONG_CALL TT_TrainerTypeSexGet(int trtype);
-
-/**
  *  @brief set ball seal on a trainer PartyPokemon
  *
  *  @param index ball seal to set
@@ -1323,34 +1320,6 @@ void LONG_CALL sub_0206D038(struct PartyPokemon *pokemon, u32 heapId);
 void LONG_CALL GetSpeciesNameIntoArray(u16 species, u32 heap_id, u16 *dest);
 
 /**
- *  @brief add a PartyPokemon to wild battler team
- *
- *  @param pp uninitialized PartyPokemon to init and add to enemy team
- *  @param rodType rod type (255 if N/A)
- *  @param encInfo
- *  @param encArea
- *  @param encounterType
- *  @param battler battler whose team to add to
- *  @param bw battle work structure
- *  @return TRUE if PartyPokemon was successfully generated and added; FALSE otherwise
- */
-u32 LONG_CALL SetEncountData(struct PartyPokemon *pp, u32 rodType, void *encInfo, void *encArea, u32 encounterType, u32 battler, void *bw);
-
-/**
- *  @brief add a PartyPokemon to wild battler team for swarms potentially
- *
- *  @param fsys field system structure
- *  @param pp uninitialized PartyPokemon to init and add to enemy team
- *  @param rodType rod type (255 if N/A)
- *  @param encInfo
- *  @param encounterType
- *  @param battler battler whose team to add to
- *  @param bw battle work structure
- *  @return TRUE if PartyPokemon was successfully generated and added; FALSE otherwise
- */
-u32 LONG_CALL SetEncountDataSwarm_maybe(void *fsys, struct PartyPokemon *pp, u32 rodType, void *encInfo, u32 encounterType, u32 battler, void *bw);
-
-/**
  *  @brief initialize a PartyPokemon given a BoxPokemon
  *
  *  @param src BoxPokemon to fill out to a PartyPokemon
@@ -1454,44 +1423,6 @@ u16 LONG_CALL GetBaseSpeciesFromAdjustedForm(u32 mons_no);
 u16 LONG_CALL GetFormFromAdjustedForm(u32 mons_no);
 
 /**
- *  @brief grab index in ARC_POKEICON from original species, egg status, and form number
- *
- *  @param mons base species index
- *  @param egg TRUE if pokémon is an egg; FALSE otherwise
- *  @param form_no form number
- *  @return icon index in ARC_POKEICON
- */
-u32 LONG_CALL PokeIconIndexGetByMonsNumber(u32 mons, u32 egg, u32 form_no);
-
-/**
- *  @brief grab form if necessary for icons from BoxPokemon structure
- *
- *  @param ppp BoxPokemon structure to grab form for icon
- *  @return form if applicable; 0 otherwise
- */
-u16 LONG_CALL PokeIconCgxPatternGet(struct BoxPokemon *ppp);
-
-/**
- *  @brief grab index for pal number for the icon that is loaded
- *
- *  @param mons species index
- *  @param form form number
- *  @param isegg TRUE if is egg
- *  @return index for palette number for the icon to load
- */
-u32 LONG_CALL PokeIconPalNumGet(u32 mons, u32 form, u32 isegg);
-
-/**
- *  @brief grab mon icon palette number, 0-2
- *
- *  @param mons species index
- *  @param form form number
- *  @param isegg TRUE if pokémon is in an egg
- *  @return palette number 0-2
- */
-u32 LONG_CALL GetMonIconPalette(u32 mons, u32 form, u32 isegg);
-
-/**
  *  @brief grab pokémon overworld number
  *
  *  @param species base species
@@ -1562,22 +1493,6 @@ void LONG_CALL ArceusBoxPokemonFormeChange(struct BoxPokemon *bp);
  */
 BOOL LONG_CALL HandleBoxPokemonFormeChanges(struct BoxPokemon *bp);
 
-/**
- *  @brief check if the Gracidea can be used on a PartyPokemon
- *
- *  @param pp PartyPokemon to check the nectar against
- *  @return TRUE if Gracidea can be used; FALSE otherwise
- */
-BOOL LONG_CALL Mon_CanUseGracidea(struct PartyPokemon *mon);
-
-/**
- *  @brief check if a rotom catalog can be used on a PartyPokemon
- *
- *  @param pp PartyPokemon to check reveal glass against
- *  @return TRUE if rotom catalog can be used; FALSE otherwise
- */
-BOOL LONG_CALL CanUseRotomCatalog(struct PartyPokemon *pp);
-
 #define RESHIRAM_MASK         (0x80)
 #define JUST_SPLICER_POS_MASK (0x7F)
 
@@ -1636,15 +1551,6 @@ void LONG_CALL UpdatePassiveForms(struct PartyPokemon *pp);
 BOOL LONG_CALL Party_UpdateDeerlingSeasonForm(struct Party *party);
 
 // BOOL LONG_CALL Party_TryResetShaymin(struct Party *party, int min_max, const struct RTCTime *time);
-
-/**
- *  @brief load egg moves to dest and return amount of egg moves. reads from data/generated/EggLearnsets.c
- *
- *  @param pokemon PartyPokemon to grab egg moves for
- *  @param dest destination for the array of egg moves
- *  @return number of egg moves in dest
- */
-u8 LONG_CALL LoadEggMoves(struct PartyPokemon *pokemon, u16 *dest);
 
 /**
  *  @brief check if 2 PartyPokemon are essentially the same PartyPokemon beyond duplication/RNG manipulation
@@ -1755,21 +1661,6 @@ bool8 LONG_CALL RevertFormChange(struct PartyPokemon *pp, u16 species, u8 form_n
 void LONG_CALL ClearMonMoves(struct PartyPokemon *pokemon);
 
 /**
- *  @brief get level cap from the script variable defined by LEVEL_CAP_VARIABLE
- *
- *  @return level cap from LEVEL_CAP_VARIABLE script variable
- */
-u32 LONG_CALL GetLevelCap(void);
-
-/**
- *  @brief check if the level is at or above the level cap defined in LEVEL_CAP_VARIABLE
- *
- *  @param level level to check
- *  @return TRUE if level >= level cap; FALSE otherwise
- */
-u32 LONG_CALL IsLevelAtLevelCap(u32 level);
-
-/**
  *  @brief grab the nature of a BoxPokemon factoring in the nature mint override field
  *
  *  @param boxMon BoxPokemon whose nature to grab
@@ -1828,8 +1719,6 @@ void LONG_CALL ApplyMonMoodModifier(struct PartyPokemon *mon, int modifierId);
 s8 LONG_CALL GetFlavorPreferenceFromPID(u32 personality, int flavor);
 
 BOOL Mon_UpdateRotomForm(struct PartyPokemon *mon, int form, int defaultSlot);
-
-BOOL LONG_CALL CanUseItemOnMonInParty(struct Party *party, u16 itemID, s32 partyIdx, s32 moveIdx, u32 heapID);
 
 u16 LONG_CALL Species_LoadLearnsetTable(u16 species, u16 form, u16 *dest);
 

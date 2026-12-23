@@ -1,6 +1,5 @@
 // Test: Air Balloon - Correct messages for water absorb
 #include "../../battle_tests.h"
-
 BEGIN_TEST
 {
     .battleType = BATTLE_TYPE_TRAINER,
@@ -24,55 +23,37 @@ BEGIN_TEST
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
-        { .species = SPECIES_NONE } },
-    .enemyParty = { {
-                        .species = SPECIES_DIGLETT,
-                        .level = 50,
-                        .form = 0,
-                        .ability = ABILITY_NONE,
-                        .item = ITEM_NONE,
-                        .moves = { MOVE_BULLDOZE, MOVE_WATER_GUN, MOVE_NONE, MOVE_NONE },
-                        .hp = FULL_HP,
-                        .status = 0,
-                        .condition2 = 0,
-                        .moveEffectFlags = 0,
-                    },
+        { .species = SPECIES_NONE },
+    },
+    .enemyParty = {
+        {
+            .species = SPECIES_DIGLETT,
+            .level = 50,
+            .form = 0,
+            .ability = ABILITY_NONE,
+            .item = ITEM_NONE,
+            .moves = { MOVE_BULLDOZE, MOVE_WATER_GUN, MOVE_NONE, MOVE_NONE },
+            .hp = FULL_HP,
+            .status = 0,
+            .condition2 = 0,
+            .moveEffectFlags = 0,
+        },
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
         { .species = SPECIES_NONE },
-        { .species = SPECIES_NONE } },
+        { .species = SPECIES_NONE },
+    },
     .playerScript = {
         {
-              { ACTION_MOVE_SLOT_1, BATTLER_ENEMY_FIRST },
-              { ACTION_MOVE_SLOT_1, BATTLER_ENEMY_FIRST },
-              { ACTION_NONE, 0 },
-              { ACTION_NONE, 0 },
-              { ACTION_NONE, 0 },
-              { ACTION_NONE, 0 },
-              { ACTION_NONE, 0 },
-              { ACTION_NONE, 0 },
-          },
-        {
+            { ACTION_MOVE_SLOT_1, BATTLER_ENEMY_FIRST },
+            { ACTION_MOVE_SLOT_1, BATTLER_ENEMY_FIRST },
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
-            { ACTION_NONE, 0 },
-            { ACTION_NONE, 0 },
-        } },
-    .enemyScript = {
-        {
-             { ACTION_MOVE_SLOT_1, BATTLER_PLAYER_FIRST },
-             { ACTION_MOVE_SLOT_2, BATTLER_PLAYER_FIRST },
-             { ACTION_NONE, 0 },
-             { ACTION_NONE, 0 },
-             { ACTION_NONE, 0 },
-             { ACTION_NONE, 0 },
-             { ACTION_NONE, 0 },
-             { ACTION_NONE, 0 },
         },
         {
             { ACTION_NONE, 0 },
@@ -83,15 +64,38 @@ BEGIN_TEST
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
             { ACTION_NONE, 0 },
-        } },
+        },
+    },
+    .enemyScript = {
+        {
+            { ACTION_MOVE_SLOT_1, BATTLER_PLAYER_FIRST },
+            { ACTION_MOVE_SLOT_2, BATTLER_PLAYER_FIRST },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+        },
+        {
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+            { ACTION_NONE, 0 },
+        },
+    },
     .expectations = {
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Wooper's Air Balloon" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Wooper floats in the air with its Air Balloon!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Diglett used Bulldoze!" },
         { .expectationType = EXPECTATION_TYPE_NOT_MESSAGE, .expectationValue.message = "Wooper's Water Absorb" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Diglett used Water Gun!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Wooper's Water Absorb" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "It doesn't affect Wooper..." },
-    },
-    .knownFailing = FALSE,
+    }
 }
 END_TEST

@@ -106,7 +106,7 @@ BEGIN_TEST
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Starly used Pluck!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Muk fainted!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Starly stole and ate its target's Maranga Berry!" },
-        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The Maranga Berry boosted Starly's Sp. Def!" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Starly's Sp. Def rose!" },
     }
 }
 END_TEST

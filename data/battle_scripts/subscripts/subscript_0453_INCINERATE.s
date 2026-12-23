@@ -6,14 +6,14 @@
 
 _000:
     TryIncinerate _stickyHold
-    PrintBufferedMessage 
-    Wait 
+    PrintBufferedMessage
+    Wait
     WaitButtonABTime 30
-    End 
+    End
 
 _stickyHold:
-    AbilityPopup BATTLER_CATEGORY_DEFENDER
-    PrintBufferedMessage 
-    Wait 
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_DEFENDER
+    PrintBufferedMessage
+    Wait
     WaitButtonABTime 30
     End

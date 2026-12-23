@@ -373,9 +373,9 @@ The opposing {STRVAR_1 1, 0, 0}’s move\nis no longer disabled!
 {STRVAR_1 1, 0, 0}\nmust do an encore!
 The wild {STRVAR_1 1, 0, 0}\nmust do an encore!
 The opposing {STRVAR_1 1, 0, 0}\nmust do an encore!
-{STRVAR_1 1, 0, 0}’s\nencore ended!
-The wild {STRVAR_1 1, 0, 0}’s\nencore ended!
-The opposing {STRVAR_1 1, 0, 0}’s\nencore ended!
+{STRVAR_1 1, 0, 0} ended its encore!
+The wild {STRVAR_1 1, 0, 0}\nended its encore!
+The opposing {STRVAR_1 1, 0, 0}\nended its encore!
 {STRVAR_1 1, 0, 0} took aim at\n{STRVAR_1 1, 1, 0}!
 {STRVAR_1 1, 0, 0} took aim at\nthe wild {STRVAR_1 1, 1, 0}!
 {STRVAR_1 1, 0, 0} took aim at\nthe opposing {STRVAR_1 1, 1, 0}!
@@ -754,12 +754,12 @@ The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 13, 1, 0} rose!
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nrose sharply!
 The wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nrose sharply!
 The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nrose sharply!
-The {STRVAR_1 8, 1, 0} boosted\n{STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} boosted\nthe wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} boosted\nthe opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} sharply boosted\n{STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} sharply boosted\nthe wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} sharply boosted\nthe opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
+(Unused)
+(Unused)
+(Unused)
+(Unused)
+(Unused)
+(Unused)
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nfell!
 The wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nfell!
 The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nfell!
@@ -876,9 +876,9 @@ There is no room left in the PC!\r
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0}\ncured its paralysis!
 The wild {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its paralysis!
 The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its paralysis!
-{STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0}\ncured its poison!
-The wild {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its poison!
-The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its poison!
+{STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0}\ncured its poisoning!
+The wild {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its poisoning!
+The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} cured its poisoning!
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0}\nhealed its burn!
 The wild {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} healed its burn!
 The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} healed its burn!
@@ -1122,9 +1122,9 @@ The opposing {STRVAR_1 1, 0, 0} frisked its\nfoe and found one {STRVAR_1 8, 1, 0
 {STRVAR_1 1, 0, 0} is tormented!
 The wild {STRVAR_1 1, 0, 0} is tormented!
 The opposing {STRVAR_1 1, 0, 0} is tormented!
-(unused)
-(unused)
-(unused)
+{STRVAR_1 1, 0, 0} had its {STRVAR_1 8, 1, 0} stolen!
+The wild {STRVAR_1 1, 1, 0} had its\n{STRVAR_1 8, 1, 0} stolen!
+The opposing {STRVAR_1 1, 1, 0} had its\n{STRVAR_1 8, 1, 0} stolen!
 (unused)
 {STRVAR_1 1, 0, 0} maxed its\n{STRVAR_1 13, 2, 0} with its {STRVAR_1 8, 1, 0}!
 The wild {STRVAR_1 1, 0, 0} maxed its\n{STRVAR_1 13, 2, 0} with its {STRVAR_1 8, 1, 0}!
@@ -1158,13 +1158,13 @@ The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 8, 1, 0} made the opposing\f{STRV
 {STRVAR_1 1, 0, 0} boosted\nthe accuracy of its next move\fusing its {STRVAR_1 8, 1, 0}!
 The wild {STRVAR_1 1, 0, 0} boosted\nthe accuracy of its next move\fusing its {STRVAR_1 8, 1, 0}!
 The opposing {STRVAR_1 1, 0, 0} boosted\nthe accuracy of its next move\fusing its {STRVAR_1 8, 1, 0}!
-{STRVAR_1 1, 0, 0} is hurt by\n{STRVAR_1 1, 1, 0}’s {STRVAR_1 8, 2, 0}!
-{STRVAR_1 1, 0, 0} is hurt by the wild\n{STRVAR_1 1, 1, 0}’s {STRVAR_1 8, 2, 0}!
-{STRVAR_1 1, 0, 0} is hurt by the opposing\n{STRVAR_1 1, 1, 0}’s {STRVAR_1 8, 2, 0}!
-The wild {STRVAR_1 1, 0, 0} is hurt by\n{STRVAR_1 1, 1, 0}’s {STRVAR_1 8, 2, 0}!
-The wild {STRVAR_1 1, 0, 0} is hurt by the\nwild {STRVAR_1 1, 1, 0}’s {STRVAR_1 8, 2, 0}!
-The opposing {STRVAR_1 1, 0, 0} is hurt by\n{STRVAR_1 1, 1, 0}’s {STRVAR_1 8, 2, 0}!
-The opposing {STRVAR_1 1, 0, 0} is hurt by the\nopposing {STRVAR_1 1, 1, 0}’s {STRVAR_1 8, 2, 0}!
+{STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+{STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+{STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+The wild {STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+The wild {STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+The opposing {STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
+The opposing {STRVAR_1 1, 0, 0} was hurt by\nthe {STRVAR_1 8, 2, 0}!
 Whoa!\nA wild {STRVAR_1 1, 0, 0} came charging!
 {STRVAR_1 1, 0, 0} was badly\npoisoned by the {STRVAR_1 8, 1, 0}!
 The wild {STRVAR_1 1, 0, 0} was badly\npoisoned by the {STRVAR_1 8, 1, 0}!
@@ -1520,14 +1520,14 @@ The opposing {STRVAR_1 1, 0, 0} was caught\nin a sticky web!
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nseverely fell!
 The wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nseverely fell!
 The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nseverely fell!
-The {STRVAR_1 8, 1, 0} drastically boosted\n{STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} drastically boosted\nthe wild {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
-The {STRVAR_1 8, 1, 0} drastically boosted\nthe opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 2, 0}!
+(Unused)
+(Unused)
+(Unused)
 Your team is no longer\nprotected by mist!
 The opposing team is no longer\nprotected by mist!
-The {STRVAR_1 8, 1, 0} weakened\nthe damage to {STRVAR_1 1, 0, 0}!
+{STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0} lessened\nthe damage it took!
 The {STRVAR_1 8, 1, 0} weakened\nthe damage to the wild {STRVAR_1 1, 0, 0}!
-The {STRVAR_1 8, 1, 0} weakened\nthe damage to the opposing {STRVAR_1 1, 0, 0}!
+The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 8, 1, 0} lessened\nthe damage it took!
 {STRVAR_1 8, 0, 0} cannot\nbe confused!
 The wild {STRVAR_1 8, 0, 0} cannot\nbe confused!
 The opposing {STRVAR_1 8, 0, 0} cannot\nbe confused!
@@ -1678,15 +1678,15 @@ A critical hit on {STRVAR_1 1, 0, 0}!
 A critical hit on the wild\n{STRVAR_1 1, 0, 0}!
 A critical hit on the opposing\n{STRVAR_1 1, 0, 0}!
 The {STRVAR_1 8, 0, 0} was used up...
-{STRVAR_1 1, 0, 0} used the {STRVAR_1 8, 2, 0} to\nactivate {STRVAR_1 5, 1, 0}!
-The wild {STRVAR_1 1, 0, 0} used the\n{STRVAR_1 8, 2, 0} to activate\f{STRVAR_1 5, 1, 0}!
-The opposing {STRVAR_1 1, 0, 0} used the\n{STRVAR_1 8, 2, 0} to activate\f{STRVAR_1 5, 1, 0}!
-The harsh sunlight activated\n{STRVAR_1 1, 0, 0}’s {STRVAR_1 5, 1, 0}!
-The harsh sunlight activated the wild\n{STRVAR_1 1, 0, 0}’s {STRVAR_1 5, 1, 0}!
-The harsh sunlight activated the\nopposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 5, 1, 0}!
-The Electric Terrain activated\n{STRVAR_1 1, 0, 0}’s {STRVAR_1 5, 1, 0}!
-The Electric Terrain activated the wild\n{STRVAR_1 1, 0, 0}’s {STRVAR_1 5, 1, 0}!
-The Electric Terrain activated the\nopposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 5, 1, 0}!
+{STRVAR_1 1, 0, 0} used its Booster Energy to\nactivate Protosynthesis!
+The wild {STRVAR_1 1, 0, 0} used its\nBooster Energy to activate\fProtosynthesis!
+The opposing {STRVAR_1 1, 0, 0} used its\nBooster Energy to activate\fProtosynthesis!
+The harsh sunlight activated\n{STRVAR_1 1, 0, 0}’s Protosynthesis!
+The harsh sunlight activated the wild\n{STRVAR_1 1, 0, 0}’s Protosynthesis!
+The harsh sunlight activated the\nopposing {STRVAR_1 1, 0, 0}’s Protosynthesis!
+The Electric Terrain activated\n{STRVAR_1 1, 0, 0}’s Quark Drive!
+The Electric Terrain activated the wild\n{STRVAR_1 1, 0, 0}’s Quark Drive!
+The Electric Terrain activated the\nopposing {STRVAR_1 1, 0, 0}’s Quark Drive!
 {STRVAR_1 1, 0, 0}’s {STRVAR_1 13, 1, 0}\nwas heightened!
 The wild {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 13, 1, 0} was heightened!
 The opposing {STRVAR_1 1, 0, 0}’s\n{STRVAR_1 13, 1, 0} was heightened!
@@ -1799,3 +1799,30 @@ The opposing {STRVAR_1 1, 0, 0}’s {STRVAR_1 5, 1, 0}\nwas taken over!
 {STRVAR_1 1, 0, 0} is drowsing!
 The wild {STRVAR_1 1, 0, 0} is drowsing!
 The opposing {STRVAR_1 1, 0, 0} is drowsing!
+{STRVAR_1 1, 0, 0} shared its {STRVAR_1 8, 1, 0}\nwith {STRVAR_1 1, 2, 0}!
+{STRVAR_1 1, 0, 0} shared its {STRVAR_1 8, 1, 0}\nwith the wild {STRVAR_1 1, 2, 0}!
+{STRVAR_1 1, 0, 0} shared its {STRVAR_1 8, 1, 0}\nwith the opposing {STRVAR_1 1, 2, 0}!
+The wild {STRVAR_1 1, 0, 0} shared its\n{STRVAR_1 8, 1, 0} with {STRVAR_1 1, 2, 0}!
+The wild {STRVAR_1 1, 0, 0} shared its\n{STRVAR_1 8, 1, 0} with the wild\f{STRVAR_1 1, 2, 0}!
+The opposing {STRVAR_1 1, 0, 0} shared its\n{STRVAR_1 8, 1, 0} with {STRVAR_1 1, 2, 0}!
+The opposing {STRVAR_1 1, 0, 0} shared its\n{STRVAR_1 8, 1, 0} with the\fopposing {STRVAR_1 1, 2, 0}!
+{STRVAR_1 1, 0, 0} used its Booster Energy to\nactivate its Quark Drive!
+The wild {STRVAR_1 1, 0, 0} used its\nBooster Energy to activate\fits Quark Drive!
+The opposing {STRVAR_1 1, 0, 0} used its\nBooster Energy to activate\fits Quark Drive!
+A supersweet aroma is wafting from\nthe syrup covering {STRVAR_1 1, 0, 0}!
+A supersweet aroma is wafting from\nthe syrup covering\fthe wild {STRVAR_1 1, 0, 0}!
+A supersweet aroma is wafting from\nthe syrup covering\fthe opposing {STRVAR_1 1, 0, 0}!
+{STRVAR_1 1, 0, 0} got covered in\nsticky candy syrup!
+The wild {STRVAR_1 1, 0, 0} got covered\nin sticky candy syrup!
+The opposing {STRVAR_1 1, 0, 0} got covered\nin sticky candy syrup!
+{STRVAR_1 1, 0, 0} can no longer escape\nbecause of Octolock!
+The wild {STRVAR_1 1, 0, 0} can no longer\nescape because of Octolock!
+The opposing {STRVAR_1 1, 0, 0} can no\nlonger escape because of Octolock!
+{STRVAR_1 1, 0, 0} switched Speed\nwith its target!
+The wild {STRVAR_1 1, 0, 0} switched\nSpeed with its target!
+The opposing {STRVAR_1 1, 0, 0} switched\nSpeed with its target!
+The effects of Mud Sport have faded.
+The effects of Water Sport have faded.
+The Sticky Barb attached itself\nto {STRVAR_1 1, 0, 0}!
+The Sticky Barb attached itself\nto the wild {STRVAR_1 1, 0, 0}!
+The Sticky Barb attached itself\nto the opposing {STRVAR_1 1, 0, 0}!

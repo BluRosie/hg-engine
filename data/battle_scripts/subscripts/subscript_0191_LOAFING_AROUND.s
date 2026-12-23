@@ -4,10 +4,10 @@
 .data
 
 _000:
-    AbilityPopup BATTLER_CATEGORY_ATTACKER
+    Popup POPUP_TYPE_ABILITY, BATTLER_CATEGORY_ATTACKER
     // {0} is loafing around!
     PrintMessage 832, TAG_NICKNAME, BATTLER_CATEGORY_ATTACKER
-    Wait 
+    Wait
     WaitButtonABTime 30
     UnlockMoveChoice BATTLER_CATEGORY_ATTACKER
-    End 
+    End

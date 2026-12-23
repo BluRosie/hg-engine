@@ -110,11 +110,24 @@ def merge_learnsets(ordered_data, cutoff_gen, inherit_level, inherit_egg, inheri
                 "TutorMoves": set()
             })
 
-            if fields.get("LevelMoves") and (gen_key == cutoff_gen or inherit_level):
-                merged[species]["LevelMoves"] = fields.get("LevelMoves", [])
+            if fields.get("LevelMoves"):
+                level_moves = fields["LevelMoves"]
+                if inherit_level:
+                    current_moves = {entry["Move"] for entry in level_moves}
+                    level_moves = sorted(
+                        level_moves + [
+                            entry for entry in merged[species]["LevelMoves"]
+                            if entry["Move"] not in current_moves
+                        ],
+                        key=lambda entry: int(entry["Level"]),
+                    )
+                merged[species]["LevelMoves"] = level_moves
 
-            if fields.get("EggMoves") and (gen_key == cutoff_gen or inherit_egg):
-                merged[species]["EggMoves"] = fields.get("EggMoves", [])
+            if fields.get("EggMoves"):
+                egg_moves = fields["EggMoves"]
+                if inherit_egg:
+                    egg_moves = list(dict.fromkeys(merged[species]["EggMoves"] + egg_moves))
+                merged[species]["EggMoves"] = egg_moves
 
             if gen_key == cutoff_gen or inherit_machine:
                 merged[species]["MachineMoves"].update(fields.get("MachineMoves", []))

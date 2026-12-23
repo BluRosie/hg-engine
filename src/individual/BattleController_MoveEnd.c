@@ -26,6 +26,7 @@ void LONG_CALL BattleController_MoveEndInternal(struct BattleSystem *bsys, struc
 {
     // debug_printf("In BattleController_MoveEnd\n");
     int script;
+    ctx->moveInProgress = FALSE;
     u32 battleType = BattleTypeGet(bsys);
 
     if ((ctx->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) == 0) {
@@ -115,6 +116,34 @@ void LONG_CALL BattleController_MoveEndInternal(struct BattleSystem *bsys, struc
         ctx->battlemon[ctx->attack_client].condition2 &= ~STATUS2_LOCKED_INTO_MOVE;
     }
 
+    if ((ctx->server_status_flag & BATTLE_STATUS_CHARGE_TURN)
+        || ((ctx->server_status_flag2 & BATTLE_STATUS2_DISPLAY_ATTACK_MESSAGE)
+            && (ctx->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) == 0)) {
+        if (ctx->server_status_flag & BATTLE_STATUS_CHARGE_MOVE_HIT) {
+            ctx->moveNumberMetronome[ctx->attack_client] = ctx->current_move_index;
+        } else if (ctx->moveNumberMetronome[ctx->attack_client] == ctx->current_move_index) {
+            if (ctx->battlemon[ctx->attack_client].moveeffect.metronomeTurns < 5) {
+                ctx->battlemon[ctx->attack_client].moveeffect.metronomeTurns++;
+            }
+        } else {
+            ctx->battlemon[ctx->attack_client].moveeffect.metronomeTurns = 1;
+        }
+        ctx->moveNumberMetronome[ctx->attack_client] = ctx->current_move_index;
+    } else {
+        ctx->battlemon[ctx->attack_client].moveeffect.metronomeTurns = 0;
+        ctx->moveNumberMetronome[ctx->attack_client] = MOVE_NONE;
+    }
+
+    // TODO: confirm failure due to sleep, truant etc
+    {
+        int usedMoveEffect = ctx->moveTbl[ctx->current_move_index].effect;
+        if (usedMoveEffect != MOVE_EFFECT_PROTECT
+            && usedMoveEffect != MOVE_EFFECT_PROTECT_USER_SIDE
+            && usedMoveEffect != MOVE_EFFECT_SURVIVE_WITH_1_HP) {
+            ctx->protectSuccessTurns[ctx->attack_client] = 0;
+        }
+    }
+
     int client_set_max = BattleWorkClientSetMaxGet(bsys);
 
     for (int i = 0; i < client_set_max; i++) {
@@ -126,13 +155,20 @@ void LONG_CALL BattleController_MoveEndInternal(struct BattleSystem *bsys, struc
     ctx->clientLoopForSpreadMoves = 0;
     ctx->movePerformanceSubstep = 0;
     ctx->clientLoopForAbility = 0;
+
+    if (ctx->boostedAccuracy) {
+        ctx->battlemon[ctx->attack_client].moveeffect.boostedAccuracy = 0;
+    }
     ctx->boostedAccuracy = FALSE;
     ctx->gemBoostingMove = FALSE;
     ctx->futureSightHitTurn = FALSE;
     ctx->futureSightNoAttacker = FALSE;
     ctx->futureSightSTAB = 0;
     ctx->currentMoveSwitchStatus = CURRENT_MOVE_NO_SWITCH;
+    ctx->pickpocketBattler = 0;
     ctx->moveConditionsFlags[ctx->attack_client].mindBlownOrSteelBeam = FALSE;
+    ctx->moveConditionsFlags[ctx->attack_client].fickleBeamBoosted = FALSE;
+    ctx->battlemon[ctx->attack_client].moveeffect.meFirstFlag = 0;
     ctx->recoilDamage = 0;
 
     ctx->moveContext.hitFoesCount = 0;
@@ -156,7 +192,9 @@ void LONG_CALL BattleController_MoveEndInternal(struct BattleSystem *bsys, struc
         ctx->executionIndex++;
     }
 
+    int savedFccSeqNo = ctx->fcc_seq_no;
     BattleStructureInit(ctx);
+    ctx->fcc_seq_no = savedFccSeqNo;
 
     ctx->server_seq_no = CONTROLLER_COMMAND_8;
 

@@ -39,6 +39,7 @@ enum EndTurnResolutionOrder {
     ENDTURN_CURSE,
     ENDTURN_TRAPPING_DAMAGE,
     ENDTURN_OCTOLOCK,
+    ENDTURN_SYRUP_BOMB,
     ENDTURN_TAUNT_FADING,
     ENDTURN_TORMENT_FADING,
     ENDTURN_ENCORE_FADING,
@@ -522,7 +523,7 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
                                 && sp->battlemon[battlerId].hp
                                 && (BattleRand(bw) % 3 == 0)) // Generation V onward: Shed Skin has a 1/3 chance of curing the Pokémon.
                             || (GetBattlerAbility(sp, battlerId) == ABILITY_HYDRATION
-                                && GetWeather(bw, sp, 0xFF) & FIELD_CONDITION_RAIN_ALL
+                                && GetBattlerWeather(bw, sp, battlerId) & FIELD_CONDITION_RAIN_ALL
                                 && sp->battlemon[battlerId].hp
                                 && (u8)sp->battlemon[battlerId].condition)) {
                             seq_no = BATTLE_SUBSCRIPT_ABILITY_RESTORE_STATUS;
@@ -533,7 +534,7 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
                         if ((sp->battlemon[BATTLER_ALLY(battlerId)].condition & STATUS_ANY_PERSISTENT) // if the partner of the client has a status condition
                             && (sp->battlemon[battlerId].hp)
                             && (sp->battlemon[BATTLER_ALLY(battlerId)].hp)
-                            && (BattleRand(bw) % 10 < 3)) // 30% chance
+                            && (BattleRand(bw) % 10 < 5)) // 50% chance
                         {
                             sp->state_client = battlerId;
                             battlerId = BATTLER_ALLY(battlerId);
@@ -764,7 +765,7 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
                     sp->battlerIdTemp = battlerId;
                     sp->hp_calc_work = BattleDamageDivide(sp->battlemon[battlerId].maxhp, 16);
                     if ((sp->battlemon[battlerId].condition & STATUS_POISON_COUNT) != STATUS_POISON_COUNT) {
-                        sp->battlemon[battlerId].condition += 1 << 8;
+                        sp->battlemon[battlerId].condition += 1 << STATUS_POISON_COUNT_SHIFT;
                     }
                     sp->hp_calc_work *= ((sp->battlemon[battlerId].condition & STATUS_POISON_COUNT) >> 8);
                     sp->hp_calc_work *= -1;
@@ -904,14 +905,61 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
             }
             break;
         }
-        // TODO
         case ENDTURN_OCTOLOCK: {
 #ifdef DEBUG_ENDTURN_LOGIC
             debug_printf("In ENDTURN_OCTOLOCK\n");
 
 #endif
 
-            sp->fcc_seq_no++;
+            while (sp->scc_work < client_set_max) {
+                battlerId = sp->turnOrder[sp->scc_work];
+
+                if (sp->moveConditionsFlags[battlerId].octolockFlags.isActive && IsBattlerOnField(sp, battlerId) && sp->battlemon[battlerId].hp != 0) {
+                    sp->battlerIdTemp = battlerId;
+                    sp->attack_client = sp->moveConditionsFlags[battlerId].octolockFlags.sourceBattler;
+                    LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_OCTOLOCK_END_TURN);
+                    sp->next_server_seq_no = sp->server_seq_no;
+                    sp->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
+                    ret = 1;
+                }
+
+                sp->scc_work++;
+                break;
+            }
+
+            if (sp->scc_work >= client_set_max) {
+                sp->scc_work = 0;
+                sp->fcc_seq_no++;
+            }
+            break;
+        }
+        case ENDTURN_SYRUP_BOMB: {
+#ifdef DEBUG_ENDTURN_LOGIC
+            debug_printf("In ENDTURN_SYRUP_BOMB\n");
+
+#endif
+
+            while (sp->scc_work < client_set_max) {
+                battlerId = sp->turnOrder[sp->scc_work];
+
+                if (sp->moveConditionsFlags[battlerId].syrupBombFlags.turns != 0 && IsBattlerOnField(sp, battlerId) && sp->battlemon[battlerId].hp != 0) {
+                    sp->attack_client = sp->moveConditionsFlags[battlerId].syrupBombFlags.sourceBattler;
+                    sp->moveConditionsFlags[battlerId].syrupBombFlags.turns--;
+                    sp->battlerIdTemp = battlerId;
+                    LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_SYRUP_BOMB_END_TURN);
+                    sp->next_server_seq_no = sp->server_seq_no;
+                    sp->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
+                    ret = 1;
+                }
+
+                sp->scc_work++;
+                break;
+            }
+
+            if (sp->scc_work >= client_set_max) {
+                sp->scc_work = 0;
+                sp->fcc_seq_no++;
+            }
             break;
         }
         case ENDTURN_TAUNT_FADING: {
@@ -1459,7 +1507,7 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
                             sp->waza_work = MOVE_AURORA_VEIL;
                             LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_MOVE_EFFECT_END);
                             sp->next_server_seq_no = sp->server_seq_no;
-                            sp->server_seq_no = 22;
+                            sp->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
                             sp->battlerIdTemp = ST_ServerDir2ClientNoGet(bw, sp, side);
                             ret = 1;
                         }
@@ -1519,30 +1567,44 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
                 if ((sp->field_condition & FIELD_CONDITION_GRAVITY) == 0) {
                     LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_GRAVITY_END);
                     sp->next_server_seq_no = sp->server_seq_no;
-                    sp->server_seq_no = 22;
+                    sp->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
                     ret = 1;
                 }
             }
             sp->fcc_seq_no++;
             break;
         }
-        // TODO
         case ENDTURN_WATER_SPORT_DISSIPATING: {
 #ifdef DEBUG_ENDTURN_LOGIC
             debug_printf("In ENDTURN_WATER_SPORT_DISSIPATING\n");
 
 #endif
-
+            if (sp->field_condition2 & FIELD_CONDITION_2_WATER_SPORT) {
+                --sp->waterSportCounter;
+                if (sp->waterSportCounter == 0) {
+                    LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_WATER_SPORT_END);
+                    sp->next_server_seq_no = sp->server_seq_no;
+                    sp->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
+                    ret = 1;
+                }
+            }
             sp->fcc_seq_no++;
             break;
         }
-        // TODO
         case ENDTURN_MUD_SPORT_DISSIPATING: {
 #ifdef DEBUG_ENDTURN_LOGIC
             debug_printf("In ENDTURN_MUD_SPORT_DISSIPATING\n");
 
 #endif
-
+            if (sp->field_condition2 & FIELD_CONDITION_2_MUD_SPORT) {
+                --sp->mudSportCounter;
+                if (sp->mudSportCounter == 0) {
+                    LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_MUD_SPORT_END);
+                    sp->next_server_seq_no = sp->server_seq_no;
+                    sp->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
+                    ret = 1;
+                }
+            }
             sp->fcc_seq_no++;
             break;
         }
@@ -1567,7 +1629,7 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
                 if (sp->magicRoomCounter == 0) {
                     LoadBattleSubSeqScript(sp, ARC_BATTLE_SUB_SEQ, BATTLE_SUBSCRIPT_MAGIC_ROOM_END);
                     sp->next_server_seq_no = sp->server_seq_no;
-                    sp->server_seq_no = 22;
+                    sp->server_seq_no = CONTROLLER_COMMAND_RUN_SCRIPT;
                     ret = 1;
                 }
             }
@@ -1682,7 +1744,7 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
                     case ABILITY_HARVEST: {
                         if ((sp->battlemon[battlerId].hp)
                             && IS_ITEM_BERRY(sp->recycle_item[battlerId])
-                            && ((GetWeather(bw, sp, 0xFF) & FIELD_CONDITION_SUN_ALL) /* OR sun is active + abilities are not fucking it */
+                            && ((GetBattlerWeather(bw, sp, battlerId) & FIELD_CONDITION_SUN_ALL) /* OR sun is active + abilities are not fucking it */
                                 || (BattleRand(bw) % 2 == 0) /* 50% chance */)) {
                             sp->item_work = sp->recycle_item[battlerId];
                             sp->recycle_item[battlerId] = 0;

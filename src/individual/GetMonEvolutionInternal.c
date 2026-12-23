@@ -13,6 +13,7 @@
 
 #include "bag.h"
 #include "battle.h"
+#include "level_cap.h"
 #include "overlay.h"
 #include "pokemon.h"
 #include "rtc.h"

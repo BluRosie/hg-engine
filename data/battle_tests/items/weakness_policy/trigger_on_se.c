@@ -96,8 +96,10 @@ const struct TestBattleScenario BattleTests[] = {
             } },
         .expectations = {
             { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "It's super effective!" },
-            { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The Weakness Policy sharply boosted the opposing Shuckle's Attack!" },
-            { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The Weakness Policy sharply boosted the opposing Shuckle's Sp. Atk!" },
+            { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Shuckle's Weakness Policy" },
+            // TODO: combined stat message
+            { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Shuckle's Attack rose sharply!" },
+            { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Shuckle's Sp. Atk rose sharply!" },
             { .expectationType = EXPECTATION_TYPE_HP_BAR, .battlerIDOrPartySlot = BATTLER_PLAYER_FIRST, .expectationValue.hpTaken = { 44, 44, 44, 44, 48, 48, 48, 48, 48, 48, 50, 50, 50, 50, 50, 54 } },
             { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "It's super effective!" },
         },
@@ -105,4 +107,3 @@ const struct TestBattleScenario BattleTests[] = {
 #ifndef GET_TEST_CASE_ONLY
 };
 #endif
-
