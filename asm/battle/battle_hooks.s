@@ -179,13 +179,14 @@ bx r0
 .pool
 
 
-// sp+4 is client no in BattleStruct, r7 is BattleStruct
-.global ClearBattleMonFlags_hook
-ClearBattleMonFlags_hook:
+// sp+4 is client no in BattleStruct, r7 is BattleStruct, r4 is PartyPokemon
+.global BattleSystem_GetBattleMon_edits_hook
+BattleSystem_GetBattleMon_edits_hook:
 push {r0-r7}
 mov r0, r7
-ldr r1, [sp,#(4+8*4)] // pushed 8 registers, sp+4 originally
-bl ClearBattleMonFlags
+mov r1, r4
+ldr r2, [sp,#(4+8*4)] // pushed 8 registers, sp+4 originally
+bl BattleSystem_GetBattleMon_edits
 pop {r0-r7}
 
 ldr r0, =0x0224E70E | 1

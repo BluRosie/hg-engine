@@ -8,6 +8,7 @@
 #include "constants/cries.h"
 #include "constants/file.h"
 #include "constants/game.h"
+#include "constants/gba_chars.h"
 #include "constants/generated/learnsets.h"
 #include "constants/hold_item_effects.h"
 #include "constants/item.h"
@@ -308,6 +309,128 @@ void LONG_CALL SetBoxMonAbility(struct BoxPokemon *boxmon) // actually takes box
     BoxMonSetFastModeOff(boxmon, fastMode);
 }
 
+// this is rather english-focused.
+// other languages can do whatever they want
+u16 sGBACharToDSChars[][2] = {
+    { GBA_CHAR_EOS, 0xFFFF },
+    { GBA_CHAR_SPACE, 0x01DE },
+    { GBA_CHAR_E_ACUTE, 0x0168 }, // for flabébé
+    { GBA_CHAR_e_GRAVE, 0x0188 },
+
+    // in order of the Others select screen
+    { GBA_CHAR_COMMA, 0x01AD },
+    { GBA_CHAR_PERIOD, 0x01AE },
+    { GBA_CHAR_COLON, 0x01C4 },
+    { GBA_CHAR_SEMICOLON, 0x01C5 },
+    { GBA_CHAR_EXCL_MARK, 0x01AB },
+    { GBA_CHAR_QUESTION_MARK, 0x01AC },
+    { GBA_CHAR_MALE, 0x01BB },
+    { GBA_CHAR_FEMALE, 0x01BC },
+
+    { GBA_CHAR_DBL_QUOTE_LEFT, 0x00EA },
+    { GBA_CHAR_DBL_QUOTE_RIGHT, 0x00EB },
+    { GBA_CHAR_SGL_QUOTE_LEFT, 0x01B2 },
+    { GBA_CHAR_SGL_QUOTE_RIGHT, 0x01B3 },
+    { GBA_CHAR_LEFT_PAREN, 0x01B9 },
+    { GBA_CHAR_RIGHT_PAREN, 0x01BA },
+
+    { GBA_CHAR_ELLIPSIS, 0x01AF },
+    { GBA_CHAR_BULLET, 0x01B0 },
+    { GBA_CHAR_TILDE, 0x01C3 },
+    { GBA_CHAR_AT_SIGN, 0x01D0 },
+    { GBA_CHAR_POUND, 0x01C0 },
+    { GBA_CHAR_PERCENT, 0x01D2 },
+    { GBA_CHAR_PLUS, 0x01BD },
+    { GBA_CHAR_HYPHEN, 0x01BE },
+    { GBA_CHAR_ASTERISK, 0x01BF },
+    { GBA_CHAR_SLASH, 0x01B1 },
+    { GBA_CHAR_EQUALS, 0x01C1 },
+
+    { GBA_CHAR_TARGET, 0x01CB },
+    { GBA_CHAR_CIRCLE, 0x01CC },
+    { GBA_CHAR_SQUARE, 0x01CD },
+    { GBA_CHAR_BLACK_TRIANGLE, 0x01CE },
+    { GBA_CHAR_RHOMBUS, 0x01CF },
+    { GBA_CHAR_SUIT_SPADE, 0x01C6 },
+    { GBA_CHAR_SUIT_HEART, 0x01C8 },
+    { GBA_CHAR_SUIT_DIAMOND, 0x01C9 },
+    { GBA_CHAR_SUIT_CLUB, 0x01C7 },
+    { GBA_CHAR_STAR, 0x01CA },
+    { GBA_CHAR_MUSIC_NOTE, 0x01D1 },
+
+    { GBA_CHAR_SUN, 0x01D3 },
+    { GBA_CHAR_TREBLE_CLEF, 0x01D4 },
+    { GBA_CHAR_UMBRELLA, 0x01D5 },
+    { GBA_CHAR_SNOWMAN, 0x01D6 },
+    { GBA_CHAR_SMILEY, 0x01D7 },
+    { GBA_CHAR_LAUGHING, 0x01D8 },
+    { GBA_CHAR_ANGUISH, 0x01D9 },
+    { GBA_CHAR_ANGRY, 0x01DA },
+    { GBA_CHAR_SNORING, 0x01DD },
+    { GBA_CHAR_UP_ARROW, 0x01DB },
+    { GBA_CHAR_DOWN_ARROW, 0x01DC },
+
+    // technically not possible but whatever
+    { GBA_CHAR_CURRENCY, 0x0112 },
+    { GBA_CHAR_MULT_SIGN, 0x0176 },
+    { GBA_CHAR_BLACK_TRIANGLE, 0x011F },
+    { GBA_CHAR_A_DIAERESIS, 0x0163 },
+    { GBA_CHAR_O_DIAERESIS, 0x0175 },
+    { GBA_CHAR_U_DIAERESIS, 0x017B },
+    { GBA_CHAR_a_DIAERESIS, 0x0183 },
+    { GBA_CHAR_o_DIAERESIS, 0x0195 },
+    { GBA_CHAR_u_DIAERESIS, 0x019B },
+};
+
+// 0-9A-Za-z
+#define NDS_CHAR_0 0x0121 // '0'
+#define NDS_CHAR_9 0x012A // '9'
+#define NDS_CHAR_A 0x012B // 'A'
+#define NDS_CHAR_Z 0x0144 // 'Z'
+#define NDS_CHAR_a 0x0145 // 'a'
+#define NDS_CHAR_z 0x015E // 'z'
+
+// idek if this is shorter than the table approach but it feels like it is
+static u16 ConvertNdsCharToGba(u16 nds)
+{
+    u32 i, ret = 0;
+    if (nds >= NDS_CHAR_0 && nds <= NDS_CHAR_9) {
+        ret = nds - NDS_CHAR_0 + GBA_CHAR_0;
+    } else if (nds >= NDS_CHAR_A && nds <= NDS_CHAR_Z) {
+        ret = nds - NDS_CHAR_A + GBA_CHAR_A;
+    } else if (nds >= NDS_CHAR_a && nds <= NDS_CHAR_z) {
+        ret = nds - NDS_CHAR_a + GBA_CHAR_a;
+    } else {
+        for (i = 0; i < NELEMS(sGBACharToDSChars); i++) {
+            if (sGBACharToDSChars[i][1] == nds) {
+                ret = sGBACharToDSChars[i][0];
+                break;
+            }
+        }
+    }
+    return ret;
+}
+
+static u16 ConvertGbaCharToNds(u16 gba)
+{
+    u32 i, ret = 0;
+    if (gba >= GBA_CHAR_0 && gba <= GBA_CHAR_9) {
+        ret = gba - GBA_CHAR_0 + NDS_CHAR_0;
+    } else if (gba >= GBA_CHAR_A && gba <= GBA_CHAR_Z) {
+        ret = gba - GBA_CHAR_A + NDS_CHAR_A;
+    } else if (gba >= GBA_CHAR_a && gba <= GBA_CHAR_z) {
+        ret = gba - GBA_CHAR_a + NDS_CHAR_a;
+    } else {
+        for (i = 0; i < NELEMS(sGBACharToDSChars); i++) {
+            if (sGBACharToDSChars[i][0] == gba) {
+                ret = sGBACharToDSChars[i][1];
+                break;
+            }
+        }
+    }
+    return ret;
+}
+
 struct BoxMonSubstructs {
     PokemonDataBlockA *blockA;
     PokemonDataBlockB *blockB;
@@ -359,6 +482,42 @@ BOOL SetBoxMonData_EditedCases(struct BoxMonSubstructs *blocks, u32 field, void 
         ret = TRUE;
         break;
     }
+    case MON_DATA_SPECIES_NAME:
+    case MON_DATA_NICKNAME_RAW_BYTES:
+    case MON_DATA_NICKNAME_FLAT_COMPARE:
+    case MON_DATA_NICKNAME_STRING_AND_FLAG:
+    case MON_DATA_NICKNAME_STRING:
+    case MON_DATA_NICKNAME: {
+        // we'll see how this goes naturally
+        u16 nameBuf[POKEMON_NAME_LENGTH_EXTENDED];
+        u16 *src16;
+        u8 *dest8 = (u8 *)(&blockC->nickname[0]);
+        String *srcString = NULL;
+        if (field == MON_DATA_NICKNAME || field == MON_DATA_NICKNAME_FLAT_COMPARE) {
+            src16 = (u16 *)data;
+        } else if (field == MON_DATA_SPECIES_NAME || field == MON_DATA_NICKNAME_RAW_BYTES) { // fallback:  if setting raw bytes, just set species name
+            GetSpeciesNameIntoArray(blockA->species, HEAPID_DEFAULT, nameBuf);
+            src16 = &nameBuf[0];
+        } else {
+            srcString = (String *)data;
+            src16 = (u16 *)(&srcString->data[0]);
+        }
+        dest8[0] = POKEMON_NAME_EXTENDED_LENGTH_CONTROL_CHAR;
+        for (ret = 0; ret < POKEMON_NAME_LENGTH_EXTENDED - 1; ret++) {
+            BOOL storedEos = FALSE;
+            if (storedEos) {
+                dest8[ret + 1] = 0x00;
+            } else {
+                dest8[ret + 1] = ConvertNdsCharToGba(src16[ret]);
+                if (dest8[ret + 1] == GBA_CHAR_EOS) {
+                    storedEos = TRUE;
+                }
+            }
+        }
+        // dest8[ret + 1] = GBA_CHAR_EOS;
+        ret = TRUE;
+        break;
+    }
     }
     return ret;
 }
@@ -372,12 +531,12 @@ BOOL SetBoxMonData_EditedCases(struct BoxMonSubstructs *blocks, u32 field, void 
  *  @param retBool pointer to signal to the hook that it shouldn't return to vanilla handling
  *  @return result of GetBoxMonData if one of these fields applies and return data is containable in variable
  */
-u32 GetBoxMonData_EditedCases(struct BoxMonSubstructs *blocks, u32 field, void *data UNUSED, BOOL *retBool)
+u32 GetBoxMonData_EditedCases(struct BoxMonSubstructs *blocks, u32 field, void *data, BOOL *retBool)
 {
     u32 ret = 0;
 
     PokemonDataBlockA *blockA = blocks->blockA;
-    PokemonDataBlockB *blockB UNUSED = blocks->blockB;
+    PokemonDataBlockB *blockB = blocks->blockB;
     PokemonDataBlockC *blockC UNUSED = blocks->blockC;
     PokemonDataBlockD *blockD = blocks->blockD;
 
@@ -413,6 +572,60 @@ u32 GetBoxMonData_EditedCases(struct BoxMonSubstructs *blocks, u32 field, void *
         debug_printf("Current level returned: %d\n", ret);
 #endif
         break;
+    case MON_DATA_NICKNAME_FLAT_COMPARE:
+    case MON_DATA_NICKNAME_STRING_AND_FLAG:
+    case MON_DATA_NICKNAME_STRING:
+    case MON_DATA_NICKNAME: {
+        u16 *dest16;
+        String *destString = NULL;
+        u8 *src8 = (u8 *)(&blockC->nickname[0]);
+        if (field == MON_DATA_NICKNAME || field == MON_DATA_NICKNAME_FLAT_COMPARE) {
+            dest16 = (u16 *)data;
+        } else {
+            destString = (String *)data;
+            dest16 = destString->data;
+        }
+
+        if (src8[0] == POKEMON_NAME_EXTENDED_LENGTH_CONTROL_CHAR) {
+            // convert from stored gba encoded name
+            u8 *src = &src8[1];
+            for (ret = 0; ret < POKEMON_NAME_LENGTH_EXTENDED; ret++) {
+                dest16[ret] = ConvertGbaCharToNds(src[ret]);
+                if (src[ret] == GBA_CHAR_EOS) {
+                    break;
+                }
+            }
+        } else {
+            for (ret = 0; ret < POKEMON_NAME_LENGTH; ret++) {
+                dest16[ret] = blockC->nickname[ret];
+                if (blockC->nickname[ret] == 0xFFFF) {
+                    break;
+                }
+            }
+        }
+
+        if (destString != NULL) {
+            destString->size = ret; // maybe +1 for terminator?
+        }
+        if (field == MON_DATA_NICKNAME_STRING_AND_FLAG) {
+            ret = blockB->isNicknamed;
+        }
+        *retBool = TRUE;
+        break;
+    }
+    case MON_DATA_NICKNAME_RAW_BYTES: {
+        // just copy the nickname bytes directly to the target buffer, return length of name
+        u8 *src8 = (u8 *)(&blockC->nickname[0]);
+        u8 *dest8 = (u8 *)data;
+        for (ret = 0; ret <= POKEMON_NAME_LENGTH_EXTENDED; ret++) {
+            dest8[ret] = src8[ret];
+            if (dest8[ret] == GBA_CHAR_EOS) {
+                break;
+            }
+        }
+        *retBool = TRUE;
+        break;
+    }
     }
 #ifdef DEBUG_BOXMONDATA_EDITED_CASES
     // debug_printf("Modified GetBoxMonData called...\n    blocks %08X,\n    field %d,\n    data %08X,\n    retBool %08X\n", blocks, field, data, retBool);

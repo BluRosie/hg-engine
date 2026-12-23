@@ -115,11 +115,11 @@ BEGIN_TEST {
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Aerodactyl's Unnerve" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing side is too nervous to eat Berries!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Pyroar's Unnerve" },
-        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Corviknite's Unnerve" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Corviknight's Unnerve" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Haxorus used Earthquake!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Pyroar fainted!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Haxorus lost some of its HP!" },
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Aerodactyl is hurt by its burn!" },
-        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Corviknite is hurt by its burn!" },
+        { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Corviknight is hurt by its burn!" },
     },
 } END_TEST

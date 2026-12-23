@@ -211,9 +211,9 @@ BOOL BattleFormChangeCheck(void *bw, struct BattleStruct *sp, int *seq_no)
             && (GetBattlerAbility(sp, client) == ABILITY_ZEN_MODE)
             && (sp->battlemon[client].hp)
             && (sp->battlemon[client].hp <= (s32)(sp->battlemon[client].maxhp / 2))
-            && (sp->battlemon[client].form_no < 2)) // forms 0 and 1
+            && ((sp->battlemon[client].form_no & 1) == 0)) // even forms
         {
-            sp->battlemon[client].form_no += 2;
+            sp->battlemon[client].form_no++;
             BattleFormChange(client, sp->battlemon[client].form_no, bw, sp, 1);
             *seq_no = BATTLE_SUBSCRIPT_FORM_CHANGE;
             ret = TRUE;
@@ -221,9 +221,9 @@ BOOL BattleFormChangeCheck(void *bw, struct BattleStruct *sp, int *seq_no)
         } else if ((sp->battlemon[client].species == SPECIES_DARMANITAN)
             && (sp->battlemon[client].hp)
             && (sp->battlemon[client].hp > (s32)(sp->battlemon[client].maxhp / 2) || (GetBattlerAbility(sp, client) != ABILITY_ZEN_MODE))
-            && (sp->battlemon[client].form_no >= 2)) // forms 2 and 3
+            && ((sp->battlemon[client].form_no & 1) != 0)) // odd forms
         {
-            sp->battlemon[client].form_no -= 2;
+            sp->battlemon[client].form_no--;
             BattleFormChange(client, sp->battlemon[client].form_no, bw, sp, 1);
             *seq_no = BATTLE_SUBSCRIPT_FORM_CHANGE;
             ret = TRUE;

@@ -1152,10 +1152,10 @@ u8 LONG_CALL CalcSpeed(struct BattleSystem *bsys, struct BattleStruct *ctx, int 
     // pokeRound is QMul_RoundDown
 
 #ifdef DEBUG_SPEED_CALC
-    char client1Nickname[12];
-    char client2Nickname[12];
-    LoadNicknameToCharArray(sp->battlemon[client1].nickname, client1Nickname);
-    LoadNicknameToCharArray(sp->battlemon[client2].nickname, client2Nickname);
+    char client1Nickname[POKEMON_NAME_LENGTH_EXTENDED];
+    char client2Nickname[POKEMON_NAME_LENGTH_EXTENDED];
+    LoadNicknameToCharArray(sp->clientNicknames[client1], client1Nickname);
+    LoadNicknameToCharArray(sp->clientNicknames[client2], client2Nickname);
     debug_printf("\n=================\n");
     debug_printf("[CalcSpeed] client1: %s\n", client1Nickname);
     debug_printf("[CalcSpeed] client2: %s\n", client2Nickname);

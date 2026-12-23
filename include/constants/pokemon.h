@@ -108,4 +108,9 @@
 #define MON_OVERWORLD_TAG_START (2500)
 #define OW_FEMALE_MASK          0x8000
 
+#define POKEMON_NAME_LENGTH 11
+// total length minus control character - (POKEMON_NAME_LENGTH * 2) - 1 but done this way for bytereplacement
+#define POKEMON_NAME_LENGTH_EXTENDED             21
+#define POKEMON_NAME_LENGTH_EXTENDED_TERMINATION 22
+
 #endif

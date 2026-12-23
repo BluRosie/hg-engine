@@ -437,7 +437,7 @@ struct BattlePokemon {
     /* 0x30 */ u8 pp_count[4]; /**< move max pp */
     /* 0x34 */ u8 level; /**< current level */
     /* 0x35 */ u8 friendship; /**< friendship */
-    /* 0x36 */ u16 nickname[11]; /**< nickname characters.  see charmap.txt for more information */
+    /* 0x36 */ u16 oldNickname[11]; /**< nickname characters.  see charmap.txt for more information */
     /* 0x4c */ s32 hp; /**< current hp */
     /* 0x50 */ u32 maxhp; /**< max hp */
     /* 0x54 */ u16 oyaname[8]; /**< OT name */
@@ -1006,7 +1006,8 @@ struct BattleStruct {
     int push_skill_arc_kind[BATTLE_SCRIPT_PUSH_DEPTH]; // new subscript callstack
     int push_skill_arc_index[BATTLE_SCRIPT_PUSH_DEPTH]; // new subscript callstack
     int push_skill_seq_no[BATTLE_SCRIPT_PUSH_DEPTH]; // new subscript callstack
-    int SkillSeqWorkOld[375]; // unused, we knock off bytes here to safe space
+    u16 clientNicknames[CLIENT_MAX][POKEMON_NAME_LENGTH_EXTENDED]; // new place to store client nicknames
+    int SkillSeqWorkOld[333]; // unused, we knock off bytes here to safe space
     /*0x2D40*/ struct BattlePokemon battlemon[CLIENT_MAX]; // 0xc0
     /*0x3040*/ u32 moveNoTemp;
     /*0x3044*/ u32 current_move_index;

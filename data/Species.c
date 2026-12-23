@@ -40587,7 +40587,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_FLETCHINDER] = {
         .textData = {
-            .name = "Flechinder",
+            .name = "Fletchinder",
             .pokedexEntry = "Its speed right after takeoff already\\nputs it in the top speed class of all\\nbird Pokémon.",
             .classification = "Ember Pokémon",
             .height = "2’04”",
@@ -45033,7 +45033,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_CRABOMINABLE] = {
         .textData = {
-            .name = "Crabomnabl",
+            .name = "Crabominable",
             .pokedexEntry = "It stores coldness in its pincers and\\npummels its foes. It can even smash\\nthick walls of ice to bits!",
             .classification = "Woolly Crab Pokémon",
             .height = "5’07”",
@@ -48795,7 +48795,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_BLACEPHALON] = {
         .textData = {
-            .name = "Blacefalon",
+            .name = "Blacephalon",
             .pokedexEntry = "It causes explosions, then takes\\nadvantage of opponents’ surprise to rob\\nthem of their vitality.",
             .classification = "Fireworks Pokémon",
             .height = "5’11”",
@@ -49764,7 +49764,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_CORVIKNIGHT] = {
         .textData = {
-            .name = "Corviknite",
+            .name = "Corviknight",
             .pokedexEntry = "The black luster of its steel body\\ncould drive terror into the heart of\\nany foe.",
             .classification = "Raven Pokémon",
             .height = "7’03”",
@@ -51132,7 +51132,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_BARRASKEWDA] = {
         .textData = {
-            .name = "Baraskewda",
+            .name = "Barraskewda",
             .pokedexEntry = "Its jaw that’s as sharp as a spear and\\nas strong as steel. It spins its tail fins\\nto surge forward at over 100 knots.",
             .classification = "Skewer Pokémon",
             .height = "4’03”",
@@ -51360,7 +51360,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_CENTISKORCH] = {
         .textData = {
-            .name = "Centskorch",
+            .name = "Centiskorch",
             .pokedexEntry = "This excessively hostile Pokémon has\\nlarge and very sharp fangs in addition\\nto its dangerous burning body. ",
             .classification = "Radiator Pokémon",
             .height = "9’10”",
@@ -51588,7 +51588,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_POLTEAGEIST] = {
         .textData = {
-            .name = "Poltegeist",
+            .name = "Polteageist",
             .pokedexEntry = "This species lives in antique teapots.\\nMost pots are forgeries, but on rare\\noccasions, an authentic work is found.",
             .classification = "Black Tea Pokémon",
             .height = "0’08”",
@@ -52671,7 +52671,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_STONJOURNER] = {
         .textData = {
-            .name = "Stonjorner",
+            .name = "Stonjourner",
             .pokedexEntry = "Once a year, on a specific date and\\nat a specific time, they gather out of\\nnowhere and form up in a circle.",
             .classification = "Big Rock Pokémon",
             .height = "8’02”",
@@ -54267,7 +54267,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_BASCULEGION] = {
         .textData = {
-            .name = "Basclegion",
+            .name = "Basculegion",
             .pokedexEntry = "This Pokémon is cloaked in the souls of its\\ncomrades who perished during a punishing\\njourney to the river of their birth.",
             .classification = "Big Fish Pokémon",
             .height = "9’10”",
@@ -54609,7 +54609,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_MEOWSCARADA] = {
         .textData = {
-            .name = "Mewscarada",
+            .name = "Meowscarada",
             .pokedexEntry = "With skillful misdirection, it rigs foes with\\npollen-packed flower bombs, and sets them\\noff before its foes realize what’s going on.",
             .classification = "Magician Pokémon",
             .height = "4’11”",
@@ -58998,7 +58998,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_SCREAM_TAIL] = {
         .textData = {
-            .name = "ScreamTail",
+            .name = "Scream Tail",
             .pokedexEntry = "It resembles a mysterious Pokémon\\ndescribed in a paranormal magazine as a\\nJigglypuff from one billion years ago.",
             .classification = "Paradox Pokémon",
             .height = "3’11”",
@@ -59055,7 +59055,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_BRUTE_BONNET] = {
         .textData = {
-            .name = "BruteBonet",
+            .name = "Brute Bonnet",
             .pokedexEntry = "It bears a slight resemblance to a Pokémon\\ndescribed in a dubious magazine as a cross\\nbetween a dinosaur and a mushroom.",
             .classification = "Paradox Pokémon",
             .height = "3’11”",
@@ -59112,7 +59112,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_FLUTTER_MANE] = {
         .textData = {
-            .name = "FluttrMane",
+            .name = "Flutter Mane",
             .pokedexEntry = "It has similar features to a ghostly pterosaur\\nthat was covered in a paranormal magazine,\\nbut the two have little else in common.",
             .classification = "Paradox Pokémon",
             .height = "4’07”",
@@ -59169,7 +59169,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_SLITHER_WING] = {
         .textData = {
-            .name = "SlithrWing",
+            .name = "Slither Wing",
             .pokedexEntry = "This Pokémon somewhat resembles an\\nancient form of Volcarona that was\\nintroduced in a dubious magazine.",
             .classification = "Paradox Pokémon",
             .height = "10’06”",
@@ -59226,7 +59226,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_SANDY_SHOCKS] = {
         .textData = {
-            .name = "SandyShock",
+            .name = "Sandy Shocks",
             .pokedexEntry = "It slightly resembles a Magneton that\\nlived for 10,000 years and was featured in\\nan article in a paranormal magazine.",
             .classification = "Paradox Pokémon",
             .height = "7’07”",
@@ -59283,7 +59283,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_IRON_TREADS] = {
         .textData = {
-            .name = "IronTreads",
+            .name = "Iron Treads",
             .pokedexEntry = "This Pokémon closely resembles a scientific\\nweapon that a paranormal magazine claimed\\nwas sent to this planet by aliens.",
             .classification = "Paradox Pokémon",
             .height = "2’11”",
@@ -59340,7 +59340,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_IRON_BUNDLE] = {
         .textData = {
-            .name = "IronBundle",
+            .name = "Iron Bundle",
             .pokedexEntry = "Its shape is similar to a robot featured in a\\nparanormal magazine. The robot was said to\\nhave been created by an ancient civilization.",
             .classification = "Paradox Pokémon",
             .height = "2’00”",
@@ -59454,7 +59454,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_IRON_JUGULIS] = {
         .textData = {
-            .name = "Iron Neck",
+            .name = "Iron Jugulis",
             .pokedexEntry = "It’s possible that Iron Jugulis,\\nan object described in an old book,\\nmay actually be this Pokémon.",
             .classification = "Paradox Pokémon",
             .height = "4’03”",
@@ -59568,7 +59568,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_IRON_THORNS] = {
         .textData = {
-            .name = "IronThorns",
+            .name = "Iron Thorns",
             .pokedexEntry = "It has some similarities to a Pokémon\\nintroduced in a dubious magazine as a\\nTyranitar from 1 billion years in the future.",
             .classification = "Paradox Pokémon",
             .height = "5’03”",
@@ -60138,7 +60138,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_ROARING_MOON] = {
         .textData = {
-            .name = "RoarinMoon",
+            .name = "Roaring Moon",
             .pokedexEntry = "According to a dubious magazine,\\nthis Pokémon has some connection to a\\nphenomenon that occurs in a certain region.",
             .classification = "Paradox Pokémon",
             .height = "6’07”",
@@ -60366,7 +60366,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_WALKING_WAKE] = {
         .textData = {
-            .name = "WalkngWake",
+            .name = "Walking Wake",
             .pokedexEntry = "It resembles an illustration published in\\na paranormal magazine, said to be a\\ndepiction of a super-ancient Suicune.",
             .classification = "Paradox Pokémon",
             .height = "11’06”",
@@ -60423,7 +60423,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_IRON_LEAVES] = {
         .textData = {
-            .name = "IronLeaves",
+            .name = "Iron Leaves",
             .pokedexEntry = "Many of its physical characteristics match\\nthose of a Virizion from the future that\\nwas covered in a paranormal magazine.",
             .classification = "Paradox Pokémon",
             .height = "4’11”",
@@ -60537,7 +60537,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_POLTCHAGEIST] = {
         .textData = {
-            .name = "Polchgeist",
+            .name = "Poltchageist",
             .pokedexEntry = "Poltchageist looks like a regional form of\\nSinistea, but it was recently discovered\\nthat the two Pokémon are entirely unrelated.",
             .classification = "Matcha Pokémon",
             .height = "0’04”",
@@ -60765,7 +60765,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_FEZANDIPITI] = {
         .textData = {
-            .name = "Fezanditi",
+            .name = "Fezandipiti",
             .pokedexEntry = "Fezandipiti beats its glossy wings to\\nscatter pheromones that captivate\\npeople and Pokémon.",
             .classification = "Retainer Pokémon",
             .height = "4’07”",
@@ -60993,7 +60993,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_GOUGING_FIRE] = {
         .textData = {
-            .name = "GouginFire",
+            .name = "Gouging Fire",
             .pokedexEntry = "It resembles a Pokémon once shown in a\\nparanormal magazine. That Pokémon was said\\nto be an Entei regenerated from a fossil.",
             .classification = "Paradox Pokémon",
             .height = "11’06”",
@@ -61050,7 +61050,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_RAGING_BOLT] = {
         .textData = {
-            .name = "RagingBolt",
+            .name = "Raging Bolt",
             .pokedexEntry = "It bears resemblance to a Pokémon that\\nbecame a hot topic for a short while after\\nbeing touted it as Raikou’s ancestor.",
             .classification = "Paradox Pokémon",
             .height = "17’01”",
@@ -61107,7 +61107,7 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
 
     [SPECIES_IRON_BOULDER] = {
         .textData = {
-            .name = "IronBolder",
+            .name = "Iron Boulder",
             .pokedexEntry = "It resembles a Pokémon described in a\\ndubious magazine as a Terrakion that had\\nbeen modified by an evil organization.",
             .classification = "Paradox Pokémon",
             .height = "4’11”",
