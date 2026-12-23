@@ -309,78 +309,77 @@ void LONG_CALL SetBoxMonAbility(struct BoxPokemon *boxmon) // actually takes box
     BoxMonSetFastModeOff(boxmon, fastMode);
 }
 
-
 // this is rather english-focused.
 // other languages can do whatever they want
 u16 sGBACharToDSChars[][2] = {
-    {GBA_CHAR_EOS, 0xFFFF},
-    {GBA_CHAR_SPACE, 0/*0x01DE*/},
-    {GBA_CHAR_E_ACUTE, 0x0168}, // for flabébé
-    {GBA_CHAR_e_GRAVE, 0x0188},
+    { GBA_CHAR_EOS, 0xFFFF },
+    { GBA_CHAR_SPACE, 0 /*0x01DE*/ },
+    { GBA_CHAR_E_ACUTE, 0x0168 }, // for flabébé
+    { GBA_CHAR_e_GRAVE, 0x0188 },
 
     // in order of the Others select screen
-    {GBA_CHAR_COMMA, 0x01AD},
-    {GBA_CHAR_PERIOD, 0x01AE},
-    {GBA_CHAR_COLON, 0x01C4},
-    {GBA_CHAR_SEMICOLON, 0x01C5},
-    {GBA_CHAR_EXCL_MARK, 0x01AB},
-    {GBA_CHAR_QUESTION_MARK, 0x01AC},
-    {GBA_CHAR_MALE, 0x01BB},
-    {GBA_CHAR_FEMALE, 0x01BC},
+    { GBA_CHAR_COMMA, 0x01AD },
+    { GBA_CHAR_PERIOD, 0x01AE },
+    { GBA_CHAR_COLON, 0x01C4 },
+    { GBA_CHAR_SEMICOLON, 0x01C5 },
+    { GBA_CHAR_EXCL_MARK, 0x01AB },
+    { GBA_CHAR_QUESTION_MARK, 0x01AC },
+    { GBA_CHAR_MALE, 0x01BB },
+    { GBA_CHAR_FEMALE, 0x01BC },
 
-    {GBA_CHAR_DBL_QUOTE_LEFT, 0x00EA},
-    {GBA_CHAR_DBL_QUOTE_RIGHT, 0x00EB},
-    {GBA_CHAR_SGL_QUOTE_LEFT, 0x01B2},
-    {GBA_CHAR_SGL_QUOTE_RIGHT, 0x01B3},
-    {GBA_CHAR_LEFT_PAREN, 0x01B9},
-    {GBA_CHAR_RIGHT_PAREN, 0x01BA},
+    { GBA_CHAR_DBL_QUOTE_LEFT, 0x00EA },
+    { GBA_CHAR_DBL_QUOTE_RIGHT, 0x00EB },
+    { GBA_CHAR_SGL_QUOTE_LEFT, 0x01B2 },
+    { GBA_CHAR_SGL_QUOTE_RIGHT, 0x01B3 },
+    { GBA_CHAR_LEFT_PAREN, 0x01B9 },
+    { GBA_CHAR_RIGHT_PAREN, 0x01BA },
 
-    {GBA_CHAR_ELLIPSIS, 0x01AF},
-    {GBA_CHAR_BULLET, 0x01B0},
-    {GBA_CHAR_TILDE, 0x01C3},
-    {GBA_CHAR_AT_SIGN, 0x01D0},
-    {GBA_CHAR_POUND, 0x01C0},
-    {GBA_CHAR_PERCENT, 0x01D2},
-    {GBA_CHAR_PLUS, 0x01BD},
-    {GBA_CHAR_HYPHEN, 0x01BE},
-    {GBA_CHAR_ASTERISK, 0x01BF},
-    {GBA_CHAR_SLASH, 0x01B1},
-    {GBA_CHAR_EQUALS, 0x01C1},
+    { GBA_CHAR_ELLIPSIS, 0x01AF },
+    { GBA_CHAR_BULLET, 0x01B0 },
+    { GBA_CHAR_TILDE, 0x01C3 },
+    { GBA_CHAR_AT_SIGN, 0x01D0 },
+    { GBA_CHAR_POUND, 0x01C0 },
+    { GBA_CHAR_PERCENT, 0x01D2 },
+    { GBA_CHAR_PLUS, 0x01BD },
+    { GBA_CHAR_HYPHEN, 0x01BE },
+    { GBA_CHAR_ASTERISK, 0x01BF },
+    { GBA_CHAR_SLASH, 0x01B1 },
+    { GBA_CHAR_EQUALS, 0x01C1 },
 
-    {GBA_CHAR_TARGET, 0x01CB},
-    {GBA_CHAR_CIRCLE, 0x01CC},
-    {GBA_CHAR_SQUARE, 0x01CD},
-    {GBA_CHAR_BLACK_TRIANGLE, 0x01CE},
-    {GBA_CHAR_RHOMBUS, 0x01CF},
-    {GBA_CHAR_SUIT_SPADE, 0x01C6},
-    {GBA_CHAR_SUIT_HEART, 0x01C8},
-    {GBA_CHAR_SUIT_DIAMOND, 0x01C9},
-    {GBA_CHAR_SUIT_CLUB, 0x01C7},
-    {GBA_CHAR_STAR, 0x01CA},
-    {GBA_CHAR_MUSIC_NOTE, 0x01D1},
+    { GBA_CHAR_TARGET, 0x01CB },
+    { GBA_CHAR_CIRCLE, 0x01CC },
+    { GBA_CHAR_SQUARE, 0x01CD },
+    { GBA_CHAR_BLACK_TRIANGLE, 0x01CE },
+    { GBA_CHAR_RHOMBUS, 0x01CF },
+    { GBA_CHAR_SUIT_SPADE, 0x01C6 },
+    { GBA_CHAR_SUIT_HEART, 0x01C8 },
+    { GBA_CHAR_SUIT_DIAMOND, 0x01C9 },
+    { GBA_CHAR_SUIT_CLUB, 0x01C7 },
+    { GBA_CHAR_STAR, 0x01CA },
+    { GBA_CHAR_MUSIC_NOTE, 0x01D1 },
 
-    {GBA_CHAR_SUN, 0x01D3},
-    {GBA_CHAR_TREBLE_CLEF, 0x01D4},
-    {GBA_CHAR_UMBRELLA, 0x01D5},
-    {GBA_CHAR_SNOWMAN, 0x01D6},
-    {GBA_CHAR_SMILEY, 0x01D7},
-    {GBA_CHAR_LAUGHING, 0x01D8},
-    {GBA_CHAR_ANGUISH, 0x01D9},
-    {GBA_CHAR_ANGRY, 0x01DA},
-    {GBA_CHAR_SNORING, 0x01DD},
-    {GBA_CHAR_UP_ARROW, 0x01DB},
-    {GBA_CHAR_DOWN_ARROW, 0x01DC},
+    { GBA_CHAR_SUN, 0x01D3 },
+    { GBA_CHAR_TREBLE_CLEF, 0x01D4 },
+    { GBA_CHAR_UMBRELLA, 0x01D5 },
+    { GBA_CHAR_SNOWMAN, 0x01D6 },
+    { GBA_CHAR_SMILEY, 0x01D7 },
+    { GBA_CHAR_LAUGHING, 0x01D8 },
+    { GBA_CHAR_ANGUISH, 0x01D9 },
+    { GBA_CHAR_ANGRY, 0x01DA },
+    { GBA_CHAR_SNORING, 0x01DD },
+    { GBA_CHAR_UP_ARROW, 0x01DB },
+    { GBA_CHAR_DOWN_ARROW, 0x01DC },
 
     // technically not possible but whatever
-    {GBA_CHAR_CURRENCY, 0x0112},
-    {GBA_CHAR_MULT_SIGN, 0x0176},
-    {GBA_CHAR_BLACK_TRIANGLE, 0x011F},
-    {GBA_CHAR_A_DIAERESIS, 0x0163},
-    {GBA_CHAR_O_DIAERESIS, 0x0175},
-    {GBA_CHAR_U_DIAERESIS, 0x017B},
-    {GBA_CHAR_a_DIAERESIS, 0x0183},
-    {GBA_CHAR_o_DIAERESIS, 0x0195},
-    {GBA_CHAR_u_DIAERESIS, 0x019B},
+    { GBA_CHAR_CURRENCY, 0x0112 },
+    { GBA_CHAR_MULT_SIGN, 0x0176 },
+    { GBA_CHAR_BLACK_TRIANGLE, 0x011F },
+    { GBA_CHAR_A_DIAERESIS, 0x0163 },
+    { GBA_CHAR_O_DIAERESIS, 0x0175 },
+    { GBA_CHAR_U_DIAERESIS, 0x017B },
+    { GBA_CHAR_a_DIAERESIS, 0x0183 },
+    { GBA_CHAR_o_DIAERESIS, 0x0195 },
+    { GBA_CHAR_u_DIAERESIS, 0x019B },
 };
 
 // 0-9A-Za-z
@@ -392,7 +391,8 @@ u16 sGBACharToDSChars[][2] = {
 #define NDS_CHAR_z 0x015E // 'z'
 
 // idek if this is shorter than the table approach but it feels like it is
-static u16 ConvertNdsCharToGba(u16 nds) {
+static u16 ConvertNdsCharToGba(u16 nds)
+{
     u32 i, ret = 0;
     if (nds >= NDS_CHAR_0 && nds <= NDS_CHAR_9) {
         ret = nds - NDS_CHAR_0 + GBA_CHAR_0;
@@ -411,7 +411,8 @@ static u16 ConvertNdsCharToGba(u16 nds) {
     return ret;
 }
 
-static u16 ConvertGbaCharToNds(u16 gba) {
+static u16 ConvertGbaCharToNds(u16 gba)
+{
     u32 i, ret = 0;
     if (gba >= GBA_CHAR_0 && gba <= GBA_CHAR_9) {
         ret = gba - GBA_CHAR_0 + NDS_CHAR_0;
@@ -429,7 +430,6 @@ static u16 ConvertGbaCharToNds(u16 gba) {
     }
     return ret;
 }
-
 
 struct BoxMonSubstructs {
     PokemonDataBlockA *blockA;
@@ -503,14 +503,12 @@ BOOL SetBoxMonData_EditedCases(struct BoxMonSubstructs *blocks, u32 field, void 
             src16 = (u16 *)(&srcString->data[0]);
         }
         dest8[0] = POKEMON_NAME_EXTENDED_LENGTH_CONTROL_CHAR;
-        for (ret = 0; ret < POKEMON_NAME_LENGTH_EXTENDED-1; ret++) {
+        for (ret = 0; ret < POKEMON_NAME_LENGTH_EXTENDED - 1; ret++) {
             BOOL storedEos = FALSE;
             if (storedEos) {
                 dest8[ret + 1] = 0x00;
-                debug_printf("Storing post-EOS 00...\n");
             } else {
                 dest8[ret + 1] = ConvertNdsCharToGba(src16[ret]);
-                debug_printf("Storing character %d as %d converted...\n", src16[ret], dest8[ret + 1]);
                 if (dest8[ret + 1] == GBA_CHAR_EOS) {
                     storedEos = TRUE;
                 }
@@ -523,7 +521,6 @@ BOOL SetBoxMonData_EditedCases(struct BoxMonSubstructs *blocks, u32 field, void 
     }
     return ret;
 }
-
 
 /**
  *  @brief edited fields in GetBoxMonData.  can add new fields here and edit existing ones
@@ -579,9 +576,6 @@ u32 GetBoxMonData_EditedCases(struct BoxMonSubstructs *blocks, u32 field, void *
     case MON_DATA_NICKNAME_STRING_AND_FLAG:
     case MON_DATA_NICKNAME_STRING:
     case MON_DATA_NICKNAME: {
-        /* if (boxMon->checksumFailed) {
-            GetSpeciesNameIntoArray(SPECIES_MANAPHY_EGG, HEAP_ID_DEFAULT, dest);
-        } else { */
         u16 *dest16;
         String *destString = NULL;
         u8 *src8 = (u8 *)(&blockC->nickname[0]);
@@ -595,18 +589,14 @@ u32 GetBoxMonData_EditedCases(struct BoxMonSubstructs *blocks, u32 field, void *
         if (src8[0] == POKEMON_NAME_EXTENDED_LENGTH_CONTROL_CHAR) {
             // convert from stored gba encoded name
             u8 *src = &src8[1];
-            debug_printf("GBA encoded name.\n");
             for (ret = 0; ret < POKEMON_NAME_LENGTH_EXTENDED; ret++) {
                 dest16[ret] = ConvertGbaCharToNds(src[ret]);
-                debug_printf("  Returned character %d converts to %d\n", src[ret], dest16[ret]);
                 if (src[ret] == GBA_CHAR_EOS) {
                     break;
                 }
             }
         } else {
-            debug_printf("Normally encoded name.\n");
             for (ret = 0; ret < POKEMON_NAME_LENGTH; ret++) {
-                debug_printf("  Returned character %d original encoding.\n", blockC->nickname[ret]);
                 dest16[ret] = blockC->nickname[ret];
                 if (blockC->nickname[ret] == 0xFFFF) {
                     break;
@@ -614,7 +604,6 @@ u32 GetBoxMonData_EditedCases(struct BoxMonSubstructs *blocks, u32 field, void *
             }
         }
 
-        // dest16[ret] = 0xFFFF;
         if (destString != NULL) {
             destString->size = ret; // maybe +1 for terminator?
         }

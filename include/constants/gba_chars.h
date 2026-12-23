@@ -24,6 +24,8 @@ https://github.com/pret/pokeheartgold/blob/master/src/font.c#L101-L104 - swap in
 
 #define POKEMON_NAME_EXTENDED_LENGTH_CONTROL_CHAR 0xFE
 
+// clang-format off
+
 #define GBA_CHAR_SPACE             0x00
 #define GBA_CHAR_A_GRAVE           0x01
 #define GBA_CHAR_A_ACUTE           0x02
@@ -225,5 +227,7 @@ https://github.com/pret/pokeheartgold/blob/master/src/font.c#L101-L104 - swap in
 #define PLACEHOLDER_BEGIN          0xFD // string placeholder
 #define GBA_CHAR_NEWLINE           0xFE
 #define GBA_CHAR_EOS               0xFF // end of string
+
+// clang-format on
 
 #endif // CONSTANTS_GBA_GBA_CHARS
