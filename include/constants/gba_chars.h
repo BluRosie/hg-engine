@@ -3,6 +3,18 @@
 
 // taken from pokeemerald
 
+/*
+battle u16 names need to be moved
+- storage
+- health bar
+
+party menu u16 names need to be moved/expanded
+
+summary is good
+pc is good
+
+*/ 
+
 #define POKEMON_NAME_EXTENDED_LENGTH_CONTROL_CHAR 0xFE
 
 #define GBA_CHAR_SPACE             0x00
@@ -85,6 +97,30 @@
 #define GBA_CHAR_SUPER_E           0x84
 #define GBA_CHAR_LESS_THAN         0x85
 #define GBA_CHAR_GREATER_THAN      0x86
+// characters that aren't in gba but we need
+#define GBA_CHAR_TILDE             0x87
+#define GBA_CHAR_AT_SIGN           0x88
+#define GBA_CHAR_POUND             0x89
+#define GBA_CHAR_ASTERISK          0x8A
+#define GBA_CHAR_TARGET            0x8B
+#define GBA_CHAR_CIRCLE            0x8C
+#define GBA_CHAR_SQUARE            0x8D
+#define GBA_CHAR_RHOMBUS           0x8E
+#define GBA_CHAR_SUIT_SPADE        0x8F
+#define GBA_CHAR_SUIT_HEART        0x90
+#define GBA_CHAR_SUIT_DIAMOND      0x91
+#define GBA_CHAR_SUIT_CLUB         0x92
+#define GBA_CHAR_STAR              0x93
+#define GBA_CHAR_MUSIC_NOTE        0x94
+#define GBA_CHAR_SUN               0x95
+#define GBA_CHAR_TREBLE_CLEF       0x96
+#define GBA_CHAR_UMBRELLA          0x97
+#define GBA_CHAR_SNOWMAN           0x98
+#define GBA_CHAR_SMILEY            0x99
+#define GBA_CHAR_LAUGHING          0x9A
+#define GBA_CHAR_ANGUISH           0x9B
+#define GBA_CHAR_ANGRY             0x9C
+#define GBA_CHAR_SNORING           0x9D
 //
 #define GBA_CHAR_SUPER_RE          0xA0
 #define GBA_CHAR_0                 0xA1
