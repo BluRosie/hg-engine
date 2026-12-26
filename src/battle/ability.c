@@ -634,7 +634,9 @@ BOOL LONG_CALL TryGetSynchronizeStatusSubsequence(struct BattleStruct *sp, int *
 
     *seq_no = 0;
 
-    if (sp->battlemon[sp->battlerIdTemp].condition & STATUS_POISON_ALL) {
+    if (sp->battlemon[sp->battlerIdTemp].condition & STATUS_BAD_POISON) {
+        *seq_no = BATTLE_SUBSCRIPT_BADLY_POISON;
+    } else if (sp->battlemon[sp->battlerIdTemp].condition & STATUS_POISON_ALL) {
         *seq_no = BATTLE_SUBSCRIPT_POISON;
     } else if (sp->battlemon[sp->battlerIdTemp].condition & STATUS_BURN) {
         *seq_no = BATTLE_SUBSCRIPT_BURN;
