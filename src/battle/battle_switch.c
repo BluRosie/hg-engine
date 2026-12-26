@@ -145,8 +145,10 @@ BOOL BtlCmd_SwitchAndUpdateMon(struct BattleSystem *bsys, struct BattleStruct *c
         break;
     }
 
+    BOOL isBeforeMoveSelection = ctx->next_server_seq_no == CONTROLLER_COMMAND_SEND_OUT;
+
     // check for a replacement after FieldConditionCheck
-    ctx->moveConditionsFlags[battlerId].firstTurnOut = ctx->next_server_seq_no == CONTROLLER_COMMAND_TURN_END ? 1 : 2;
+    ctx->moveConditionsFlags[battlerId].firstTurnOut = (ctx->next_server_seq_no == CONTROLLER_COMMAND_TURN_END || isBeforeMoveSelection) ? 1 : 2;
     ctx->client_status[battlerId] &= ~1;
     ctx->no_reshuffle_client &= (No2Bit(battlerId) ^ ~0);
     ctx->sel_mons_no[battlerId] = ctx->reshuffle_sel_mons_no[battlerId];
@@ -158,6 +160,12 @@ BOOL BtlCmd_SwitchAndUpdateMon(struct BattleSystem *bsys, struct BattleStruct *c
     ctx->hp_temp = ctx->battlemon[1].hp;
 
     InitSwitchWork(bsys, ctx, battlerId);
+
+    if (isBeforeMoveSelection) {
+        ctx->battlemon[battlerId].moveeffect.fakeOutCount = ctx->total_turn;
+        ctx->battlemon[battlerId].moveeffect.slowStartTurns = ctx->total_turn;
+        ctx->battlemon[battlerId].moveeffect.truantFlag = ctx->total_turn & 1;
+    }
 
     return FALSE;
 }
