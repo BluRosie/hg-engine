@@ -111,7 +111,7 @@ BOOL btl_scr_cmd_107_clearauroraveil(void *bsys, struct BattleStruct *ctx);
 BOOL btl_scr_cmd_108_strengthsapcalc(void *bw, struct BattleStruct *sp);
 BOOL btl_scr_cmd_109_checktargetispartner(void *bw, struct BattleStruct *sp);
 BOOL btl_scr_cmd_10A_clearsmog(void *bsys UNUSED, struct BattleStruct *ctx);
-BOOL btl_scr_cmd_10B_ifthirdtype(void *bw, struct BattleStruct *sp);
+BOOL btl_scr_cmd_10B_ifhastype(void *bw, struct BattleStruct *sp);
 BOOL btl_scr_cmd_10C_ifterastallized(void *bw, struct BattleStruct *sp);
 BOOL btl_scr_cmd_10D_HandleRoost(void *bsys UNUSED, struct BattleStruct *ctx);
 BOOL btl_scr_cmd_10E_HandleSoak(void *bsys UNUSED, struct BattleStruct *ctx);
@@ -462,7 +462,7 @@ const u8 *BattleScrCmdNames[] = {
     "StrengthSapCalc",
     "CheckTargetIsPartner",
     "ClearSmog",
-    "GoToIfThirdType",
+    "GoToIfHasType",
     "GoToIfTerastallized",
     "HandleRoost",
     "HandleSoak",
@@ -553,7 +553,7 @@ const btl_scr_cmd_func NewBattleScriptCmdTable[] = {
     [0x108 - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_108_strengthsapcalc,
     [0x109 - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_109_checktargetispartner,
     [0x10A - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_10A_clearsmog,
-    [0x10B - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_10B_ifthirdtype,
+    [0x10B - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_10B_ifhastype,
     [0x10C - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_10C_ifterastallized,
     [0x10D - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_10D_HandleRoost,
     [0x10E - START_OF_NEW_BTL_SCR_CMDS] = btl_scr_cmd_10E_HandleSoak,
@@ -4429,7 +4429,7 @@ BOOL btl_scr_cmd_10A_clearsmog(void *bsys UNUSED, struct BattleStruct *ctx)
     return FALSE;
 }
 
-BOOL btl_scr_cmd_10B_ifthirdtype(void *bsys UNUSED, struct BattleStruct *ctx)
+BOOL btl_scr_cmd_10B_ifhastype(void *bsys UNUSED, struct BattleStruct *ctx)
 {
     IncrementBattleScriptPtr(ctx, 1);
     s32 side = read_battle_script_param(ctx);
@@ -4438,8 +4438,7 @@ BOOL btl_scr_cmd_10B_ifthirdtype(void *bsys UNUSED, struct BattleStruct *ctx)
 
     s32 battlerID = GrabClientFromBattleScriptParam(bsys, ctx, side);
 
-    // Proceed only if type ID is a valid, existing type and our types match.
-    if (type >= 0 && type < NUMBER_OF_MON_TYPES && ctx->battlemon[battlerID].type3 == type) {
+    if (HasType(ctx, battlerID, type)) {
         IncrementBattleScriptPtr(ctx, address);
     }
 
@@ -5051,7 +5050,7 @@ BOOL btl_scr_cmd_114_stuffCheeks(void *bsys, struct BattleStruct *ctx)
         break;
     case HOLD_EFFECT_PINCH_CRITRATE_UP: // lansat berry
         if (!(ctx->battlemon[ctx->attack_client].condition2 & STATUS2_FOCUS_ENERGY)) {
-            script = BATTLE_SUBSCRIPT_HELD_ITEM_SHARPLY_RAISE_STAT;
+            script = BATTLE_SUBSCRIPT_HELD_ITEM_RAISE_CRIT;
         }
         break;
     case HOLD_EFFECT_PINCH_RANDOM_UP: // starf berry
@@ -5085,6 +5084,7 @@ BOOL btl_scr_cmd_114_stuffCheeks(void *bsys, struct BattleStruct *ctx)
 
     if (script) {
         ctx->temp_work = script;
+        ctx->item_work = GetBattleMonItem(ctx, ctx->attack_client);
     } else {
         IncrementBattleScriptPtr(ctx, failAddress);
     }

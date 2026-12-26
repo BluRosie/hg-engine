@@ -1464,7 +1464,7 @@
     .long 266
     .endm
 
-    .macro GoToIfThirdType arg_0, arg_1, arg_2
+    .macro GoToIfHasType arg_0, arg_1, arg_2
     .long 267
     .long \arg_0
     .long \arg_1
