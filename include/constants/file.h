@@ -151,6 +151,7 @@
 #define OVERLAY_CREATETRADEMON                       151
 #define OVERLAY_BATTLE_SELECTIONSCREENINPUT          152
 #define OVERLAY_BATTLE_ABILITY_POPUP                 153
+#define OVERLAY_BATTLE_STUFF_CHECKS                  154
 
 #define MAX_ACTIVE_OVERLAYS 8
 
