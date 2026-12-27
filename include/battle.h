@@ -2463,8 +2463,6 @@ u32 LONG_CALL GetBattlerWeather(struct BattleSystem *bsys, struct BattleStruct *
 
 u32 LONG_CALL GetBattlerSpeedStat(struct BattleStruct *ctx, int battler);
 
-BOOL LONG_CALL CalcAccuracy(void *bw, struct BattleStruct *sp, int attacker, int defender, int move_no);
-
 /**
  *  @brief get party size of certain client
  *
@@ -3375,8 +3373,6 @@ void LONG_CALL SortMonsBySpeed(struct BattleSystem *bsys, struct BattleStruct *c
 BOOL LONG_CALL ov12_0224B398(struct BattleSystem *bsys, struct BattleStruct *ctx);
 
 BOOL LONG_CALL ov12_02250BBC(struct BattleSystem *bsys, struct BattleStruct *ctx);
-
-BOOL LONG_CALL BattleSystem_CheckMoveHit(struct BattleSystem *bsys, struct BattleStruct *ctx, int battlerIdAttacker, int battlerIdTarget, int move);
 
 BOOL LONG_CALL ov12_0224B498(struct BattleSystem *bsys, struct BattleStruct *ctx);
 
