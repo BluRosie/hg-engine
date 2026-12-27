@@ -1911,6 +1911,8 @@ extern struct ILLUSION_STRUCT gIllusionStruct;
 
 #define IS_CLIENT_IN_ILLUSION(bsys, client) (IS_CLIENT_IN_ILLUSION_NO_ABILITY(bsys, client) && GetBattlerAbility(bsys->sp, client) == ABILITY_ILLUSION)
 
+#define IS_BERRY_RIPENED(ctx, battlerId, item) (IS_ITEM_BERRY(item) && GetBattlerAbility(ctx, battlerId) == ABILITY_RIPEN)
+
 int LONG_CALL BattlePokemonParamGet(void *, int, int, void *);
 s32 LONG_CALL BattleItemDataGet(void *, u16, u16);
 u32 LONG_CALL BattleTypeGet(void *);

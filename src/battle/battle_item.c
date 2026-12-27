@@ -186,11 +186,6 @@ static u32 GetHeldItemUseCategory(int itemHeldEffect)
     }
 }
 
-static BOOL IsBerryRipened(struct BattleStruct *ctx, int battlerId, u16 item)
-{
-    return IS_ITEM_BERRY(item) && GetBattlerAbility(ctx, battlerId) == ABILITY_RIPEN;
-}
-
 BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int battlerId, int *seq_no, u32 filter)
 {
     BOOL ret = FALSE;
@@ -235,7 +230,7 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
                 }
             }
             if (index != CLIENT_MAX) {
-                if (IsBerryRipened(ctx, battlerId, GetBattleMonItem(ctx, battlerId))) {
+                if (IS_BERRY_RIPENED(ctx, battlerId, GetBattleMonItem(ctx, battlerId))) {
                     boost *= 2;
                 }
                 BattleMon_AddVar(&ctx->battlemon[battlerId], BMON_DATA_CUR_PP_1 + index, boost);
@@ -423,7 +418,7 @@ BOOL LONG_CALL GetHeldItemUseSubscript(void *bw, struct BattleStruct *ctx, int b
         }
 
         if ((script == BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE || script == BATTLE_SUBSCRIPT_HELD_ITEM_DISLIKE_FLAVOR)
-            && IsBerryRipened(ctx, battlerId, GetBattleMonItem(ctx, battlerId))) {
+            && IS_BERRY_RIPENED(ctx, battlerId, GetBattleMonItem(ctx, battlerId))) {
             ctx->hp_calc_work *= 2;
         }
     }
@@ -465,273 +460,22 @@ int LONG_CALL GetNaturalGiftType(struct BattleStruct *ctx, int battlerId)
     return BattleItemDataGet(ctx, GetBattleMonItemIgnoringUnnerve(ctx, battlerId), ITEM_PARAM_NATURAL_GIFT_TYPE);
 }
 
-void GetFlingOrPluckItemEffect(struct BattleSystem *bsys, struct BattleStruct *sp, int target, int effect, int mod, u16 item)
+void GetFlingOrPluckItemEffect(struct BattleSystem *bsys, struct BattleStruct *ctx, int target, int effect, int mod, u16 item)
 {
-    BOOL ripened = IsBerryRipened(sp, target, item);
+    u32 ovyId, offset;
+    // clang-format off
+    void (*internalFunc)(struct BattleSystem *bsys, struct BattleStruct *ctx, int target, int effect, int mod, u16 item);
+    // clang-format on
 
-    sp->flingScript = 0;
-    sp->flingData = 0;
+    ovyId = OVERLAY_FLING_PLUCK_ITEM_EFFECT;
+    offset = 0x023C0400 | 1;
 
-    switch (effect) {
-    case STEAL_EFFECT_RESTORE_HP:
-    case STEAL_EFFECT_RESTORE_HP_PERCENT:
-    case STEAL_EFFECT_RESTORE_SPICY:
-    case STEAL_EFFECT_RESTORE_DRY:
-    case STEAL_EFFECT_RESTORE_SWEET:
-    case STEAL_EFFECT_RESTORE_BITTER:
-    case STEAL_EFFECT_RESTORE_SOUR:
-        if (sp->battlemon[target].hp == (s32)sp->battlemon[target].maxhp) {
-            return;
-        }
-        break;
-    default:
-        break;
-    }
+    HandleLoadOverlay(ovyId, 2);
 
-    switch (effect) {
-    case STEAL_EFFECT_RESTORE_HP: // Oran Berry
-        sp->flingData = mod;
-        sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE;
-        break;
-    case STEAL_EFFECT_RESTORE_HP_PERCENT: // Sitrus Berry
-        sp->flingData = BattleDamageDivide(sp->battlemon[target].maxhp * mod, 100);
-        sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE;
-        break;
-    case STEAL_EFFECT_CURE_PARALYSIS: // Cheri Berry
-        if (sp->battlemon[target].condition & STATUS_PARALYSIS) {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_PRZ_RESTORE;
-        }
-        break;
-    case STEAL_EFFECT_CURE_SLEEP: // Chesto Berry
-        if (sp->battlemon[target].condition & STATUS_SLEEP) {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_SLP_RESTORE;
-        }
-        break;
-    case STEAL_EFFECT_CURE_POISON: // Pecha Berry
-        if (sp->battlemon[target].condition & STATUS_POISON_ALL) {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_PSN_RESTORE;
-        }
-        break;
-    case STEAL_EFFECT_CURE_BURN: // Rawst Berry
-        if (sp->battlemon[target].condition & STATUS_BURN) {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_BRN_RESTORE;
-        }
-        break;
-    case STEAL_EFFECT_CURE_FREEZE: // Aspear Berry
-        if (sp->battlemon[target].condition & STATUS_FREEZE) {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_FRZ_RESTORE;
-        }
-        break;
-    case STEAL_EFFECT_RESTORE_PP: // Leppa Berry
-    {
-        int index;
-        int missingPP = 0;
-        // Gen 5+ restored first missing PP
-        for (index = 0; index < 4; index++) { // 4 == MAX_MON_MOVES
-            if (sp->battlemon[target].move[index]) {
-                missingPP = GetMoveMaxPP(sp->battlemon[target].move[index], sp->battlemon[target].pp_count[index]) - sp->battlemon[target].pp[index];
-                if (missingPP > 0) {
-                    break;
-                }
-            }
-        }
-        if (index < 4) {
-            if (ripened) {
-                mod *= 2;
-            }
-            if (mod > missingPP) {
-                mod = missingPP;
-            }
-            sp->battlemon[target].pp[index] += mod;
-            CopyBattleMonToPartyMon(bsys, sp, target);
-            sp->waza_work = sp->battlemon[target].move[index];
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_PP_RESTORE;
-        }
-        break;
-    }
-    case STEAL_EFFECT_CURE_CONFUSION: // Persim Berry
-        if (sp->battlemon[target].condition2 & STATUS2_CONFUSION) {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_CNF_RESTORE;
-        }
-        break;
-    case STEAL_EFFECT_CURE_ALL: // Lum Berry
-        if ((sp->battlemon[target].condition & STATUS_ALL) || (sp->battlemon[target].condition2 & STATUS2_CONFUSION)) {
-            if (sp->battlemon[target].condition & STATUS_PARALYSIS) {
-                sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_PRZ_RESTORE;
-            }
-            if (sp->battlemon[target].condition & STATUS_SLEEP) {
-                sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_SLP_RESTORE;
-            }
-            if (sp->battlemon[target].condition & STATUS_POISON_ALL) {
-                sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_PSN_RESTORE;
-            }
-            if (sp->battlemon[target].condition & STATUS_BURN) {
-                sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_BRN_RESTORE;
-            }
-            if (sp->battlemon[target].condition & STATUS_FREEZE) {
-                sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_FRZ_RESTORE;
-            }
-            if (sp->battlemon[target].condition2 & STATUS2_CONFUSION) {
-                sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_CNF_RESTORE;
-            }
-            if ((sp->battlemon[target].condition & STATUS_ALL) && (sp->battlemon[target].condition2 & STATUS2_CONFUSION)) {
-                sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_MULTI_RESTORE;
-            }
-        }
-        break;
-    case STEAL_EFFECT_RESTORE_SPICY: // Figy Berry
-        sp->flingData = BattleDamageDivide(sp->battlemon[target].maxhp, mod);
-        sp->msg_work = FLAVOR_SPICY;
-        if (GetFlavorPreferenceFromPID(sp->battlemon[target].personal_rnd, FLAVOR_SPICY) == -1) {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_DISLIKE_FLAVOR;
-        } else {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE;
-        }
-        break;
-    case STEAL_EFFECT_RESTORE_DRY: // Wiki Berry
-        sp->flingData = BattleDamageDivide(sp->battlemon[target].maxhp, mod);
-        sp->msg_work = FLAVOR_DRY;
-        if (GetFlavorPreferenceFromPID(sp->battlemon[target].personal_rnd, FLAVOR_DRY) == -1) {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_DISLIKE_FLAVOR;
-        } else {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE;
-        }
-        break;
-    case STEAL_EFFECT_RESTORE_SWEET: // Mago Berry
-        sp->flingData = BattleDamageDivide(sp->battlemon[target].maxhp, mod);
-        sp->msg_work = FLAVOR_SWEET;
-        if (GetFlavorPreferenceFromPID(sp->battlemon[target].personal_rnd, FLAVOR_SWEET) == -1) {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_DISLIKE_FLAVOR;
-        } else {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE;
-        }
-        break;
-    case STEAL_EFFECT_RESTORE_BITTER: // Aguav Berry
-        sp->flingData = BattleDamageDivide(sp->battlemon[target].maxhp, mod);
-        sp->msg_work = FLAVOR_BITTER;
-        if (GetFlavorPreferenceFromPID(sp->battlemon[target].personal_rnd, FLAVOR_BITTER) == -1) {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_DISLIKE_FLAVOR;
-        } else {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE;
-        }
-        break;
-    case STEAL_EFFECT_RESTORE_SOUR: // Iapapa Berry
-        sp->flingData = BattleDamageDivide(sp->battlemon[target].maxhp, mod);
-        sp->msg_work = FLAVOR_SOUR;
-        if (GetFlavorPreferenceFromPID(sp->battlemon[target].personal_rnd, FLAVOR_SOUR) == -1) {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_DISLIKE_FLAVOR;
-        } else {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE;
-        }
-        break;
-    case STEAL_EFFECT_RESET_STATS: // White Herb
-    {
-        int stat;
-        for (stat = 0; stat < 8; stat++) {
-            if (sp->battlemon[target].states[stat] < 6) {
-                sp->battlemon[target].states[stat] = 6;
-                sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_STATDOWN_RESTORE;
-            }
-        }
-    } break;
-    case STEAL_EFFECT_CURE_MENTAL_CONDITIONS: // Mental Herb
-        if (sp->battlemon[target].condition2 & STATUS2_ATTRACT
-            || sp->battlemon[target].condition2 & STATUS2_TORMENT
-            || sp->battlemon[target].moveeffect.tauntTurns
-            || sp->battlemon[target].moveeffect.encoredTurns
-            || sp->battlemon[target].moveeffect.healBlockTurns
-            || sp->battlemon[target].moveeffect.disabledTurns) {
-            sp->msg_work = 6; // TODO: Check if this msg_work should have an infatuate const.
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_HEAL_MENTAL_CONDITIONS;
-        }
-        break;
-    case STEAL_EFFECT_FLINCH: // King's Rock, Razor Fang
-        sp->state_client = target;
-        sp->addeffect_type = SIDE_EFFECT_TYPE_INDIRECT;
-        sp->flingScript = BATTLE_SUBSCRIPT_FLINCH_MON;
-        break;
-    case STEAL_EFFECT_PARALYZE: // Light Ball
-        sp->state_client = target;
-        sp->addeffect_type = SIDE_EFFECT_TYPE_INDIRECT;
-        sp->flingScript = BATTLE_SUBSCRIPT_PARALYZE;
-        break;
-    case STEAL_EFFECT_POISON: // Poison Barb
-        sp->state_client = target;
-        sp->addeffect_type = SIDE_EFFECT_TYPE_INDIRECT;
-        sp->flingScript = BATTLE_SUBSCRIPT_POISON;
-        break;
-    case STEAL_EFFECT_BAD_POISON: // Toxic Orb
-        sp->state_client = target;
-        sp->addeffect_type = SIDE_EFFECT_TYPE_INDIRECT;
-        sp->flingScript = BATTLE_SUBSCRIPT_BADLY_POISON;
-        break;
-    case STEAL_EFFECT_BURN: // Flame Orb
-        sp->state_client = target;
-        sp->addeffect_type = SIDE_EFFECT_TYPE_INDIRECT;
-        sp->flingScript = BATTLE_SUBSCRIPT_BURN;
-        break;
-    case STEAL_EFFECT_ATK_UP: // Liechi Berry
-        if (sp->battlemon[target].states[STAT_ATTACK] < 12) {
-            sp->msg_work = STAT_ATTACK;
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_RAISE_STAT;
-        }
-        break;
-    case STEAL_EFFECT_DEF_UP: // Ganlon Berry, Kee Berry
-        if (sp->battlemon[target].states[STAT_DEFENSE] < 12) {
-            sp->msg_work = STAT_DEFENSE;
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_RAISE_STAT;
-        }
-        break;
-    case STEAL_EFFECT_SPEED_UP: // Salac Berry
-        if (sp->battlemon[target].states[STAT_SPEED] < 12) {
-            sp->msg_work = STAT_SPEED;
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_RAISE_STAT;
-        }
-        break;
-    case STEAL_EFFECT_SPATK_UP: // Petaya Berry
-        if (sp->battlemon[target].states[STAT_SPECIAL_ATTACK] < 12) {
-            sp->msg_work = STAT_SPECIAL_ATTACK;
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_RAISE_STAT;
-        }
-        break;
-    case STEAL_EFFECT_SPDEF_UP: // Apicot Berry, Maranga Berry
-        if (sp->battlemon[target].states[STAT_SPECIAL_DEFENSE] < 12) {
-            sp->msg_work = STAT_SPECIAL_DEFENSE;
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_RAISE_STAT;
-        }
-        break;
-    case STEAL_EFFECT_RANDOM_UP: // Starf Berry
-    {
-        int stat;
-        for (stat = 0; stat < 5; stat++) {
-            if (sp->battlemon[target].states[1 + stat] < 12) {
-                break;
-            }
-        }
-        if (stat != 5) {
-            do {
-                stat = BattleRand(bsys) % 5;
-            } while (sp->battlemon[target].states[1 + stat] == 12);
-            sp->msg_work = stat + 1;
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_SHARPLY_RAISE_STAT;
-        }
-        break;
-    }
-    case STEAL_EFFECT_CRITRATE_UP: // Lansat Berry
-        if (!(sp->battlemon[target].condition2 & STATUS2_FOCUS_ENERGY)) {
-            sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_RAISE_CRIT;
-        }
-        break;
-    case STEAL_EFFECT_ACC_UP: // Micle Berry
-        sp->flingScript = BATTLE_SUBSCRIPT_HELD_ITEM_TEMP_ACC_UP;
-        break;
-    default:
-        break;
-    }
+    internalFunc = (void (*)(struct BattleSystem *bsys, struct BattleStruct *ctx, int target, int effect, int mod, u16 item))(offset);
+    internalFunc(bsys, ctx, target, effect, mod, item);
 
-    if (ripened && (sp->flingScript == BATTLE_SUBSCRIPT_HELD_ITEM_HP_RESTORE || sp->flingScript == BATTLE_SUBSCRIPT_HELD_ITEM_DISLIKE_FLAVOR)) {
-        sp->flingData *= 2;
-    }
+    UnloadOverlayByID(ovyId);
 }
 
 BOOL LONG_CALL TryFling(struct BattleSystem *bsys, struct BattleStruct *sp, int battlerId)
