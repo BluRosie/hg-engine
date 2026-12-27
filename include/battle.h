@@ -3507,6 +3507,8 @@ u8 LONG_CALL ov12_02261258(struct CLIENT_PARAM *opponentData);
 
 void LONG_CALL ov12_02252D14(struct BattleSystem *bsys, struct BattleStruct *ctx);
 
+s32 LONG_CALL Party_GetIllusionImitatedIndex(struct Party *party, s32 illusionIndex);
+
 #define LoopCheckFunctionForSpreadMove(bsys, ctx, functionToBeCalled)                                                                       \
     {                                                                                                                                       \
         if (IsMoveSpreadMove(bsys, ctx, ctx->current_move_index)) {                                                                         \

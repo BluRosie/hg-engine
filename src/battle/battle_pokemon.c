@@ -25,7 +25,7 @@ void ClientPokemonEncountAppear(void *bw, struct CLIENT_PARAM *cp);
 void ClientPokemonAppear(void *bw, struct CLIENT_PARAM *cp);
 int MessageParam_GetNickname(struct BattleSystem *bw, struct BattleStruct *sp, int para);
 void CT_SwitchInMessageParamMake(void *bw, struct CLIENT_PARAM *cp, struct SWITCH_MESSAGE_PARAM *smp, BattleMessage *mp);
-void CT_EncountSendOutMessageParamMake(void *bw, struct CLIENT_PARAM *cp, struct ENCOUNT_SEND_OUT_MESSAGE_PARAM *esomp, BattleMessage *mp);
+void LoadBattleStartMessage(struct BattleSystem *bsys, struct CLIENT_PARAM *cp, struct ENCOUNT_SEND_OUT_MESSAGE_PARAM *esomp, BattleMessage *mp);
 // void BattleFormChange(int client, int form_no, void* bw, struct BattleStruct *sp, bool8 SwitchAbility);
 void TryRevertFormChange(struct BattleStruct *sp, void *bw, int client_no);
 void BattleEndRevertFormChange(struct BattleSystem *bw);
@@ -759,218 +759,23 @@ void CT_SwitchInMessageParamMake(void *bw, struct CLIENT_PARAM *cp, struct SWITC
  *  @param esomp encounter send out message param
  *  @param mp message param to construct
  */
-void CT_EncountSendOutMessageParamMake(void *bw, struct CLIENT_PARAM *cp, struct ENCOUNT_SEND_OUT_MESSAGE_PARAM *esomp, BattleMessage *mp)
+void LoadBattleStartMessage(struct BattleSystem *bsys, struct CLIENT_PARAM *cp, struct ENCOUNT_SEND_OUT_MESSAGE_PARAM *esomp, BattleMessage *mp)
 {
-    u32 fight_type;
-    int client1 = 0;
-    int client2 = 0;
+    u32 ovyId, offset;
+    // clang-format off
+    void (*internalFunc)(struct BattleSystem *bsys, struct CLIENT_PARAM *cp, struct ENCOUNT_SEND_OUT_MESSAGE_PARAM *esomp, BattleMessage *mp);
+    // clang-format on
 
-    fight_type = BattleTypeGet(bw);
+    ovyId = OVERLAY_LOAD_BATTLE_START_MESSAGE;
+    offset = 0x023C0400 | 1;
 
-    if (cp->client_type & 1) {
-        if (fight_type & BATTLE_TYPE_DOUBLES) {
-            client1 = cp->client_no;
-            client2 = BattleWorkPartnerClientNoGet(bw, cp->client_no);
-        } else {
-            client1 = cp->client_no;
-            client2 = client1;
-        }
+    HandleLoadOverlay(ovyId, 2);
 
-        {
-            struct Party *party;
-            u32 ability = 0;
+    internalFunc = (void (*)(struct BattleSystem *bsys, struct CLIENT_PARAM *cp, struct ENCOUNT_SEND_OUT_MESSAGE_PARAM *esomp, BattleMessage *mp))(offset);
 
-            party = BattleWorkPokePartyGet(bw, client1);
+    internalFunc(bsys, cp, esomp, mp);
 
-            ability = GetMonData(Party_GetMonByIndex(party, esomp->sel_mons_no[client1]), MON_DATA_ABILITY, NULL);
-            if (ability == ABILITY_ILLUSION
-                && ((DoesSideHave2Battlers(bw, cp->client_no))
-                    || (BattleTypeGet(bw) & (BATTLE_TYPE_MULTI | BATTLE_TYPE_DOUBLES) && party->count > 2)
-                    || (BattleTypeGet(bw) & (BATTLE_TYPE_MULTI | BATTLE_TYPE_DOUBLES)) == 0)
-                && (gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, cp->client_no)] == 6 || gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, cp->client_no)] == esomp->sel_mons_no[client1])) {
-                gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, cp->client_no)] = esomp->sel_mons_no[client1];
-                esomp->sel_mons_no[client1] = Party_GetIllusionImitatedIndex(party, esomp->sel_mons_no[client1]);
-            }
-        }
-
-        if (client1 != client2) {
-            struct Party *party;
-            u32 ability = 0;
-
-            party = BattleWorkPokePartyGet(bw, client2);
-
-            ability = GetMonData(Party_GetMonByIndex(party, esomp->sel_mons_no[client2]), MON_DATA_ABILITY, NULL);
-            if (ability == ABILITY_ILLUSION
-                && ((DoesSideHave2Battlers(bw, cp->client_no))
-                    || (BattleTypeGet(bw) & (BATTLE_TYPE_MULTI | BATTLE_TYPE_DOUBLES) && party->count > 2)
-                    || (BattleTypeGet(bw) & (BATTLE_TYPE_MULTI | BATTLE_TYPE_DOUBLES)) == 0)
-                && (gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, cp->client_no)] == 6 || gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, cp->client_no)] == esomp->sel_mons_no[client2])) {
-                gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, cp->client_no)] = esomp->sel_mons_no[client2];
-                esomp->sel_mons_no[client2] = Party_GetIllusionImitatedIndex(party, esomp->sel_mons_no[client2]);
-            }
-        }
-
-        if (fight_type & BATTLE_TYPE_LINK) {
-            if (fight_type & BATTLE_TYPE_FRONTIER) {
-                mp->id = BATTLE_MSG_DOUBLE_TOWER_BATTLE_SEND_OUT;
-                mp->tag = TAG_TRCLASS_TRNAME_NICKNAME_TRCLASS_TRNAME_NICKNAME;
-                mp->param[0] = client1;
-                mp->param[1] = client1;
-                mp->param[2] = client1 | (esomp->sel_mons_no[client1] << 8);
-                mp->param[3] = client2;
-                mp->param[4] = client2;
-                mp->param[5] = client2 | (esomp->sel_mons_no[client2] << 8);
-            } else if (fight_type & BATTLE_TYPE_MULTI) {
-                mp->id = BATTLE_MSG_MULTI_BATTLE_SEND_OUT_MESSAGE;
-                mp->tag = TAG_TRNAME_NICKNAME_TRNAME_NICKNAME;
-                mp->param[0] = client1;
-                mp->param[1] = client1 | (esomp->sel_mons_no[client1] << 8);
-                mp->param[2] = client2;
-                mp->param[3] = client2 | (esomp->sel_mons_no[client2] << 8);
-            } else if (fight_type & BATTLE_TYPE_DOUBLES) {
-                mp->id = BATTLE_MSG_DOUBLE_BATTLE_SEND_OUT_WIRELESS;
-                mp->tag = TAG_TRNAME_NICKNAME_NICKNAME;
-                mp->param[0] = client1;
-                mp->param[1] = client1 | (esomp->sel_mons_no[client1] << 8);
-                mp->param[2] = client2 | (esomp->sel_mons_no[client2] << 8);
-            } else {
-                mp->id = BATTLE_MSG_SWITCH_IN_TITLELESS;
-                mp->tag = TAG_TRNAME_NICKNAME;
-                mp->param[0] = client1;
-                mp->param[1] = client1 | (esomp->sel_mons_no[client1] << 8);
-            }
-        } else {
-            if ((fight_type & BATTLE_TYPE_TAG)
-                || (fight_type & BATTLE_TYPE_MULTI)) {
-                mp->id = BATTLE_MSG_DOUBLE_TOWER_BATTLE_SEND_OUT;
-                mp->tag = TAG_TRCLASS_TRNAME_NICKNAME_TRCLASS_TRNAME_NICKNAME;
-                mp->param[0] = client1;
-                mp->param[1] = client1;
-                mp->param[2] = client1 | (esomp->sel_mons_no[client1] << 8);
-                mp->param[3] = client2;
-                mp->param[4] = client2;
-                mp->param[5] = client2 | (esomp->sel_mons_no[client2] << 8);
-            } else if (fight_type & BATTLE_TYPE_DOUBLES) {
-                mp->id = BATTLE_MSG_ENEMY_SEND_OUT_DOUBLES;
-                mp->tag = TAG_TRCLASS_TRNAME_NICKNAME_NICKNAME;
-                mp->param[0] = client1;
-                mp->param[1] = client1;
-                mp->param[2] = client1 | (esomp->sel_mons_no[client1] << 8);
-                mp->param[3] = client2 | (esomp->sel_mons_no[client2] << 8);
-            } else {
-                mp->id = BATTLE_MSG_SWITCH_IN_ENEMY_MSG;
-                mp->tag = TAG_TRCLASS_TRNAME_NICKNAME;
-                mp->param[0] = client1;
-                mp->param[1] = client1;
-                mp->param[2] = client1 | (esomp->sel_mons_no[client1] << 8);
-            }
-        }
-    } else {
-        if (fight_type & BATTLE_TYPE_LINK) {
-            u8 sio_id = BattleWorkCommIDGet(bw);
-
-            if (fight_type & BATTLE_TYPE_MULTI) {
-                switch (BattleWorkCommStandNoGet(bw, sio_id)) {
-                case 0:
-                case 3:
-                    client1 = BattleWorkClientNoGet(bw, 4);
-                    client2 = BattleWorkClientNoGet(bw, 2);
-                    break;
-                case 1:
-                case 2:
-                    client1 = BattleWorkClientNoGet(bw, 2);
-                    client2 = BattleWorkClientNoGet(bw, 4);
-                    break;
-                }
-            } else if (fight_type & BATTLE_TYPE_DOUBLES) {
-                client1 = BattleWorkClientNoGet(bw, 2);
-                client2 = BattleWorkClientNoGet(bw, 4);
-            } else {
-                client1 = BattleWorkClientNoGet(bw, 0);
-                client2 = client1;
-            }
-        } else if (fight_type & BATTLE_TYPE_MULTI) {
-            client1 = BattleWorkPartnerClientNoGet(bw, cp->client_no);
-            client2 = cp->client_no;
-        } else if (fight_type & BATTLE_TYPE_DOUBLES) {
-            client1 = BattleWorkClientNoGet(bw, 2);
-            client2 = BattleWorkClientNoGet(bw, 4);
-        } else {
-            client1 = cp->client_no;
-            client2 = client1;
-        }
-
-        {
-            struct Party *party;
-            u32 ability = 0;
-
-            party = BattleWorkPokePartyGet(bw, client1);
-
-            ability = GetMonData(Party_GetMonByIndex(party, esomp->sel_mons_no[client1]), MON_DATA_ABILITY, NULL);
-            if (ability == ABILITY_ILLUSION
-                && ((DoesSideHave2Battlers(bw, cp->client_no))
-                    || (BattleTypeGet(bw) & (BATTLE_TYPE_MULTI | BATTLE_TYPE_DOUBLES) && party->count > 2)
-                    || (BattleTypeGet(bw) & (BATTLE_TYPE_MULTI | BATTLE_TYPE_DOUBLES)) == 0)
-                && (gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, cp->client_no)] == 6 || gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, cp->client_no)] == esomp->sel_mons_no[client1])) {
-                gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, cp->client_no)] = esomp->sel_mons_no[client1];
-                esomp->sel_mons_no[client1] = Party_GetIllusionImitatedIndex(party, esomp->sel_mons_no[client1]);
-            }
-        }
-
-        if (client1 != client2) {
-            struct Party *party;
-            u32 ability = 0;
-
-            party = BattleWorkPokePartyGet(bw, client2);
-
-            ability = GetMonData(Party_GetMonByIndex(party, esomp->sel_mons_no[client2]), MON_DATA_ABILITY, NULL);
-            if (ability == ABILITY_ILLUSION
-                && ((DoesSideHave2Battlers(bw, cp->client_no))
-                    || (BattleTypeGet(bw) & (BATTLE_TYPE_MULTI | BATTLE_TYPE_DOUBLES) && party->count > 2)
-                    || (BattleTypeGet(bw) & (BATTLE_TYPE_MULTI | BATTLE_TYPE_DOUBLES)) == 0)
-                && (gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, cp->client_no)] == 6 || gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, cp->client_no)] == esomp->sel_mons_no[client2])) {
-                gIllusionStruct.illusionPos[SanitizeClientForTeamAccess(bw, cp->client_no)] = esomp->sel_mons_no[client2];
-                esomp->sel_mons_no[client2] = Party_GetIllusionImitatedIndex(party, esomp->sel_mons_no[client2]);
-            }
-        }
-
-        if (fight_type & BATTLE_TYPE_LINK) {
-            if (fight_type & BATTLE_TYPE_MULTI) {
-                mp->id = BATTLE_MSG_MULTI_BATTLE_PLAYER_SEND_OUT_MESSAGE;
-                mp->tag = TAG_TRNAME_NICKNAME_NICKNAME;
-                mp->param[0] = client1;
-                mp->param[1] = client1 | (esomp->sel_mons_no[client1] << 8);
-                mp->param[2] = client2 | (esomp->sel_mons_no[client2] << 8);
-            } else if (fight_type & BATTLE_TYPE_DOUBLES) {
-                mp->id = BATTLE_MSG_SEND_OUT_DOUBLES;
-                mp->tag = TAG_NICKNAME_NICKNAME;
-                mp->param[0] = client1 | (esomp->sel_mons_no[client1] << 8);
-                mp->param[1] = client2 | (esomp->sel_mons_no[client2] << 8);
-            } else {
-                mp->id = BATTLE_MSG_SEND_IN_MON_0;
-                mp->tag = TAG_NICKNAME;
-                mp->param[0] = client1 | (esomp->sel_mons_no[client1] << 8);
-            }
-        } else {
-            if (fight_type & BATTLE_TYPE_MULTI) {
-                mp->id = BATTLE_MSG_MULTI_BATTLE_PLAYER_SIDE_SEND_OUT;
-                mp->tag = TAG_TRCLASS_TRNAME_NICKNAME_NICKNAME;
-                mp->param[0] = client1;
-                mp->param[1] = client1;
-                mp->param[2] = client1 | (esomp->sel_mons_no[client1] << 8);
-                mp->param[3] = client2 | (esomp->sel_mons_no[client2] << 8);
-            } else if (fight_type & BATTLE_TYPE_DOUBLES) {
-                mp->id = BATTLE_MSG_SEND_OUT_DOUBLES;
-                mp->tag = TAG_NICKNAME_NICKNAME;
-                mp->param[0] = client1 | (esomp->sel_mons_no[client1] << 8);
-                mp->param[1] = client2 | (esomp->sel_mons_no[client2] << 8);
-            } else {
-                mp->id = BATTLE_MSG_SEND_IN_MON_0;
-                mp->tag = TAG_NICKNAME;
-                mp->param[0] = client1 | (esomp->sel_mons_no[client1] << 8);
-            }
-        }
-    }
+    UnloadOverlayByID(ovyId);
 }
 
 /**
