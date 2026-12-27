@@ -18,7 +18,6 @@ _Start:
 // Check for hazard-inflicted poison (Toxic Spikes).
 _CheckFlowerVeil:
     GoToIfHasType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_GRASS, _FlowerVeilCheck_Hazard
-    // Active Tera type might need to be checked here.
     // We can skip the grounded check as this is only reachable via being hit by Toxic Spikes.
     GoTo _CheckTerrain_Hazard
 
@@ -69,9 +68,7 @@ _CheckPoisonImmunities_Textless:
 
 _CheckPoisonTypes_Textless:
     GoToIfHasType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_POISON, _End
-    // Active Tera type might need to be checked here.
     GoToIfHasType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_STEEL, _End
-    // Active Tera type might need to be checked here.
 
 _CheckItemAnimationSkips:
     CompareMonDataToValue OPCODE_NEQ, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_STATUS, STATUS_NONE, _End
@@ -91,7 +88,6 @@ _CheckIgnorableAbilities:
 // Regular check for Flower Veil.
 _CheckIgnorableFlowerVeil:
     GoToIfHasType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_GRASS, _IgnorableFlowerVeilCheck
-    // Active Tera type might need to be checked here.
     GoTo _CheckIfGrounded
 
 _IgnorableFlowerVeilCheck:
@@ -120,9 +116,7 @@ _CheckPoisonImmunities:
     CompareMonDataToValue OPCODE_FLAG_SET, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_STATUS, STATUS_BAD_POISON, _AlreadyPoisoned
     CheckAbility CHECK_OPCODE_HAVE, BATTLER_CATEGORY_ATTACKER, ABILITY_CORROSION, _CheckMoveAnimationSkips
     GoToIfHasType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_POISON, _CannotBePoisoned
-    // Active Tera type might need to be checked here.
     GoToIfHasType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_STEEL, _CannotBePoisoned
-    // Active Tera type might need to be checked here.
 
 _CheckMoveAnimationSkips:
     CompareMonDataToValue OPCODE_NEQ, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_STATUS, STATUS_NONE, _MoveFailed
