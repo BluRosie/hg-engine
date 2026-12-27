@@ -85,6 +85,5 @@ BEGIN_TEST
         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Skwovet's Attack rose!" },
         { .expectationType = EXPECTATION_TYPE_NOT_MESSAGE, .expectationValue.message = "Skwovet's Cheek Pouch" },
     },
-    .knownFailing = TRUE
 }
 END_TEST

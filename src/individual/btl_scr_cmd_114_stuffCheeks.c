@@ -209,6 +209,7 @@ BOOL btl_scr_cmd_114_stuffCheeks(void *bsys, struct BattleStruct *ctx)
 
     if (script) {
         ctx->temp_work = script;
+        ctx->battlerIdTemp = ctx->attack_client;
     } else {
         IncrementBattleScriptPtr(ctx, failAddress);
     }
