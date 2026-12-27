@@ -1731,7 +1731,7 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
 
                     switch (GetBattlerAbility(sp, battlerId)) {
                     case ABILITY_SPEED_BOOST: {
-                        if ((sp->battlemon[battlerId].hp) && (sp->battlemon[battlerId].states[STAT_SPEED] < 12) && (sp->battlemon[battlerId].moveeffect.fakeOutCount != (sp->total_turn + 1))) {
+                        if ((sp->battlemon[battlerId].hp) && (sp->battlemon[battlerId].states[STAT_SPEED] < 12) && (sp->moveConditionsFlags[battlerId].firstTurnOut != 2)) {
                             sp->addeffect_param = MOVE_SUBSCRIPT_PTR_SPEED_UP_1_STAGE;
                             sp->addeffect_type = SIDE_EFFECT_TYPE_ABILITY;
                             sp->state_client = battlerId;
