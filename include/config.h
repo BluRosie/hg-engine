@@ -253,7 +253,7 @@
 #define CHAMPIONS_ACC_CHANGES           1
 #define CHAMPIONS_PP_CHANGES            1
 #define CHAMPIONS_EFFECT_CHANCE_CHANGES 1
-#define CHAMPIONS_IMPLIED_ITEM_POPUPS   0 //items not yet in Champions that will probably receive a Popup eventually
+#define CHAMPIONS_IMPLIED_ITEM_POPUPS   0 // items not yet in Champions that will probably receive a Popup eventually
 
 // EXPAND_TRAINER_PRIZE_MONEY allows for additional trainers to have prize money associated.
 // Enable if you add new trainer classes or want to edit existing prize money ratios.

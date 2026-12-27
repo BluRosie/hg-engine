@@ -371,7 +371,7 @@ struct __attribute__((packed)) battle_moveflag {
     u32 : 1;
 
     /* 0x08 */ int rechargeCount; /**< recharge duration */
-    /* 0x0c */ int fakeOutCount; /**< can it use fake out? */ //should be unused and never set
+    /* 0x0c */ int fakeOutCount; /**< can it use fake out? */ // should be unused and never set
     /* 0x10 */ int slowStartTurns; /**< slow start duration */
     /* 0x14 */ int meFirstCount; /**< me first count */
     /* 0x18 */ int substituteHp; /**< amount of hp the active substitute has */
