@@ -162,7 +162,6 @@ BOOL BtlCmd_SwitchAndUpdateMon(struct BattleSystem *bsys, struct BattleStruct *c
     InitSwitchWork(bsys, ctx, battlerId);
 
     if (isBeforeMoveSelection) {
-        ctx->battlemon[battlerId].moveeffect.fakeOutCount = ctx->total_turn;
         ctx->battlemon[battlerId].moveeffect.slowStartTurns = ctx->total_turn;
         ctx->battlemon[battlerId].moveeffect.truantFlag = ctx->total_turn & 1;
     }
