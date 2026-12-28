@@ -1,4 +1,4 @@
-// Test: Bounce - hits the Pokémon switched in after Protect
+// Test: Bounce - hits the Pokemon switched in after Protect
 #include "../../battle_tests.h"
 BEGIN_TEST
 {
