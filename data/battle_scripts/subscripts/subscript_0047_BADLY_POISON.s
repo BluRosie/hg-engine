@@ -17,10 +17,7 @@ _Start:
 
 // Check for hazard-inflicted poison (Toxic Spikes).
 _CheckFlowerVeil:
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_1, TYPE_GRASS, _FlowerVeilCheck_Hazard
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_2, TYPE_GRASS, _FlowerVeilCheck_Hazard
-    GoToIfThirdType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_GRASS, _FlowerVeilCheck_Hazard
-    // Active Tera type might need to be checked here.
+    GoToIfHasType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_GRASS, _FlowerVeilCheck_Hazard
     // We can skip the grounded check as this is only reachable via being hit by Toxic Spikes.
     GoTo _CheckTerrain_Hazard
 
@@ -34,8 +31,11 @@ _CheckTerrain_Hazard:
     GoTo _CheckIfSkipAttackMessage
 
 _CheckAbilities_Textless:
+    CompareVarToValue OPCODE_EQU, BSCRIPT_VAR_SIDE_EFFECT_TYPE, SIDE_EFFECT_TYPE_ABILITY, _CheckNonIgnorableAbilities_Textless
     // Ensure that the effect does not come from an item (important for Mold Breaker).
     CompareVarToValue OPCODE_NEQ, BSCRIPT_VAR_SIDE_EFFECT_TYPE, SIDE_EFFECT_TYPE_HELD_ITEM, _CheckIgnorableAbilities
+
+_CheckNonIgnorableAbilities_Textless:
     CheckAbility CHECK_OPCODE_HAVE, BATTLER_CATEGORY_SIDE_EFFECT_MON, ABILITY_IMMUNITY, _End
     CheckAbility CHECK_OPCODE_HAVE, BATTLER_CATEGORY_SIDE_EFFECT_MON, ABILITY_COMATOSE, _End
     CheckAbility CHECK_OPCODE_HAVE, BATTLER_CATEGORY_SIDE_EFFECT_MON, ABILITY_PURIFYING_SALT, _End
@@ -51,9 +51,7 @@ _CheckIgnorableFlowerVeil_Textless:
     GoTo _CheckIfGrounded_Textless
 
 _FlowerVeilGrassCheck_Textless:
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_1, TYPE_GRASS, _End
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_2, TYPE_GRASS, _End
-    GoToIfThirdType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_GRASS, _End
+    GoToIfHasType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_GRASS, _End
 
 _CheckIfGrounded_Textless:
     GotoIfGrounded BATTLER_CATEGORY_SIDE_EFFECT_MON, _CheckTerrain_Textless
@@ -65,15 +63,12 @@ _CheckTerrain_Textless:
 _CheckPoisonImmunities_Textless:
     CompareMonDataToValue OPCODE_FLAG_SET, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_STATUS, STATUS_POISON, _End
     CompareMonDataToValue OPCODE_FLAG_SET, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_STATUS, STATUS_BAD_POISON, _End
+    CompareVarToValue OPCODE_EQU, BSCRIPT_VAR_SIDE_EFFECT_TYPE, SIDE_EFFECT_TYPE_ABILITY, _CheckPoisonTypes_Textless
     CheckAbility CHECK_OPCODE_HAVE, BATTLER_CATEGORY_ATTACKER, ABILITY_CORROSION, _CheckItemAnimationSkips
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_1, TYPE_POISON, _End
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_2, TYPE_POISON, _End
-    GoToIfThirdType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_POISON, _End
-    // Active Tera type might need to be checked here.
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_1, TYPE_STEEL, _End
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_2, TYPE_STEEL, _End
-    GoToIfThirdType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_STEEL, _End
-    // Active Tera type might need to be checked here.
+
+_CheckPoisonTypes_Textless:
+    GoToIfHasType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_POISON, _End
+    GoToIfHasType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_STEEL, _End
 
 _CheckItemAnimationSkips:
     CompareMonDataToValue OPCODE_NEQ, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_STATUS, STATUS_NONE, _End
@@ -92,10 +87,7 @@ _CheckIgnorableAbilities:
 
 // Regular check for Flower Veil.
 _CheckIgnorableFlowerVeil:
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_1, TYPE_GRASS, _IgnorableFlowerVeilCheck
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_2, TYPE_GRASS, _IgnorableFlowerVeilCheck
-    GoToIfThirdType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_GRASS, _IgnorableFlowerVeilCheck
-    // Active Tera type might need to be checked here.
+    GoToIfHasType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_GRASS, _IgnorableFlowerVeilCheck
     GoTo _CheckIfGrounded
 
 _IgnorableFlowerVeilCheck:
@@ -123,14 +115,8 @@ _CheckPoisonImmunities:
     CompareMonDataToValue OPCODE_FLAG_SET, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_STATUS, STATUS_POISON, _AlreadyPoisoned
     CompareMonDataToValue OPCODE_FLAG_SET, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_STATUS, STATUS_BAD_POISON, _AlreadyPoisoned
     CheckAbility CHECK_OPCODE_HAVE, BATTLER_CATEGORY_ATTACKER, ABILITY_CORROSION, _CheckMoveAnimationSkips
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_1, TYPE_POISON, _CannotBePoisoned
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_2, TYPE_POISON, _CannotBePoisoned
-    GoToIfThirdType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_POISON, _CannotBePoisoned
-    // Active Tera type might need to be checked here.
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_1, TYPE_STEEL, _CannotBePoisoned
-    CompareMonDataToValue OPCODE_EQU, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_TYPE_2, TYPE_STEEL, _CannotBePoisoned
-    GoToIfThirdType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_STEEL, _CannotBePoisoned
-    // Active Tera type might need to be checked here.
+    GoToIfHasType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_POISON, _CannotBePoisoned
+    GoToIfHasType BATTLER_CATEGORY_SIDE_EFFECT_MON, TYPE_STEEL, _CannotBePoisoned
 
 _CheckMoveAnimationSkips:
     CompareMonDataToValue OPCODE_NEQ, BATTLER_CATEGORY_SIDE_EFFECT_MON, BMON_DATA_STATUS, STATUS_NONE, _MoveFailed
@@ -178,6 +164,7 @@ _AfterMessage:
     CallFromVar BSCRIPT_VAR_TEMP_DATA
 
 _AfterSynchronize:
+    UpdateVar OPCODE_FLAG_OFF, BSCRIPT_VAR_BATTLE_STATUS, BATTLE_STATUS_SYNCRONIZE
     TryEatBerry BATTLER_CATEGORY_DEFENDER, HELD_ITEM_USE_REMOVE_CONDITION, _End
     CallFromVar BSCRIPT_VAR_TEMP_DATA
     End
@@ -268,6 +255,7 @@ _FlowerVeilAllyFail:
     GoTo _Cleanup
 
 _MistyTerrainFail:
+    CompareVarToValue OPCODE_EQU, BSCRIPT_VAR_SIDE_EFFECT_TYPE, SIDE_EFFECT_TYPE_ABILITY, _End
     CompareVarToValue OPCODE_EQU, BSCRIPT_VAR_SIDE_EFFECT_TYPE, SIDE_EFFECT_TYPE_INDIRECT, _End
     CompareVarToValue OPCODE_EQU, BSCRIPT_VAR_SIDE_EFFECT_TYPE, SIDE_EFFECT_TYPE_MOVE_EFFECT, _End
     CompareVarToValue OPCODE_EQU, BSCRIPT_VAR_SIDE_EFFECT_TYPE, SIDE_EFFECT_TYPE_TOXIC_SPIKES, _End

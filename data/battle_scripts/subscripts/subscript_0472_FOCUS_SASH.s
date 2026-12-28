@@ -4,6 +4,7 @@
 .data
 
 _000:
+    Popup POPUP_TYPE_ITEM, BATTLER_CATEGORY_DEFENDER
     PlayBattleAnimation BATTLER_CATEGORY_DEFENDER, BATTLE_ANIMATION_HELD_ITEM
     Wait 
     // {0} hung on using its {1}!

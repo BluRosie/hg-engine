@@ -850,7 +850,7 @@ int UNUSED SwitchInAbilityCheck(void *bw, struct BattleStruct *sp)
                         && (sp->battlemon[client_no].ability_activated_flag == 0)) {
                         sp->battlemon[client_no].ability_activated_flag = TRUE; // make sure to reset when clearing tailwind
                         sp->battlerIdTemp = client_no;
-                        sp->waza_work = sp->current_move_index;
+                        sp->waza_work = MOVE_TAILWIND;
                         scriptnum = BATTLE_SUBSCRIPT_HANDLE_CHARGE_BOOST;
                         ret = SWITCH_IN_CHECK_MOVE_SCRIPT;
                         break;

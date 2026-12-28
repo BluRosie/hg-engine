@@ -3678,6 +3678,7 @@ u32 LONG_CALL StruggleCheck(struct BattleSystem *bsys, struct BattleStruct *ctx,
             nonSelectableMoves |= No2Bit(movePos);
         }
 #endif
+        // TODO: Fake Out/First Impression for champions struggle
     }
     return nonSelectableMoves;
 }

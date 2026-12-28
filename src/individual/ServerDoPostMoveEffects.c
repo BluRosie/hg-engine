@@ -1503,7 +1503,7 @@ int LONG_CALL Activate_Moxie_BeastBoost_Others(void *bsys, struct BattleStruct *
         if (ctx->oneTurnFlag[ctx->attack_client].numberOfKOs) {
             u8 stat = BeastBoostGreatestStatHelper(ctx, ctx->attack_client);
 
-            if ((ctx->battlemon[ctx->attack_client].states[STAT_ATTACK + stat] < 12) && (ctx->battlemon[ctx->attack_client].moveeffect.fakeOutCount != (ctx->total_turn + 1))) {
+            if (ctx->battlemon[ctx->attack_client].states[STAT_ATTACK + stat] < 12) {
                 switch (ctx->oneTurnFlag[ctx->attack_client].numberOfKOs) {
                 case 1:
                     ctx->addeffect_param = MOVE_SUBSCRIPT_PTR_ATTACK_UP_1_STAGE + stat;
