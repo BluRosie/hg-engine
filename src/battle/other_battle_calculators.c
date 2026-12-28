@@ -21,29 +21,6 @@
 #include "../../include/constants/trainerclass.h"
 #include "../../include/trainer_data.h"
 
-typedef struct
-{
-    u8 numerator;
-    u8 denominator;
-} AccuracyStatChangeRatio;
-
-// https://www.smogon.com/forums/threads/sword-shield-battle-mechanics-research.3655528/post-8684263
-const AccuracyStatChangeRatio sAccStatChanges[] = {
-    { 6, 18 },
-    { 6, 16 },
-    { 6, 14 },
-    { 6, 12 },
-    { 6, 10 },
-    { 6, 8 },
-    { 6, 6 },
-    { 8, 6 },
-    { 10, 6 },
-    { 12, 6 },
-    { 14, 6 },
-    { 16, 6 },
-    { 18, 6 },
-};
-
 u8 HeldItemPowerUpTable[36][2] = {
     { HOLD_EFFECT_STRENGTHEN_BUG, TYPE_BUG },
     { HOLD_EFFECT_STRENGTHEN_STEEL, TYPE_STEEL },
@@ -521,13 +498,12 @@ u16 DanceMoveTable[] = {
 
 // entries before 0xFFFE are banned for mimic and metronome--after is just banned for metronome.  table ends with 0xFFFF
 u16 sMetronomeMimicMoveBanList[] = {
-    MOVE_METRONOME,
-    MOVE_STRUGGLE,
     MOVE_SKETCH,
-    MOVE_MIMIC,
+    MOVE_TRANSFORM,
+    MOVE_STRUGGLE,
+    MOVE_METRONOME,
     MOVE_CHATTER,
-    MOVE_BEHEMOTH_BLADE,
-    MOVE_BEHEMOTH_BASH,
+    MOVE_MIMIC,
 
     // z moves
     MOVE_BREAKNECK_BLITZ_PHYSICAL,
@@ -585,22 +561,6 @@ u16 sMetronomeMimicMoveBanList[] = {
     MOVE_LIGHT_THAT_BURNS_THE_SKY,
     MOVE_SOUL_STEALING_7_STAR_STRIKE,
 
-    // lgpe moves
-    MOVE_ZIPPY_ZAP,
-    MOVE_SPLISHY_SPLASH,
-    MOVE_FLOATY_FALL,
-    MOVE_PIKA_PAPOW,
-    MOVE_BOUNCY_BUBBLE,
-    MOVE_BUZZY_BUZZ,
-    MOVE_SIZZLY_SLIDE,
-    MOVE_GLITZY_GLOW,
-    MOVE_BADDY_BAD,
-    MOVE_SAPPY_SEED,
-    MOVE_FREEZY_FROST,
-    MOVE_SPARKLY_SWIRL,
-    MOVE_VEEVEE_VOLLEY,
-    MOVE_DOUBLE_IRON_BASH,
-
     // max moves
     MOVE_MAX_GUARD,
     MOVE_DYNAMAX_CANNON,
@@ -631,18 +591,27 @@ u16 sMetronomeMimicMoveBanList[] = {
     0xFFFE,
     MOVE_AFTER_YOU,
     MOVE_APPLE_ACID,
+    MOVE_ARMOR_CANNON,
     MOVE_ASSIST,
     MOVE_ASTRAL_BARRAGE,
     MOVE_AURA_WHEEL,
     MOVE_BANEFUL_BUNKER,
     MOVE_BEAK_BLAST,
+    MOVE_BEHEMOTH_BASH,
+    MOVE_BEHEMOTH_BLADE,
     MOVE_BELCH,
     MOVE_BESTOW,
+    MOVE_BLAZING_TORQUE,
     MOVE_BODY_PRESS,
     MOVE_BRANCH_POKE,
-    MOVE_BREAKING_SWIPE,
     MOVE_CELEBRATE,
+    MOVE_CHATTER,
+    MOVE_CHILLING_WATER,
+    MOVE_CHILLY_RECEPTION,
     MOVE_CLANGOROUS_SOUL,
+    MOVE_COLLISION_COURSE,
+    MOVE_COMBAT_TORQUE,
+    MOVE_COMEUPPANCE,
     MOVE_COPYCAT,
     MOVE_COUNTER,
     MOVE_COVET,
@@ -651,17 +620,20 @@ u16 sMetronomeMimicMoveBanList[] = {
     MOVE_DESTINY_BOND,
     MOVE_DETECT,
     MOVE_DIAMOND_STORM,
+    MOVE_DOODLE,
     MOVE_DOUBLE_IRON_BASH,
+    MOVE_DOUBLE_SHOCK,
     MOVE_DRAGON_ASCENT,
     MOVE_DRAGON_ENERGY,
-    MOVE_DRAGON_HAMMER,
     MOVE_DRUM_BEATING,
     MOVE_DYNAMAX_CANNON,
+    MOVE_ELECTRO_DRIFT,
     MOVE_ENDURE,
     MOVE_ETERNABEAM,
     MOVE_FALSE_SURRENDER,
     MOVE_FEINT,
     MOVE_FIERY_WRATH,
+    MOVE_FILLET_AWAY,
     MOVE_FLEUR_CANNON,
     MOVE_FOCUS_PUNCH,
     MOVE_FOLLOW_ME,
@@ -671,62 +643,90 @@ u16 sMetronomeMimicMoveBanList[] = {
     MOVE_GRAV_APPLE,
     MOVE_HELPING_HAND,
     MOVE_HOLD_HANDS,
+    MOVE_HYPER_DRILL,
     MOVE_HYPERSPACE_FURY,
     MOVE_HYPERSPACE_HOLE,
     MOVE_ICE_BURN,
     MOVE_INSTRUCT,
+    MOVE_JET_PUNCH,
     MOVE_JUNGLE_HEALING,
     MOVE_KINGS_SHIELD,
     MOVE_LIFE_DEW,
     MOVE_LIGHT_OF_RUIN,
+    MOVE_MAKE_IT_RAIN,
+    MOVE_MAGICAL_TORQUE,
     MOVE_MAT_BLOCK,
     MOVE_ME_FIRST,
     MOVE_METEOR_ASSAULT,
+    MOVE_MIMIC,
     MOVE_MIND_BLOWN,
     MOVE_MIRROR_COAT,
     MOVE_MIRROR_MOVE,
     MOVE_MOONGEIST_BEAM,
     MOVE_NATURE_POWER,
     MOVE_NATURES_MADNESS,
+    // MOVE_NIHIL_LIGHT,
+    MOVE_NOXIOUS_TORQUE,
     MOVE_OBSTRUCT,
+    MOVE_ORDER_UP,
     MOVE_ORIGIN_PULSE,
     MOVE_OVERDRIVE,
     MOVE_PHOTON_GEYSER,
     MOVE_PLASMA_FISTS,
+    MOVE_POPULATION_BOMB,
+    MOVE_POUNCE,
+    MOVE_POWER_SHIFT,
     MOVE_PRECIPICE_BLADES,
     MOVE_PROTECT,
     MOVE_PYRO_BALL,
     MOVE_QUASH,
     MOVE_QUICK_GUARD,
+    MOVE_RAGE_FIST,
     MOVE_RAGE_POWDER,
+    MOVE_RAGING_BULL,
+    MOVE_RAGING_FURY,
     MOVE_RELIC_SONG,
+    MOVE_REVIVAL_BLESSING,
+    MOVE_RUINATION,
+    MOVE_SALT_CURE,
     MOVE_SECRET_SWORD,
+    MOVE_SHED_TAIL,
     MOVE_SHELL_TRAP,
+    MOVE_SILK_TRAP,
+    MOVE_SKETCH,
     MOVE_SLEEP_TALK,
     MOVE_SNAP_TRAP,
     MOVE_SNARL,
     MOVE_SNATCH,
     MOVE_SNORE,
+    MOVE_SNOWSCAPE,
     MOVE_SPECTRAL_THIEF,
+    MOVE_SPICY_EXTRACT,
     MOVE_SPIKY_SHIELD,
     MOVE_SPIRIT_BREAK,
     MOVE_SPOTLIGHT,
     MOVE_STEAM_ERUPTION,
     MOVE_STEEL_BEAM,
     MOVE_STRANGE_STEAM,
+    MOVE_STRUGGLE,
     MOVE_SUNSTEEL_STRIKE,
     MOVE_SURGING_STRIKES,
     MOVE_SWITCHEROO,
     MOVE_TECHNO_BLAST,
+    MOVE_TERA_STARSTORM,
     MOVE_THIEF,
     MOVE_THOUSAND_ARROWS,
     MOVE_THOUSAND_WAVES,
     MOVE_THUNDER_CAGE,
     MOVE_THUNDEROUS_KICK,
+    MOVE_TIDY_UP,
+    MOVE_TRAILBLAZE,
     MOVE_TRANSFORM,
     MOVE_TRICK,
+    MOVE_TWIN_BEAM,
     MOVE_V_CREATE,
     MOVE_WICKED_BLOW,
+    MOVE_WICKED_TORQUE,
     MOVE_WIDE_GUARD,
     0xFFFF
 };
@@ -820,272 +820,6 @@ u32 LONG_CALL GetBattlerSpeedStat(struct BattleStruct *ctx, int battler)
         return ctx->moveConditionsFlags[battler].swappedSpeed;
     }
     return ctx->battlemon[battler].speed;
-}
-
-// set sp->waza_status_flag |= MOVE_STATUS_MISSED if a miss
-BOOL LONG_CALL CalcAccuracy(void *bw, struct BattleStruct *sp, int attacker, int defender, int move_no)
-{
-    // https://www.smogon.com/forums/threads/sword-shield-battle-mechanics-research.3655528/page-58#post-8684263
-
-    // Apply accuracy / evasion modifiers
-    s16 accuracy;
-    s8 temp;
-    s8 stat_stage_acc, stat_stage_evasion;
-    int hold_effect, hold_effect_atk;
-    u8 move_type UNUSED; // unused but will be needed
-    u8 move_split;
-    u16 atk_ability = GetBattlerAbility(sp, attacker);
-    int i;
-    int maxBattlers = BattleWorkClientSetMaxGet(bw);
-    int accuracyModifier = UQ412__1_0;
-    u32 weather = GetBattlerWeather(bw, sp, attacker);
-
-    if (I_AM_TERAPAGOS_AND_I_NEED_TO_KO_CARMINES_SINISTCHA(bw, sp, attacker)) {
-        return FALSE;
-    }
-
-    if (BattleTypeGet(bw) & BATTLE_TYPE_TUTORIAL) {
-        return FALSE;
-    }
-
-    if (sp->server_status_flag & SERVER_STATUS_FLAG_x20) {
-        return FALSE;
-    }
-
-    if (sp->server_status_flag & SERVER_STATUS_FLAG_OTHER_ACCURACY_CALC) {
-        return FALSE;
-    }
-
-    move_type = GetAdjustedMoveType(sp, attacker, move_no);
-    move_split = GetMoveSplit(sp, move_no);
-
-    // 4. Look up the move's "base accuracy". For example, Fire Blast's base accuracy is 85.
-
-    accuracy = sp->moveTbl[move_no].accuracy;
-
-#ifdef DEBUG_BATTLE_SCENARIOS
-    accuracy = 100;
-#endif // DEBUG_BATTLE_SCENARIOS
-
-    if (accuracy == 0) {
-        return FALSE;
-    }
-
-    // 5. If the move is a status move, has greater than 50% accuracy, and the target has Wonder Skin, or the move is Thunder / Hurricane and the weather is sun, set the move's accuracy to 50.
-
-    // handle wonder skin
-    if ((MoldBreakerAbilityCheck(sp, attacker, defender, ABILITY_WONDER_SKIN) == TRUE)
-        && (GetMoveSplit(sp, move_no) == SPLIT_STATUS)) {
-        accuracy = accuracy > 50 ? 50 : accuracy;
-    }
-
-    if ((weather & FIELD_CONDITION_SUN_ALL)
-        // thunder sucks in the sun
-        && ((sp->moveTbl[move_no].effect == MOVE_EFFECT_THUNDER)
-            // so does hurricane
-            || (sp->moveTbl[move_no].effect == MOVE_EFFECT_HURRICANE))) {
-        accuracy = 50;
-    }
-
-    // 5.5 We handle Fog here because there is no vanilla Gen 5+ implementation
-
-    if (weather & FIELD_CONDITION_FOG) {
-        accuracy = accuracy * 6 / 10;
-    }
-
-    // 6. Chain the accuracy and evasion modifiers
-
-    // 6.1 Gravity
-
-    if (sp->field_condition & FIELD_CONDITION_GRAVITY) {
-        accuracyModifier = QMul_RoundUp(accuracyModifier, UQ412__1_67);
-    }
-
-    // 6.2 Abilities; order is determined by raw Speed with a non-RNG Speed tie.
-
-    SortRawSpeedNonRNGArray(bw, sp);
-
-    for (i = 0; i < maxBattlers; i++) {
-
-        // Tangled Feet - 2048/4096
-
-        if ((defender == sp->rawSpeedNonRNGClientOrder[i])
-            && (MoldBreakerAbilityCheck(sp, attacker, defender, ABILITY_TANGLED_FEET) == TRUE)
-            && (sp->battlemon[defender].condition2 & STATUS2_CONFUSION)) {
-            accuracyModifier = QMul_RoundUp(accuracyModifier, UQ412__0_5);
-            continue;
-        }
-
-        // Hustle - 3277/4096
-
-        if ((attacker == sp->rawSpeedNonRNGClientOrder[i])
-            && (atk_ability == ABILITY_HUSTLE)
-            && (move_split == SPLIT_PHYSICAL)) {
-            accuracyModifier = QMul_RoundUp(accuracyModifier, UQ412__0_8);
-            continue;
-        }
-
-        // Sand Veil- 3277/4096
-
-        if ((weather & FIELD_CONDITION_SANDSTORM_ALL)
-            && (defender == sp->rawSpeedNonRNGClientOrder[i])
-            && MoldBreakerAbilityCheck(sp, attacker, defender, ABILITY_SAND_VEIL)) {
-            accuracyModifier = QMul_RoundUp(accuracyModifier, UQ412__0_8);
-            continue;
-        }
-
-        // Snow Cloak - 3277/4096
-        if ((weather & (FIELD_CONDITION_HAIL_ALL | FIELD_CONDITION_SNOW_ALL))
-            && (defender == sp->rawSpeedNonRNGClientOrder[i])
-            && MoldBreakerAbilityCheck(sp, attacker, defender, ABILITY_SNOW_CLOAK)) {
-            accuracyModifier = QMul_RoundUp(accuracyModifier, UQ412__0_8);
-            continue;
-        }
-
-        // Compound Eyes - 5325/4096
-
-        if ((attacker == sp->rawSpeedNonRNGClientOrder[i])
-            && (atk_ability == ABILITY_COMPOUND_EYES)) {
-            accuracyModifier = QMul_RoundUp(accuracyModifier, UQ412__1_3);
-        }
-
-        // Victory Star - 4506/4096 for each Victory Star
-
-        if (((attacker == sp->rawSpeedNonRNGClientOrder[i]) && atk_ability == ABILITY_VICTORY_STAR)
-            || ((BATTLER_ALLY(attacker) == sp->rawSpeedNonRNGClientOrder[i]) && GetBattlerAbility(sp, BATTLER_ALLY(attacker)) == ABILITY_VICTORY_STAR)) {
-            accuracyModifier = QMul_RoundUp(accuracyModifier, UQ412__1_1_BUT_HIGHER);
-        }
-    }
-
-    // 6.3 Items; order is determined by raw Speed with a non-RNG Speed tie.
-
-    for (i = 0; i < maxBattlers; i++) {
-        if (defender == sp->rawSpeedNonRNGClientOrder[i]) {
-            hold_effect = HeldItemHoldEffectGet(sp, defender);
-
-            // Bright Powder - 3686/4096
-            // Lax Incense - 3686/4096
-
-            if (hold_effect == HOLD_EFFECT_ACC_REDUCE) {
-                u32 multiplierFromItems = UQ412__1_0;
-                hold_effect_atk = HeldItemAtkGet(sp, defender, 0);
-                // alternate subtracting 0.099853515625 and 0.10009765625 starting with latter
-                for (int j = 0; j < hold_effect_atk; j += 10) {
-                    multiplierFromItems -= (j & 1) ? UQ412__0_1 : UQ412__0_1_BUT_HIGHER;
-                }
-                accuracyModifier = QMul_RoundUp(accuracyModifier, multiplierFromItems);
-            }
-        }
-
-        if (attacker == sp->rawSpeedNonRNGClientOrder[i]) {
-            hold_effect = HeldItemHoldEffectGet(sp, attacker);
-
-            // Wide Lens - 4505/4096
-
-            if (hold_effect == HOLD_EFFECT_ACCURACY_UP) {
-                accuracyModifier = QMul_RoundUp(accuracyModifier, UQ412__1_1);
-            }
-
-            // Zoom Lens - 4915/4096
-
-            // Wide Lens - 4505/4096 (param 10 - 409)
-            // Zoom Lens - 4915/4096 (param 20 - 819)
-            // TODO: We modified playerActions in `ServerBeforeActInternal`. Does it affect `IsMovingAfterClient`?
-
-            if (hold_effect == HOLD_EFFECT_ACCURACY_UP
-                || ((hold_effect == HOLD_EFFECT_ACCURACY_UP_SLOWER) && (IsMovingAfterClient(sp, defender) == TRUE))) {
-                u32 multiplierFromItems = UQ412__1_0;
-                hold_effect_atk = HeldItemAtkGet(sp, attacker, 0);
-                // alternate adding 0.099853515625 and 0.10009765625 starting with former
-                for (int j = 0; j < hold_effect_atk; j += 10) {
-                    multiplierFromItems += (j & 1) ? UQ412__0_1_BUT_HIGHER : UQ412__0_1;
-                }
-                accuracyModifier = QMul_RoundUp(accuracyModifier, multiplierFromItems);
-            }
-        }
-    }
-
-    // 7. Apply a modifier to the value from step 5) with the result of step 6). That is, pokeRound[(step 5 * step 6) / 4096], where pokeRound means do standard rounding, but round down on 0.5. The resulting value can be greater than 100.
-
-    accuracy = QMul_RoundDown(accuracy, accuracyModifier);
-
-    // Apply accuracy stat boosts / drops
-
-    // Determine the number of accuracy / evasion boosts. The number must be within 0-12. (0 = -6, 1 = -5, 6 = 0, 12 = +6, etc.)
-
-    stat_stage_acc = sp->battlemon[attacker].states[STAT_ACCURACY] - 6;
-    GF_ASSERT(stat_stage_acc >= 0 && stat_stage_acc <= 12);
-    stat_stage_evasion = 6 - sp->battlemon[defender].states[STAT_EVASION];
-    GF_ASSERT(stat_stage_evasion >= 0 && stat_stage_evasion <= 12);
-
-    // 8. If the user has Keen Eye or Unaware, or the move is Sacred Sword / Chip Away / Darkest Lariat, or the target is identified (Odor Sleuth / Foresight / Miracle Eye) and has positive evasion boosts, set the target's evasion boosts to 6 (+0).
-
-    if ((MoldBreakerAbilityCheck(sp, attacker, attacker, ABILITY_ILLUMINATE) || MoldBreakerAbilityCheck(sp, attacker, attacker, ABILITY_KEEN_EYE) || MoldBreakerAbilityCheck(sp, attacker, attacker, ABILITY_UNAWARE) || MoldBreakerAbilityCheck(sp, attacker, attacker, ABILITY_MINDS_EYE))
-        || (move_no == MOVE_SACRED_SWORD || move_no == MOVE_CHIP_AWAY || move_no == MOVE_DARKEST_LARIAT)
-        || (((sp->battlemon[defender].condition2 & STATUS2_FORESIGHT) || (sp->battlemon[defender].effect_of_moves & MOVE_EFFECT_FLAG_MIRACLE_EYE)) && (stat_stage_evasion < 0))) {
-        stat_stage_evasion = 0;
-    }
-
-    if (MoldBreakerAbilityCheck(sp, attacker, defender, ABILITY_UNAWARE) == TRUE) {
-        stat_stage_acc = 0;
-    }
-
-    // 9. Start with 6, then add all of the user's accuracy stat boosts / drops, and subtract all of the target's evasion stat boosts / drops.
-
-    temp = 6 + stat_stage_evasion + stat_stage_acc;
-
-    if (temp < 0) {
-        temp = 0;
-    }
-    if (temp > 12) {
-        temp = 12;
-    }
-
-    // 10. Take the value of step 9 and compare to the following table. Multiply the result from step 7 by the numerator first, then divide by the denominator and floor the result. If the resulting value would be greater than 100, make it 100.
-
-    accuracy *= sAccStatChanges[temp].numerator;
-    accuracy /= sAccStatChanges[temp].denominator;
-
-    accuracy = accuracy > 100 ? 100 : accuracy;
-
-    // Final steps
-
-    // 11. If Micle Berry would boost the move's accuracy, pokeRound([step 10 * 4915]/4096).
-
-    if (sp->boostedAccuracy) {
-        accuracy = QMul_RoundDown(accuracy, UQ412__1_2);
-    }
-
-    // 12. If the percentage is above 100, make it 100.
-
-    accuracy = accuracy > 100 ? 100 : accuracy;
-
-    // 13. If the affection of the target is 4 hearts or more, subtract 10. You can't go below 0.
-    // https://bulbapedia.bulbagarden.net/wiki/Friendship
-
-#ifdef FRIENDSHIP_EFFECTS
-#ifndef DEBUG_BATTLE_SCENARIOS
-    if ((sp->battlemon[defender].friendship == 255)
-        && !(BattleTypeGet(bw) & BATTLE_TYPE_NO_EXPERIENCE)
-        && ClientBelongsToPlayer(bw, defender)) {
-        if (accuracy < 10) {
-            accuracy = 0;
-        } else {
-            accuracy -= 10;
-        }
-    }
-#endif
-#endif
-
-    // 14. Roll a random number 0-99 inclusive. If the accuracy value is greater than that random number, the move hits. (That is, check if accuracy > rand(100)).
-
-    if (accuracy <= (BattleRand(bw) % 100)) {
-        sp->waza_status_flag |= MOVE_STATUS_MISSED;
-        sp->oneTurnFlag[attacker].parental_bond_flag = 0;
-        sp->oneTurnFlag[attacker].parental_bond_is_active = FALSE;
-    }
-
-    return FALSE;
 }
 
 const u8 DecreaseSpeedHoldEffects[] = {

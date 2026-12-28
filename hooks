@@ -82,7 +82,6 @@ arm9 CreateStarterMon_hook 020960E6 1
 #0012 TurnEndAbilityCheck 0801B7A8 3
 #02253E04
 0012 MoveHitDefenderAbilityCheck 0801C544 3
-0012 CalcAccuracy 0224BCC4
 0012 CalcSpeed 0224FC48
 0012 CalcCritical 02257C5C
 #022555EC
@@ -188,7 +187,7 @@ arm9 TrainerClass_GetGenderOrTrainerCount 020735F8 1
 #022480C0
 0012 MessageParam_GetNickname 08010800 3
 0012 CT_SwitchInMessageParamMake 02261464
-0012 CT_EncountSendOutMessageParamMake 022615F0
+0012 LoadBattleStartMessage 022615F0
 
 #move expansion
 #0225839A - edits to ST_ServerAddStatusParamSet to be better

@@ -1911,6 +1911,8 @@ extern struct ILLUSION_STRUCT gIllusionStruct;
 
 #define IS_CLIENT_IN_ILLUSION(bsys, client) (IS_CLIENT_IN_ILLUSION_NO_ABILITY(bsys, client) && GetBattlerAbility(bsys->sp, client) == ABILITY_ILLUSION)
 
+#define IS_BERRY_RIPENED(ctx, battlerId, item) (IS_ITEM_BERRY(item) && GetBattlerAbility(ctx, battlerId) == ABILITY_RIPEN)
+
 int LONG_CALL BattlePokemonParamGet(void *, int, int, void *);
 s32 LONG_CALL BattleItemDataGet(void *, u16, u16);
 u32 LONG_CALL BattleTypeGet(void *);
@@ -2462,8 +2464,6 @@ u32 LONG_CALL GetWeather(struct BattleSystem *bsys, struct BattleStruct *ctx, in
 u32 LONG_CALL GetBattlerWeather(struct BattleSystem *bsys, struct BattleStruct *ctx, int battler);
 
 u32 LONG_CALL GetBattlerSpeedStat(struct BattleStruct *ctx, int battler);
-
-BOOL LONG_CALL CalcAccuracy(void *bw, struct BattleStruct *sp, int attacker, int defender, int move_no);
 
 /**
  *  @brief get party size of certain client
@@ -3376,8 +3376,6 @@ BOOL LONG_CALL ov12_0224B398(struct BattleSystem *bsys, struct BattleStruct *ctx
 
 BOOL LONG_CALL ov12_02250BBC(struct BattleSystem *bsys, struct BattleStruct *ctx);
 
-BOOL LONG_CALL BattleSystem_CheckMoveHit(struct BattleSystem *bsys, struct BattleStruct *ctx, int battlerIdAttacker, int battlerIdTarget, int move);
-
 BOOL LONG_CALL ov12_0224B498(struct BattleSystem *bsys, struct BattleStruct *ctx);
 
 BOOL LONG_CALL ov12_0224BC2C(struct BattleSystem *bsys, struct BattleStruct *ctx);
@@ -3508,6 +3506,8 @@ void LONG_CALL ov12_02256694(struct BattleSystem *bsys, struct BattleStruct *ctx
 u8 LONG_CALL ov12_02261258(struct CLIENT_PARAM *opponentData);
 
 void LONG_CALL ov12_02252D14(struct BattleSystem *bsys, struct BattleStruct *ctx);
+
+s32 LONG_CALL Party_GetIllusionImitatedIndex(struct Party *party, s32 illusionIndex);
 
 #define LoopCheckFunctionForSpreadMove(bsys, ctx, functionToBeCalled)                                                                       \
     {                                                                                                                                       \
