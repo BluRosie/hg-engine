@@ -137,6 +137,12 @@ int PartyMenu_ItemUseFunc_LevelUpLearnMovesLoop_Case6(struct PartyMenu *wk)
         return 0x20;
     }
     wk->args->selectedAction = 0x0;
+
+    // re-queue rare candy after level up moves. doesn't handle infinite rare candy
+    if (wk->args->context == PARTY_MENU_CONTEXT_REPLACE_MOVE_LEVELUP && wk->args->itemId == ITEM_NONE) {
+        wk->args->itemId = ITEM_RARE_CANDY;
+    }
+
     if (Bag_HasItem(wk->args->bag, wk->args->itemId, 1, HEAP_ID_PARTY_MENU)) {
         ClearFrameAndWindow2(&wk->windows[34], TRUE);
         PartyMenu_PrintMessageOnWindow32(wk, 33, TRUE); // message index in 300.txt
