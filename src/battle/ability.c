@@ -64,7 +64,7 @@ int MoveCheckDamageNegatingAbilities(struct BattleStruct *sp, int attacker, int 
 
     // 02252F24
     if (MoldBreakerAbilityCheck(sp, attacker, defender, ABILITY_WATER_ABSORB) == TRUE) {
-        if ((movetype == TYPE_WATER) && (attacker != defender) && ((sp->server_status_flag & SERVER_STATUS_FLAG_x20) == 0)) {
+        if ((movetype == TYPE_WATER) && (attacker != defender)) {
             sp->hp_calc_work = BattleDamageDivide(sp->battlemon[defender].maxhp, 4);
             scriptnum = BATTLE_SUBSCRIPT_ABILITY_RESTORES_HP;
         }
@@ -74,7 +74,6 @@ int MoveCheckDamageNegatingAbilities(struct BattleStruct *sp, int attacker, int 
     if (MoldBreakerAbilityCheck(sp, attacker, defender, ABILITY_FLASH_FIRE) == TRUE) {
         if ((movetype == TYPE_FIRE)
             //&& ((sp->battlemon[defender].condition & STATUS_FLAG_FROZEN) == 0) // gen 5 does not prevent flash fire from working
-            && ((sp->server_status_flag & SERVER_STATUS_FLAG_x20) == 0)
             && ((sp->moveTbl[sp->current_move_index].power) || (sp->current_move_index == MOVE_WILL_O_WISP))) {
             scriptnum = BATTLE_SUBSCRIPT_ABSORB_AND_BOOST_FIRE_TYPE_MOVES;
         }
@@ -98,7 +97,6 @@ int MoveCheckDamageNegatingAbilities(struct BattleStruct *sp, int attacker, int 
     // 02252FF8
     if (MoldBreakerAbilityCheck(sp, attacker, defender, ABILITY_DRY_SKIN) == TRUE) {
         if ((movetype == TYPE_WATER)
-            && ((sp->server_status_flag & SERVER_STATUS_FLAG_x20) == 0)
             && (sp->moveTbl[sp->current_move_index].power)) {
             sp->hp_calc_work = BattleDamageDivide(sp->battlemon[defender].maxhp, 4);
             scriptnum = BATTLE_SUBSCRIPT_ABILITY_RESTORES_HP;
@@ -140,8 +138,7 @@ int MoveCheckDamageNegatingAbilities(struct BattleStruct *sp, int attacker, int 
 
     // Handle Telepathy
     if (MoldBreakerAbilityCheck(sp, attacker, defender, ABILITY_TELEPATHY) == TRUE) {
-        if (((sp->server_status_flag & SERVER_STATUS_FLAG_x20) == 0)
-            && (sp->moveTbl[sp->current_move_index].power)
+        if ((sp->moveTbl[sp->current_move_index].power)
             && (attacker & 1) == (defender & 1)) { // attacker and defender are on the same side
             scriptnum = BATTLE_SUBSCRIPT_HANDLE_TELEPATHY;
         }
@@ -151,7 +148,6 @@ int MoveCheckDamageNegatingAbilities(struct BattleStruct *sp, int attacker, int 
     // Handle Well Baked Body
     if (MoldBreakerAbilityCheck(sp, attacker, defender, ABILITY_WELL_BAKED_BODY) == TRUE) {
         if ((movetype == TYPE_FIRE)
-            && ((sp->server_status_flag & SERVER_STATUS_FLAG_x20) == 0)
             && ((sp->moveTbl[sp->current_move_index].power) || (sp->current_move_index == MOVE_WILL_O_WISP))
             && (attacker != defender)) {
             scriptnum = BATTLE_SUBSCRIPT_ABSORB_AND_DEF_UP_2_STAGE;
@@ -162,7 +158,6 @@ int MoveCheckDamageNegatingAbilities(struct BattleStruct *sp, int attacker, int 
     // Handle Earth Eater
     if (MoldBreakerAbilityCheck(sp, attacker, defender, ABILITY_EARTH_EATER) == TRUE) {
         if ((movetype == TYPE_GROUND)
-            && ((sp->server_status_flag & SERVER_STATUS_FLAG_x20) == 0)
             && (sp->moveTbl[sp->current_move_index].power)) {
             sp->hp_calc_work = BattleDamageDivide(sp->battlemon[defender].maxhp, 4);
             scriptnum = BATTLE_SUBSCRIPT_ABILITY_RESTORES_HP;
@@ -447,7 +442,6 @@ BOOL LONG_CALL MoveHitAttackerAbilityCheck(void *bw UNUSED, struct BattleStruct 
         if ((sp->battlemon[sp->defence_client].hp)
             && (sp->battlemon[sp->defence_client].condition == 0)
             && ((sp->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) == 0)
-            && ((sp->server_status_flag & SERVER_STATUS_FLAG_x20) == 0)
             && ((sp->oneSelfFlag[sp->defence_client].physical_damage) || (sp->oneSelfFlag[sp->defence_client].special_damage))
             && (IsMoveMakingContact(GetBattlerAbility(sp, sp->attack_client), HeldItemHoldEffectGet(sp, sp->attack_client), sp->current_move_index, sp->moveTbl[sp->current_move_index].flag))
             && (HeldItemHoldEffectGet(sp, sp->defence_client) != HOLD_EFFECT_PREVENT_SECONDARY_EFFECTS)

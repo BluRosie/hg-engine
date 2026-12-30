@@ -173,7 +173,7 @@ void LONG_CALL ov12_0224D23C(struct BattleSystem *bsys, struct BattleStruct *ctx
 {
     if (IsAttackerOriginalMon(ctx)) {
         u8 item = HeldItemHoldEffectGet(ctx, ctx->attack_client);
-        if (ctx->server_status_flag & BATTLE_STATUS_CHARGE_TURN || ctx->server_status_flag2 & BATTLE_STATUS2_DISPLAY_ATTACK_MESSAGE) {
+        if (ctx->server_status_flag2 & BATTLE_STATUS2_DISPLAY_ATTACK_MESSAGE) {
             if (item == HOLD_EFFECT_CHOICE_ATK || item == HOLD_EFFECT_CHOICE_SPEED || item == HOLD_EFFECT_CHOICE_SPATK) {
                 if (ctx->moveNoTemp != MOVE_STRUGGLE) {
                     ctx->battlemon[ctx->attack_client].moveeffect.moveNoChoice = ctx->moveNoTemp;
@@ -222,7 +222,7 @@ void LONG_CALL ov12_0224DD74(struct BattleSystem *bsys UNUSED, struct BattleStru
 
     if (ctx->defence_client != BATTLER_NONE) {
         u8 item = HeldItemHoldEffectGet(ctx, ctx->defence_client);
-        if (ctx->server_status_flag & BATTLE_STATUS_CHARGE_TURN || ctx->server_status_flag2 & BATTLE_STATUS2_DISPLAY_ATTACK_MESSAGE) {
+        if (ctx->server_status_flag2 & BATTLE_STATUS2_DISPLAY_ATTACK_MESSAGE) {
             if (item != HOLD_EFFECT_CHOICE_ATK && item != HOLD_EFFECT_CHOICE_SPEED && item != HOLD_EFFECT_CHOICE_SPATK) {
                 ctx->battlemon[ctx->defence_client].moveeffect.moveNoChoice = MOVE_NONE;
             }
