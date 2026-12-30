@@ -35,7 +35,6 @@
  *  flags that signal to the battle server to divert its attention for a moment
  *    or that something else is happening and to not run certain code at any given moment
  */
-#define SERVER_STATUS_FLAG_x20                  (0x00000020)
 #define SERVER_STATUS_FLAG_SYNCHRONIZE          (0x00000080)
 #define SERVER_STATUS_FLAG_OTHER_ACCURACY_CALC  (0x00000400)
 #define SERVER_STATUS_FLAG_TYPE_FLAT            (0x00000800)

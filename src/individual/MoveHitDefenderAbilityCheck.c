@@ -31,8 +31,7 @@ BOOL __attribute__((section(".init"))) MoveHitDefenderAbilityCheckInternal(struc
 
     if (sp->defence_client == BATTLER_NONE
         || CheckSubstitute(sp, sp->defence_client) == TRUE
-        || ((sp->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) != 0)
-        || ((sp->server_status_flag & SERVER_STATUS_FLAG_x20) != 0)) {
+        || ((sp->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) != 0)) {
         return ret;
     }
 

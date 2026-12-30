@@ -1479,8 +1479,7 @@ int LONG_CALL Activate_Moxie_BeastBoost_Others(void *bsys, struct BattleStruct *
                         && ctx->battlemon[client_no].hp)
                     || (CheckSubstitute(ctx, client_no) == TRUE)
                     || (ctx->battlemon[client_no].item == ITEM_NONE)
-                    || ((ctx->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) != 0)
-                    || ((ctx->server_status_flag & SERVER_STATUS_FLAG_x20) != 0)) {
+                    || ((ctx->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) != 0)) {
 
                     continue;
                 }
@@ -1718,8 +1717,7 @@ int LONG_CALL Activate_KeeMarangaBerry_RedCard_EjectButton(void *bsys, struct Ba
         ctx->swoak_work++;
         if (ctx->battlemon[client_no].hp == 0
             || CheckSubstitute(ctx, client_no) == TRUE
-            || ((ctx->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) != 0)
-            || ((ctx->server_status_flag & SERVER_STATUS_FLAG_x20) != 0)) {
+            || ((ctx->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) != 0)) {
             continue;
         }
 
@@ -1824,8 +1822,7 @@ int LONG_CALL Activate_Berserk_AngerShell_ColorChange(void *bsys UNUSED, struct 
         if (client_no == ctx->attack_client
             || (ctx->battlemon[client_no].hp == 0)
             || (CheckSubstitute(ctx, client_no) == TRUE)
-            || ((ctx->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) != 0)
-            || ((ctx->server_status_flag & SERVER_STATUS_FLAG_x20) != 0)) {
+            || ((ctx->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) != 0)) {
             continue;
         }
         // ctx->defence_client = client_no;
@@ -1921,8 +1918,7 @@ int LONG_CALL Activate_Pickpocket(void *bsys, struct BattleStruct *sp)
         if (client_no == sp->attack_client
             || (sp->battlemon[client_no].hp == 0)
             || (CheckSubstitute(sp, client_no) == TRUE)
-            || ((sp->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) != 0)
-            || ((sp->server_status_flag & SERVER_STATUS_FLAG_x20) != 0)) {
+            || ((sp->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) != 0)) {
             continue;
         }
 
@@ -1997,8 +1993,7 @@ int LONG_CALL Activate_Disguise_IceFace(void *bw, struct BattleStruct *sp)
 {
     if (sp->defence_client == BATTLER_NONE
         || CheckSubstitute(sp, sp->defence_client) == TRUE
-        || ((sp->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) != 0)
-        || ((sp->server_status_flag & SERVER_STATUS_FLAG_x20) != 0)) {
+        || ((sp->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) != 0)) {
         return FALSE;
     }
     if (MoldBreakerAbilityCheck(sp, sp->attack_client, sp->defence_client, ABILITY_DISGUISE)) {

@@ -2435,10 +2435,6 @@ BOOL LONG_CALL BattleSystem_CheckMoveEffect(void *bw, struct BattleStruct *sp, i
 {
     u32 weather = GetBattlerWeather(bw, sp, battlerIdAttacker);
 
-    if (sp->server_status_flag & BATTLE_STATUS_CHARGE_TURN) {
-        return FALSE;
-    }
-
     // https://www.smogon.com/forums/threads/sword-shield-battle-mechanics-research.3655528/page-58#post-8684263
 
     // Check if the move will hit with certainty

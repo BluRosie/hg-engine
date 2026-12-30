@@ -3070,8 +3070,7 @@ BOOL btl_scr_cmd_FF_checkcanactivatedefiantorcompetitive(void *bsys UNUSED, stru
 
     if ((ctx->battlemon[ctx->state_client].hp != 0)
         && (ctx->oneSelfFlag[ctx->state_client].defiant_flag)
-        && ((ctx->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) == 0)
-        && ((ctx->server_status_flag & SERVER_STATUS_FLAG_x20) == 0)) {
+        && ((ctx->waza_status_flag & WAZA_STATUS_FLAG_NO_OUT) == 0)) {
         ctx->oneSelfFlag[ctx->state_client].defiant_flag = 0;
         switch (GetBattlerAbility(ctx, ctx->state_client)) {
         case ABILITY_DEFIANT:
@@ -3325,8 +3324,7 @@ BOOL btl_scr_cmd_103_checkprotectcontactmoves(void *bsys UNUSED, struct BattleSt
 
     if (!CanBattlerAvoidContactEffects(GetBattlerAbility(ctx, ctx->attack_client), HeldItemHoldEffectGet(ctx, ctx->attack_client), ctx->current_move_index, ctx->moveTbl[ctx->current_move_index].flag)
         && ctx->battlemon[ctx->attack_client].hp
-        && ctx->oneTurnFlag[ctx->defence_client].gainedProtectFlagFromAlly == FALSE
-        && (ctx->server_status_flag & BATTLE_STATUS_CHARGE_TURN) == 0) {
+        && ctx->oneTurnFlag[ctx->defence_client].gainedProtectFlagFromAlly == FALSE) {
         switch (ctx->moveProtect[ctx->defence_client]) {
         case MOVE_KINGS_SHIELD:
             if (ctx->battlemon[ctx->attack_client].states[STAT_ATTACK] > 0) {
