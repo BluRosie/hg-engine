@@ -4350,32 +4350,10 @@ BOOL BtlCmd_PlayFaintAnimation(struct BattleSystem *bsys, struct BattleStruct *s
     sp->server_status_flag2 |= MaskOfFlagNo(sp->fainting_client) << BATTLE_STATUS2_EXP_GAIN_SHIFT;
     sp->playerActions[sp->fainting_client][0] = CONTROLLER_COMMAND_40;
 
+    sp->moveConditionsFlags[sp->fainting_client].allyFaintedThisTurn = TRUE;
     // TrainerIDs in a 1on1 will be 0,xyz,0,0. In a 2on2 they will be 0,xyz,ghf,abc.
-    switch (sp->fainting_client) {
-    case BATTLER_PLAYER:
-        sp->playerSideHasFaintedTeammateThisTurn = TRAINER_1; // 0b01
-        if (bsys->trainerId[BATTLER_PLAYER2] == 0) { // Ally trainer does not exist => must be player, both pokemon slots see the fainted mate
-            sp->playerSideHasFaintedTeammateThisTurn = TRAINER_BOTH; // 0b11
-        }
-        break;
-    case BATTLER_ENEMY:
-        sp->enemySideHasFaintedTeammateThisTurn = TRAINER_1; // 0b01
-        if (bsys->trainerId[BATTLER_ENEMY2] == 0) { // Ally trainer does not exist => must be enemy trainer #1, both pokemon slots see the fainted mate
-            sp->enemySideHasFaintedTeammateThisTurn = TRAINER_BOTH; // 0b11
-        }
-        break;
-    case BATTLER_PLAYER2:
-        sp->playerSideHasFaintedTeammateThisTurn = TRAINER_2; // 0b10
-        if (bsys->trainerId[BATTLER_PLAYER2] == 0) {
-            sp->playerSideHasFaintedTeammateThisTurn = TRAINER_BOTH; // 0b11
-        }
-        break;
-    case BATTLER_ENEMY2:
-        sp->enemySideHasFaintedTeammateThisTurn = TRAINER_2; // 0b10
-        if (bsys->trainerId[BATTLER_ENEMY2] == 0) {
-            sp->enemySideHasFaintedTeammateThisTurn = TRAINER_BOTH; // 0b11
-        }
-        break;
+    if (!DoesSideHave2Battlers(bsys, sp->fainting_client)) {
+        sp->moveConditionsFlags[BATTLER_ALLY(sp->fainting_client)].allyFaintedThisTurn = TRUE;
     }
 
     InitFaintedWork(bsys, sp, sp->fainting_client);

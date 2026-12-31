@@ -1321,7 +1321,7 @@ void LONG_CALL DynamicSortClientExecutionOrder(void *bw, struct BattleStruct *sp
 
     maxBattlers = BattleWorkClientSetMaxGet(bw);
 
-    CalcPriorityAndQuickClawCustapBerry(bw, sp);
+    CalcPriority(bw, sp);
 
     // for (i = 0; i < maxBattlers; i++) {
     //     if (sp->attack_client == sp->executionOrder[i]) {
@@ -1405,15 +1405,13 @@ void LONG_CALL DynamicSortClientExecutionOrder(void *bw, struct BattleStruct *sp
     // debugsyscall(buf);
 }
 
-void LONG_CALL CalcPriorityAndQuickClawCustapBerry(void *bsys, struct BattleStruct *ctx)
+void LONG_CALL CalcPriority(void *bsys, struct BattleStruct *ctx)
 {
     int move = 0;
     int priority = 0;
     int command;
     int move_pos;
     u32 i;
-    int hold_effect;
-    int hold_atk;
 
     int maxBattlers = BattleWorkClientSetMaxGet(bsys);
 
@@ -1460,13 +1458,28 @@ void LONG_CALL CalcPriorityAndQuickClawCustapBerry(void *bsys, struct BattleStru
             }
         }
 
-        hold_effect = HeldItemHoldEffectGet(ctx, client);
-        hold_atk = HeldItemAtkGet(ctx, client, 0);
+        ctx->clientPriority[client] = priority;
+    }
+}
 
-        if (hold_effect == HOLD_EFFECT_SOMETIMES_PRIORITY) {
-            if ((ctx->agi_rand[client] % (100 / hold_atk)) == 0) {
-                ctx->battlemon[client].moveeffect.quickClawFlag = 1;
-            }
+void LONG_CALL CheckQuickClawCustapBerry(void *bsys, struct BattleStruct *ctx)
+{
+    int maxBattlers = BattleWorkClientSetMaxGet(bsys);
+
+    for (int client = 0; client < maxBattlers; client++) {
+        if (ctx->playerActions[client][0] != CONTROLLER_COMMAND_FIGHT_INPUT) {
+            continue;
+        }
+
+        int hold_effect = HeldItemHoldEffectGet(ctx, client);
+        int hold_atk = HeldItemAtkGet(ctx, client, 0);
+
+        if (hold_effect == HOLD_EFFECT_SOMETIMES_PRIORITY
+#ifndef DEBUG_BATTLE_SCENARIOS
+            && (ctx->agi_rand[client] % (100 / hold_atk)) == 0
+#endif
+        ) {
+            ctx->battlemon[client].moveeffect.quickClawFlag = 1;
         }
 
         if (hold_effect == HOLD_EFFECT_PINCH_PRIORITY) {
@@ -1477,8 +1490,6 @@ void LONG_CALL CalcPriorityAndQuickClawCustapBerry(void *bsys, struct BattleStru
                 ctx->battlemon[client].moveeffect.custapBerryFlag = 1;
             }
         }
-
-        ctx->clientPriority[client] = priority;
     }
 }
 

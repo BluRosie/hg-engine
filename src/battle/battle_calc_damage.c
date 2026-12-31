@@ -69,9 +69,6 @@ int CalcBaseDamage(void *bw, struct BattleStruct *sp, int moveno, u32 side_cond 
     damageCalc.terrainOverlayType = sp->terrainOverlay.type;
     damageCalc.terrainOverlayNumberOfTurnsLeft = sp->terrainOverlay.numberOfTurnsLeft;
 
-    damageCalc.playerSideHasFaintedTeammateLastTurn = sp->playerSideHasFaintedTeammateLastTurn;
-    damageCalc.enemySideHasFaintedTeammateLastTurn = sp->enemySideHasFaintedTeammateLastTurn;
-
     damageCalc.originalMoveType = sp->moveTbl[moveno].type;
     damageCalc.moveEffect = sp->moveTbl[moveno].effect;
     damageCalc.moveFlag = sp->moveTbl[moveno].flag;
