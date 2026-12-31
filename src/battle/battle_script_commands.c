@@ -4350,11 +4350,9 @@ BOOL BtlCmd_PlayFaintAnimation(struct BattleSystem *bsys, struct BattleStruct *s
     sp->server_status_flag2 |= MaskOfFlagNo(sp->fainting_client) << BATTLE_STATUS2_EXP_GAIN_SHIFT;
     sp->playerActions[sp->fainting_client][0] = CONTROLLER_COMMAND_40;
 
-    int partnerTrainerSlot = IsClientEnemy(bsys, sp->fainting_client) ? BATTLER_ENEMY2 : BATTLER_PLAYER2;
-
     sp->moveConditionsFlags[sp->fainting_client].allyFaintedThisTurn = TRUE;
     // TrainerIDs in a 1on1 will be 0,xyz,0,0. In a 2on2 they will be 0,xyz,ghf,abc.
-    if (bsys->trainerId[partnerTrainerSlot] == 0) {
+    if (!DoesSideHave2Battlers(bsys, sp->fainting_client)) {
         sp->moveConditionsFlags[BATTLER_ALLY(sp->fainting_client)].allyFaintedThisTurn = TRUE;
     }
 
