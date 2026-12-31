@@ -2077,12 +2077,9 @@ void ServerFieldConditionCheck(void *bw, struct BattleStruct *sp)
                 if (sp->moveConditionsFlags[i].firstTurnOut > 0) {
                     sp->moveConditionsFlags[i].firstTurnOut--;
                 }
+                sp->moveConditionsFlags[i].allyFaintedLastTurn = sp->moveConditionsFlags[i].allyFaintedThisTurn;
+                sp->moveConditionsFlags[i].allyFaintedThisTurn = 0;
             }
-
-            sp->playerSideHasFaintedTeammateLastTurn = sp->playerSideHasFaintedTeammateThisTurn;
-            sp->enemySideHasFaintedTeammateLastTurn = sp->enemySideHasFaintedTeammateThisTurn;
-            sp->playerSideHasFaintedTeammateThisTurn = 0;
-            sp->enemySideHasFaintedTeammateThisTurn = 0;
 
             sp->ejectPackActivated = FALSE;
             sp->currentMoveSwitchStatus = CURRENT_MOVE_NO_SWITCH;

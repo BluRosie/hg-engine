@@ -796,7 +796,9 @@ typedef struct MoveConditionsFlags {
 
     u8 usedRagePowder : 1;
     u8 fickleBeamBoosted : 1;
-    u8 padding : 6;
+    u8 allyFaintedThisTurn : 1;
+    u8 allyFaintedLastTurn : 1;
+    u8 padding : 4;
 
     OctolockFlags octolockFlags;
     SyrupBombFlags syrupBombFlags;
@@ -1103,11 +1105,6 @@ struct BattleStruct {
     s8 clientPriority[CLIENT_MAX];
     OnceOnlyAbilityFlags onceOnlyAbilityFlags[4][6];
     OnceOnlyMoveConditionFlags onceOnlyMoveConditionFlags[4][6];
-
-    u8 playerSideHasFaintedTeammateThisTurn : 2; // bitmask for Trainer on player side who has lost a Mon: either 0b01 (left), 0b10 (right), or 0b11 (both)
-    u8 enemySideHasFaintedTeammateThisTurn : 2; // ..enemy side... either 0b01, 0b10, or 0b11
-    u8 playerSideHasFaintedTeammateLastTurn : 2;
-    u8 enemySideHasFaintedTeammateLastTurn : 2;
 
     u8 gemBoostingMove : 1;
     u8 futureSightHitTurn : 1;
@@ -1859,8 +1856,6 @@ struct PACKED DamageCalcStruct {
     u32 field_cond;
     u8 terrainOverlayType;
     u8 terrainOverlayNumberOfTurnsLeft;
-    u8 playerSideHasFaintedTeammateLastTurn;
-    u8 enemySideHasFaintedTeammateLastTurn;
     u8 originalMoveType;
     u16 moveEffect;
     u8 moveFlag;
@@ -3247,11 +3242,6 @@ typedef struct PACKED BattleBgProfile {
     void *extraFn; // 0x2C
 } BattleBgProfile;
 
-// For setting a Bitmask to flag trainer position on enemy/player side
-#define TRAINER_1    1 // 0b01
-#define TRAINER_2    2 // 0b10
-#define TRAINER_BOTH (TRAINER_1 | TRAINER_2)
-
 struct BattleSetupSub_138 {
     int unk_0;
     int unk_4;
@@ -3326,7 +3316,8 @@ void LONG_CALL LoadDifferentBattleBackground(struct BattleSystem *bw, u32 bg, u3
  */
 void LONG_CALL DynamicSortClientExecutionOrder(void *bw, struct BattleStruct *sp, BOOL sortTurnOrder);
 
-void LONG_CALL CalcPriorityAndQuickClawCustapBerry(void *bsys, struct BattleStruct *ctx);
+void LONG_CALL CalcPriority(void *bsys, struct BattleStruct *ctx);
+void LONG_CALL CheckQuickClawCustapBerry(void *bsys, struct BattleStruct *ctx);
 
 void LONG_CALL BattleControllerPlayer_CalcExecutionOrder(struct BattleSystem *bw, struct BattleStruct *sp);
 

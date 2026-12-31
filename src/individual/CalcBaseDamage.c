@@ -54,8 +54,6 @@ int UNUSED CalcBaseDamageInternal(struct BattleSystem *bw, struct BattleStruct *
     u32 field_cond = damageCalc->field_cond;
     u8 terrainOverlayType = damageCalc->terrainOverlayType;
     u8 terrainOverlayNumberOfTurnsLeft = damageCalc->terrainOverlayNumberOfTurnsLeft;
-    u8 playerSideHasFaintedTeammateLastTurn = damageCalc->playerSideHasFaintedTeammateLastTurn;
-    u8 enemySideHasFaintedTeammateLastTurn = damageCalc->enemySideHasFaintedTeammateLastTurn;
     u8 originalMoveType = damageCalc->originalMoveType;
     u16 moveEffect = damageCalc->moveEffect;
     u8 moveFlag = damageCalc->moveFlag;
@@ -462,35 +460,11 @@ int UNUSED CalcBaseDamageInternal(struct BattleSystem *bw, struct BattleStruct *
             basePowerModifier = QMul_RoundUp(basePowerModifier, UQ412__2_0);
         }
         break;
-    case MOVE_RETALIATE: {
-        BOOL teammateFaintedLastTurn = FALSE;
-        switch (attacker) {
-        case BATTLER_PLAYER:
-            if (playerSideHasFaintedTeammateLastTurn == TRAINER_1 || playerSideHasFaintedTeammateLastTurn == TRAINER_BOTH) {
-                teammateFaintedLastTurn = TRUE;
-            }
-            break;
-        case BATTLER_ENEMY:
-            if (enemySideHasFaintedTeammateLastTurn == TRAINER_1 || enemySideHasFaintedTeammateLastTurn == TRAINER_BOTH) {
-                teammateFaintedLastTurn = TRUE;
-            }
-            break;
-        case BATTLER_PLAYER2:
-            if (playerSideHasFaintedTeammateLastTurn == TRAINER_2 || playerSideHasFaintedTeammateLastTurn == TRAINER_BOTH) {
-                teammateFaintedLastTurn = TRUE;
-            }
-            break;
-        case BATTLER_ENEMY2:
-            if (enemySideHasFaintedTeammateLastTurn == TRAINER_2 || enemySideHasFaintedTeammateLastTurn == TRAINER_BOTH) {
-                teammateFaintedLastTurn = TRUE;
-            }
-            break;
-        }
-
-        if (teammateFaintedLastTurn) {
+    case MOVE_RETALIATE:
+        if (sp->moveConditionsFlags[attacker].allyFaintedLastTurn) {
             basePowerModifier = QMul_RoundUp(basePowerModifier, UQ412__2_0);
         }
-    } break;
+        break;
     case MOVE_FUSION_FLARE:
         // TODO
         break;

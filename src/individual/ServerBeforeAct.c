@@ -74,7 +74,7 @@ void __attribute__((section(".init"))) ServerBeforeActInternal(struct BattleSyst
             debug_printf("--- Turn %d ---\n", sp->total_turn);
 #endif
 
-            CalcPriorityAndQuickClawCustapBerry(bw, sp);
+            CalcPriority(bw, sp);
 
             for (client_no = 0; client_no < client_set_max; client_no++) {
                 sp->oneSelfFlag[client_no].defiant_flag = 0;
@@ -100,6 +100,7 @@ void __attribute__((section(".init"))) ServerBeforeActInternal(struct BattleSyst
             for (client_no = 0; client_no < CLIENT_MAX; client_no++) {
                 sp->agi_rand[client_no] = BattleRand(bw);
             }
+            CheckQuickClawCustapBerry(bw, sp);
             sp->sba_seq_no++;
             break;
         }
