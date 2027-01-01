@@ -107,6 +107,7 @@
             "MOVE_BITE",
             "MOVE_HYDRO_PUMP",
             "MOVE_ICE_BEAM",
+            "MOVE_WATERFALL",
             "MOVE_WATER_GUN"
         ],
         "EggMoves": [],
@@ -492,6 +493,7 @@
             "MOVE_FAIRY_WIND",
             "MOVE_METEOR_MASH",
             "MOVE_MOONBLAST",
+            "MOVE_MYSTICAL_FIRE",
             "MOVE_POUND",
             "MOVE_PSYCHIC",
             "MOVE_SWIFT",
@@ -1747,6 +1749,7 @@
             "MOVE_SURF",
             "MOVE_TACKLE",
             "MOVE_THUNDER",
+            "MOVE_TRIPLE_AXEL",
             "MOVE_WATER_GUN"
         ],
         "EggMoves": [],
@@ -1803,11 +1806,14 @@
         "LevelMoves": [],
         "PreEvoMoves": [],
         "MachineMoves": [
+            "MOVE_CROSS_CHOP",
+            "MOVE_KARATE_CHOP",
             "MOVE_LOW_KICK",
             "MOVE_THUNDER",
             "MOVE_THUNDERBOLT",
             "MOVE_THUNDER_PUNCH",
-            "MOVE_THUNDER_SHOCK"
+            "MOVE_THUNDER_SHOCK",
+            "MOVE_WILD_CHARGE"
         ],
         "EggMoves": [],
         "TutorMoves": []
@@ -2017,6 +2023,7 @@
             "MOVE_ROCK_BLAST",
             "MOVE_ROCK_SLIDE",
             "MOVE_ROCK_THROW",
+            "MOVE_SCALD",
             "MOVE_WATER_GUN"
         ],
         "EggMoves": [],
@@ -2664,6 +2671,7 @@
             "MOVE_POWER_GEM",
             "MOVE_TACKLE",
             "MOVE_THUNDERBOLT",
+            "MOVE_THUNDER_SHOCK",
             "MOVE_TRAILBLAZE"
         ],
         "EggMoves": [],
@@ -2734,6 +2742,7 @@
         "MachineMoves": [
             "MOVE_COUNTER",
             "MOVE_EARTHQUAKE",
+            "MOVE_LOW_KICK",
             "MOVE_METEOR_BEAM",
             "MOVE_ROCK_SLIDE",
             "MOVE_ROCK_THROW",
@@ -4534,6 +4543,7 @@
         "PreEvoMoves": [],
         "MachineMoves": [
             "MOVE_BULLET_PUNCH",
+            "MOVE_CHILLING_WATER",
             "MOVE_CLOSE_COMBAT",
             "MOVE_COUNTER",
             "MOVE_DYNAMIC_PUNCH",
@@ -5269,6 +5279,7 @@
             "MOVE_FURY_CUTTER",
             "MOVE_LIQUIDATION",
             "MOVE_ROCK_BLAST",
+            "MOVE_ROCK_SLIDE",
             "MOVE_STRUGGLE_BUG",
             "MOVE_WATER_PULSE"
         ],
@@ -5664,6 +5675,7 @@
             "MOVE_EARTHQUAKE",
             "MOVE_FOCUS_BLAST",
             "MOVE_LOCK_ON",
+            "MOVE_METEOR_BEAM",
             "MOVE_ROCK_SMASH",
             "MOVE_ROCK_THROW",
             "MOVE_STONE_EDGE",
@@ -5680,6 +5692,7 @@
             "MOVE_EARTHQUAKE",
             "MOVE_FOCUS_BLAST",
             "MOVE_FROST_BREATH",
+            "MOVE_ICE_BEAM",
             "MOVE_LOCK_ON",
             "MOVE_ROCK_SMASH",
             "MOVE_THUNDER"
@@ -5964,6 +5977,7 @@
         "LevelMoves": [],
         "PreEvoMoves": [],
         "MachineMoves": [
+            "MOVE_BLAZE_KICK",
             "MOVE_BRAVE_BIRD",
             "MOVE_CLOSE_COMBAT",
             "MOVE_FLY",
@@ -6794,6 +6808,7 @@
         "PreEvoMoves": [],
         "MachineMoves": [
             "MOVE_BLIZZARD",
+            "MOVE_CHILLING_WATER",
             "MOVE_ENERGY_BALL",
             "MOVE_ICY_WIND",
             "MOVE_LEAFAGE",
@@ -8227,6 +8242,8 @@
             "MOVE_ANCIENT_POWER",
             "MOVE_BODY_SLAM",
             "MOVE_LIQUIDATION",
+            "MOVE_LOW_KICK",
+            "MOVE_ROCK_SLIDE",
             "MOVE_ROCK_THROW",
             "MOVE_SURF",
             "MOVE_WATER_GUN"
@@ -8743,10 +8760,13 @@
         "PreEvoMoves": [],
         "MachineMoves": [
             "MOVE_ACID",
+            "MOVE_AQUA_TAIL",
             "MOVE_CRUNCH",
             "MOVE_DISCHARGE",
+            "MOVE_LUNGE",
             "MOVE_SPARK",
-            "MOVE_THUNDERBOLT"
+            "MOVE_THUNDERBOLT",
+            "MOVE_VOLT_SWITCH"
         ],
         "EggMoves": [],
         "TutorMoves": []
@@ -8760,6 +8780,8 @@
             "MOVE_CRUNCH",
             "MOVE_DRAGON_CLAW",
             "MOVE_LIQUIDATION",
+            "MOVE_LUNGE",
+            "MOVE_PSYCHIC_FANGS",
             "MOVE_SPARK",
             "MOVE_THUNDERBOLT",
             "MOVE_VOLT_SWITCH"
@@ -8895,6 +8917,7 @@
         "LevelMoves": [],
         "PreEvoMoves": [],
         "MachineMoves": [
+            "MOVE_BRICK_BREAK",
             "MOVE_CHARM",
             "MOVE_ICE_PUNCH",
             "MOVE_LIQUIDATION",
@@ -9578,6 +9601,7 @@
             "MOVE_FLAMETHROWER",
             "MOVE_FLAME_CHARGE",
             "MOVE_INCINERATE",
+            "MOVE_SWIFT",
             "MOVE_TACKLE"
         ],
         "EggMoves": [],
@@ -9594,6 +9618,7 @@
             "MOVE_INCINERATE",
             "MOVE_OVERHEAT",
             "MOVE_SOLAR_BEAM",
+            "MOVE_SWIFT",
             "MOVE_TAKE_DOWN"
         ],
         "EggMoves": [],
@@ -9971,6 +9996,7 @@
             "MOVE_ANCIENT_POWER",
             "MOVE_DRAGON_CLAW",
             "MOVE_DRAGON_TAIL",
+            "MOVE_PSYCHIC_FANGS",
             "MOVE_ROCK_TOMB",
             "MOVE_STOMP",
             "MOVE_TACKLE"
@@ -10188,6 +10214,7 @@
             "MOVE_AVALANCHE",
             "MOVE_BITE",
             "MOVE_BODY_SLAM",
+            "MOVE_CHILLING_WATER",
             "MOVE_CRUNCH",
             "MOVE_EARTHQUAKE",
             "MOVE_ICE_FANG",
@@ -10966,6 +10993,7 @@
         "PreEvoMoves": [],
         "MachineMoves": [
             "MOVE_ASTONISH",
+            "MOVE_CHILLING_WATER",
             "MOVE_EARTH_POWER",
             "MOVE_MUD_SHOT",
             "MOVE_SAND_ATTACK",
@@ -10981,7 +11009,8 @@
         "PreEvoMoves": [],
         "MachineMoves": [
             "MOVE_COUNTER",
-            "MOVE_MIRROR_COAT"
+            "MOVE_MIRROR_COAT",
+            "MOVE_SOAK"
         ],
         "EggMoves": [],
         "TutorMoves": []
@@ -11004,10 +11033,27 @@
         "PreEvoMoves": [],
         "MachineMoves": [
             "MOVE_AERIAL_ACE",
+            "MOVE_AIR_SLASH",
             "MOVE_BITE",
+            "MOVE_CRUNCH",
+            "MOVE_DRAGON_CLAW",
+            "MOVE_FIRE_FANG",
+            "MOVE_FLAMETHROWER",
+            "MOVE_ICE_BEAM",
+            "MOVE_ICE_FANG",
             "MOVE_IRON_HEAD",
-            "MOVE_TACKLE",
+            "MOVE_METAL_SOUND",
+            "MOVE_MULTI_ATTACK",
+            "MOVE_POISON_FANG",
+            "MOVE_PSYCHIC_FANGS",
+            "MOVE_ROCK_SLIDE",
+            "MOVE_SHADOW_BALL",
+            "MOVE_SHADOW_CLAW",
+            "MOVE_SNARL",
+            "MOVE_SURF",
             "MOVE_TAKE_DOWN",
+            "MOVE_THUNDERBOLT",
+            "MOVE_THUNDER_FANG",
             "MOVE_TRI_ATTACK",
             "MOVE_X_SCISSOR"
         ],
@@ -11093,6 +11139,7 @@
             "MOVE_DRAGON_PULSE",
             "MOVE_EXTRASENSORY",
             "MOVE_FLY",
+            "MOVE_HEAT_WAVE",
             "MOVE_OUTRAGE",
             "MOVE_SWIFT"
         ],
@@ -11854,8 +11901,11 @@
         "MachineMoves": [
             "MOVE_BITE",
             "MOVE_CRUNCH",
+            "MOVE_DIG",
+            "MOVE_PSYCHIC_FANGS",
             "MOVE_SPARK",
-            "MOVE_THUNDER"
+            "MOVE_THUNDER",
+            "MOVE_VOLT_SWITCH"
         ],
         "EggMoves": [],
         "TutorMoves": []
@@ -13104,6 +13154,7 @@
         "PreEvoMoves": [],
         "MachineMoves": [
             "MOVE_ANCIENT_POWER",
+            "MOVE_DYNAMIC_PUNCH",
             "MOVE_MUD_SHOT",
             "MOVE_ROCK_BLAST",
             "MOVE_ROCK_TOMB",
@@ -13633,6 +13684,7 @@
             "MOVE_BRAVE_BIRD",
             "MOVE_DOUBLE_KICK",
             "MOVE_PECK",
+            "MOVE_TRIPLE_AXEL",
             "MOVE_UPPER_HAND",
             "MOVE_WING_ATTACK"
         ],
